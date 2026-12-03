@@ -23,8 +23,10 @@ export function HeroSection({ hero, entities = [], numbers = null }) {
   const last = words.length > 1 ? words.pop() : ''
   const lead = words.join(' ')
   const companyLine = hero?.company_line ?? 'Infolks Group connects expertise across four businesses, bringing together people, technology, and ideas to create lasting value for businesses and the people behind them.'
-  const [brand, ...rest] = (hero?.motto ?? 'Infolks Group | A company with a heart').split('|').map((part) => part.trim())
-  const tagline = rest.join(' | ')
+  // "Infolks Group | A company with a heart". A motto saved without the group name still reads correctly.
+  const mottoParts = (hero?.motto ?? 'Infolks Group | A company with a heart').split('|').map((part) => part.trim()).filter(Boolean)
+  const brand = mottoParts.length > 1 ? mottoParts[0] : 'Infolks Group'
+  const tagline = mottoParts.length > 1 ? mottoParts.slice(1).join(' | ') : (mottoParts[0] ?? '')
   const stats = [
     numbers?.years ? { value: `${numbers.years}+`, label: 'years since 2016' } : null,
     numbers?.employees ? { value: `${Number(numbers.employees).toLocaleString('en-IN')}+`, label: 'people across the group' } : null,

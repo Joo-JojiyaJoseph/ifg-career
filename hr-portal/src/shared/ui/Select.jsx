@@ -13,10 +13,10 @@ export function Select({ id, value, onChange, options, placeholder = 'Select', i
       <ListboxButton
         id={id}
         aria-describedby={describedBy}
-        className={`flex min-h-11 w-full items-center justify-between rounded-xl border bg-white px-3 text-left ${invalid ? 'border-danger' : 'border-border'}`}
+        className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border bg-white px-3.5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition duration-150 hover:border-slate-300 data-[open]:border-brand-500 data-[open]:ring-4 data-[open]:ring-brand-500/15 ${invalid ? 'border-danger' : 'border-slate-200'}`}
       >
-        <span className={selected ? 'text-text' : 'text-muted'}>{selected?.label ?? placeholder}</span>
-        <ChevronUpDownIcon className="h-5 w-5 text-muted" aria-hidden="true" />
+        <span className={`min-w-0 truncate ${selected ? 'text-text' : 'text-slate-400'}`}>{selected?.label ?? placeholder}</span>
+        <ChevronUpDownIcon className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
       </ListboxButton>
       <ListboxOptions
         anchor="bottom start"

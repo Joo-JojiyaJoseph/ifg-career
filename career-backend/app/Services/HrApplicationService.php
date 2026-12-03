@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ApplicationStatus;
 use App\Enums\ApplicationType;
+use App\Enums\RoundStatus;
 use App\Filters\HrApplicationFilter;
 use App\Models\Application;
 use App\Models\JobPosting;
@@ -37,7 +38,7 @@ class HrApplicationService
             'entity',
             'department',
             'jobPosting',
-        ])->withCount('interviewRounds');
+        ])->withCount('interviewRounds')->withExists(['interviewRounds as has_open_round' => fn ($rounds) => $rounds->whereIn('status', [RoundStatus::Scheduled, RoundStatus::Completed, RoundStatus::NotSelected])]);
 
         return [
             'paginator' => $query->paginate($perPage)->withQueryString(),
@@ -225,7 +226,7 @@ class HrApplicationService
             'entity',
             'department',
             'jobPosting',
-        ])->loadCount('interviewRounds');
+        ])->loadCount('interviewRounds')->loadExists(['interviewRounds as has_open_round' => fn ($rounds) => $rounds->whereIn('status', [RoundStatus::Scheduled, RoundStatus::Completed, RoundStatus::NotSelected])]);
     }
 
     /**

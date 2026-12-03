@@ -15,6 +15,7 @@ import { undoStatus, updateStatus } from '../applications/api'
 import { StatusChangeDialog } from '../applications/StatusChangeDialog'
 import { updateRoundStatus } from '../interviews/api'
 import { ScheduleRoundPanel } from '../interviews/ScheduleRoundPanel'
+import { useResultDecision } from '../interviews/useResultDecision'
 
 const stages = ['Applied', 'Under review', 'Shortlisted', 'Interview', 'Result']
 
@@ -49,6 +50,7 @@ export function CandidateApplications({ applications, candidate, canUpdate, canS
   const [scheduleFor, setScheduleFor] = useState(null)
   // The status change waiting for HR to confirm: { application, option }.
   const [pending, setPending] = useState(null)
+  const { ask, dialog } = useResultDecision({ candidateName: candidate.name })
 
   function refresh() {
     queryClient.invalidateQueries({ queryKey: ['hr-candidate', candidate.public_id] })
@@ -154,6 +156,16 @@ export function CandidateApplications({ applications, candidate, canUpdate, canS
                       </div>
                     </div>
                   ) : null}
+                  {canSchedule && !closed && application.status === 'shortlisted' ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {application.rounds?.length > 0 && application.rounds.every((round) => round.status === 'passed') ? (
+                        <Button variant="secondary" icon={CheckBadgeIcon} onClick={() => ask(application, 'selected')}>Mark selected</Button>
+                      ) : null}
+                      {application.rounds?.length > 0 ? (
+                        <Button variant="ghost" icon={XMarkIcon} className="text-muted hover:text-danger" onClick={() => ask(application, 'not_selected')}>Not selected</Button>
+                      ) : null}
+                    </div>
+                  ) : null}
                   {canSchedule && !closed ? (
                     <Button
                       variant={blocker ? 'secondary' : 'primary'}
@@ -176,6 +188,7 @@ export function CandidateApplications({ applications, candidate, canUpdate, canS
           )
         })}
       </ul>
+      {dialog}
       <ScheduleRoundPanel open={Boolean(scheduleFor)} onClose={() => setScheduleFor(null)} application={scheduleFor} />
       <StatusChangeDialog
         open={Boolean(pending)}

@@ -118,16 +118,14 @@ class JobPosting extends Model
             return $query;
         }
 
-        return $query->where(function (Builder $inner) use ($term) {
-            if ($inner->getConnection()->getDriverName() === 'mysql') {
-                $inner->whereFullText(['title', 'summary'], $term);
-            } else {
-                $inner->where('title', 'like', '%'.$term.'%')
-                    ->orWhere('summary', 'like', '%'.$term.'%');
-            }
+        $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($term)).'%';
 
-            $inner->orWhereHas('skills', fn ($skills) => $skills->where('name', 'like', '%'.$term.'%'))
-                ->orWhereHas('entity', fn ($entity) => $entity->where('name', 'like', '%'.$term.'%'));
+        // Partial words match as you type; a full-text match would only find whole words.
+        return $query->where(function (Builder $inner) use ($like) {
+            $inner->where('title', 'like', $like)
+                ->orWhere('summary', 'like', $like)
+                ->orWhereHas('skills', fn ($skills) => $skills->where('name', 'like', $like))
+                ->orWhereHas('entity', fn ($entity) => $entity->where('name', 'like', $like));
         });
     }
 

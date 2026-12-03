@@ -90,10 +90,10 @@ export function DataTable({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="hidden overflow-hidden rounded-2xl border border-white/70 bg-white/90 shadow-card backdrop-blur-xl lg:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-14px_rgba(15,23,42,0.1)] lg:block">
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm [&_td_a]:inline-flex [&_td_a]:min-h-11 [&_td_a]:items-center">
-            <thead className="border-b border-border/80 bg-slate-50/80">
+            <thead className="border-b border-slate-200/80 bg-slate-50">
               {table.getHeaderGroups().map((group) => (
                 <tr key={group.id}>
                   {group.headers.map((header) => {
@@ -127,7 +127,7 @@ export function DataTable({
                   className={`motion-safe:animate-row-in transition-colors duration-150 hover:bg-brand-50/50 ${row.getIsSelected() ? 'bg-brand-50/80' : ''}`}
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="whitespace-nowrap px-4 py-2.5 align-middle first:pl-5 last:pr-5">
+                    <td key={cell.id} className="whitespace-nowrap px-4 py-3 align-middle first:pl-5 last:pr-5">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}

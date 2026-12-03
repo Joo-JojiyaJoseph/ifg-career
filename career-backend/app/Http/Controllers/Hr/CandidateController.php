@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Hr\BlacklistRequest;
 use App\Http\Requests\Hr\CandidateIndexRequest;
 use App\Http\Requests\Hr\CandidateNoteRequest;
+use App\Http\Requests\Hr\CandidatePhotoRequest;
 use App\Http\Requests\Hr\OverrideRoleBlockRequest;
 use App\Http\Requests\Hr\UpdateCandidateRequest;
 use App\Http\Resources\AuditActivityResource;
@@ -16,6 +17,8 @@ use App\Models\Candidate;
 use App\Models\CandidateNote;
 use App\Models\RoleBlock;
 use App\Services\CandidateService;
+use App\Services\ImageService;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\JsonResponse;
 
 class CandidateController extends Controller
@@ -43,6 +46,27 @@ class CandidateController extends Controller
         $this->authorize('update', $candidate);
 
         return new HrCandidateResource($candidates->updateColour($candidate, $request->validated('colour_tag')));
+    }
+
+    public function uploadPhoto(CandidatePhotoRequest $request, Candidate $candidate, CandidateService $candidates, ImageService $images): HrCandidateResource
+    {
+        $this->authorize('update', $candidate);
+
+        try {
+            $images->save($request->file('photo'), $candidate, 'avatar_url', 512);
+        } catch (\Throwable $exception) {
+            throw ValidationException::withMessages(['photo' => $exception->getMessage()]);
+        }
+
+        return new HrCandidateResource($candidates->show($candidate->fresh()));
+    }
+
+    public function removePhoto(Candidate $candidate, CandidateService $candidates, ImageService $images): HrCandidateResource
+    {
+        $this->authorize('update', $candidate);
+        $images->replace($candidate, 'avatar_url', null);
+
+        return new HrCandidateResource($candidates->show($candidate->fresh()));
     }
 
     public function note(CandidateNoteRequest $request, Candidate $candidate, CandidateService $candidates): JsonResponse

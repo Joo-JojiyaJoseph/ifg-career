@@ -71,12 +71,12 @@ export function DashboardPage() {
   const firstName = user?.name?.split(' ')[0] ?? 'there'
   const can = (permission) => user?.permissions?.includes(permission)
 
-  const entities = useQuery({ queryKey: ['public-entities'], queryFn: fetchEntities, staleTime: 600_000 })
+  const entities = useQuery({ queryKey: ['public-entities'], queryFn: fetchEntities, staleTime: 600_000, refetchOnMount: false })
   const stats = useQuery({ queryKey: ['dash', 'stats', scope], queryFn: () => fetchStats(scope), ...live })
   const actions = useQuery({ queryKey: ['dash', 'actions', scope], queryFn: () => fetchActionItems(scope), ...live, refetchInterval: 120_000 })
 
   // The promo card's team photo (Website Content → Opening banner) also decorates the welcome banner.
-  const promo = useQuery({ queryKey: ['dash', 'promo'], queryFn: () => fetchPromo(), staleTime: 600_000 })
+  const promo = useQuery({ queryKey: ['dash', 'promo'], queryFn: () => fetchPromo(), staleTime: 600_000, refetchOnMount: false })
   const teamPhoto = promo.data?.image && !promo.data.image.endsWith('.svg') ? promo.data.image : null
 
   // Links from the dashboard open the matching list with the same entity and role: jobs search by title, the other
@@ -120,10 +120,10 @@ export function DashboardPage() {
 
       {stats.isError ? <ErrorState onRetry={() => stats.refetch()} /> : (
         <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StaggerItem><StatCard icon={BriefcaseIcon} tone="blue" label="Active openings" loading={stats.isLoading} to={withEntity('/jobs?status=published')} value={stats.data?.active_openings.value} delta={stats.data?.active_openings.delta} deltaKind="count" period={stats.data?.active_openings.period} spark={stats.data?.active_openings.spark} /></StaggerItem>
-          <StaggerItem><StatCard icon={UserGroupIcon} tone="cyan" label="Total applicants" loading={stats.isLoading} to={withEntity('/applications')} value={stats.data?.total_applicants.value} delta={stats.data?.total_applicants.delta} period={stats.data?.total_applicants.period} spark={stats.data?.total_applicants.spark} /></StaggerItem>
-          <StaggerItem><StatCard icon={StarIcon} tone="amber" label="Shortlisted" loading={stats.isLoading} to={withEntity('/applications?status=shortlisted')} value={stats.data?.shortlisted.value} delta={stats.data?.shortlisted.delta} period={stats.data?.shortlisted.period} spark={stats.data?.shortlisted.spark} /></StaggerItem>
-          <StaggerItem><StatCard icon={CalendarDaysIcon} tone="teal" label="Interviews this week" loading={stats.isLoading} to={withEntity('/interviews?view=rounds&when=week')} value={stats.data?.interviews_this_week.value} delta={stats.data?.interviews_this_week.delta} period={stats.data?.interviews_this_week.period} spark={stats.data?.interviews_this_week.spark} /></StaggerItem>
+          <StaggerItem><StatCard icon={BriefcaseIcon} tone="blue" solid label="Active openings" loading={stats.isLoading} to={withEntity('/jobs?status=published')} value={stats.data?.active_openings.value} delta={stats.data?.active_openings.delta} deltaKind="count" period={stats.data?.active_openings.period} spark={stats.data?.active_openings.spark} /></StaggerItem>
+          <StaggerItem><StatCard icon={UserGroupIcon} tone="cyan" solid label="Total applicants" loading={stats.isLoading} to={withEntity('/applications')} value={stats.data?.total_applicants.value} delta={stats.data?.total_applicants.delta} period={stats.data?.total_applicants.period} spark={stats.data?.total_applicants.spark} /></StaggerItem>
+          <StaggerItem><StatCard icon={StarIcon} tone="amber" solid label="Shortlisted" loading={stats.isLoading} to={withEntity('/applications?status=shortlisted')} value={stats.data?.shortlisted.value} delta={stats.data?.shortlisted.delta} period={stats.data?.shortlisted.period} spark={stats.data?.shortlisted.spark} /></StaggerItem>
+          <StaggerItem><StatCard icon={CalendarDaysIcon} tone="teal" solid label="Interviews this week" loading={stats.isLoading} to={withEntity('/interviews?view=rounds&when=week')} value={stats.data?.interviews_this_week.value} delta={stats.data?.interviews_this_week.delta} period={stats.data?.interviews_this_week.period} spark={stats.data?.interviews_this_week.spark} /></StaggerItem>
         </Stagger>
       )}
 
@@ -387,7 +387,7 @@ function RowMenu({ row }) {
 }
 
 function PromoCard() {
-  const promo = useQuery({ queryKey: ['dash', 'promo'], queryFn: () => fetchPromo(), staleTime: 600_000 })
+  const promo = useQuery({ queryKey: ['dash', 'promo'], queryFn: () => fetchPromo(), staleTime: 600_000, refetchOnMount: false })
   const data = promo.data
 
   if (!data) return promo.isLoading ? <Skeleton className="h-48" /> : null

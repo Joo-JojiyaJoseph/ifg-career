@@ -212,15 +212,15 @@ class ContentService
         return [
             'hero' => [
                 'eyebrow' => filled($hero['eyebrow'] ?? null) ? $hero['eyebrow'] : null,
-                'title' => filled($hero['title'] ?? null) ? $hero['title'] : 'Infolks Group',
-                'motto' => $hero['motto'] ?? 'A company with a heart',
+                'title' => filled($hero['title'] ?? null) ? $hero['title'] : 'Be part of our heart',
+                'motto' => $hero['motto'] ?? 'Infolks Group | A company with a heart',
                 'company_line' => $hero['company_line'] ?? null,
                 'banner_image' => $url($hero['banner_image'] ?? null),
             ],
             'sections' => $this->sectionText($url),
             'company_numbers' => $numbers === [] ? null : array_map('intval', $numbers),
             'about' => [
-                'title' => $this->setting('about_intro')['title'] ?? 'About the group',
+                'title' => $this->setting('about_intro')['title'] ?? 'A workplace built around people',
                 'intro' => $this->setting('about_intro')['intro'] ?? null,
                 'blocks' => AboutBlock::query()->published()->ordered()->get(['id', 'title', 'body', 'heroicon_name'])->toArray(),
             ],

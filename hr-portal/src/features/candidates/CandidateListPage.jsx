@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import PropTypes from 'prop-types'
 import { Link, useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDownTrayIcon } from '@heroicons/react/24/outline'
+import { ArrowDownTrayIcon, Squares2X2Icon, TableCellsIcon } from '@heroicons/react/24/outline'
 import { Badge, StatusBadge } from '@shared/ui/Badge'
 import { Button } from '@shared/ui/Button'
 import { PageHeader } from '@shared/ui/Card'
@@ -11,7 +12,7 @@ import { DateInput } from '@shared/ui/DateInput'
 import { EmptyState, Skeleton } from '@shared/ui/Skeleton'
 import { EntityBadge } from '@shared/ui/EntityBadge'
 import { ErrorState } from '@shared/ui/ErrorState'
-import { FilterBar } from '@shared/ui/FilterBar'
+import { FilterGroup } from '@shared/ui/FilterBar'
 import { FilterChips } from '@shared/ui/FilterChips'
 import { FilterPanel } from '@shared/ui/FilterPanel'
 import { FilterToolbar, QuickFilter } from '@shared/ui/FilterToolbar'
@@ -26,6 +27,7 @@ import { useToast } from '@shared/ui/Toast'
 import { formatDate } from '@shared/lib/formatDate'
 import { useSlashFocus } from '@shared/hooks/useSlashFocus'
 import { useAuth } from '../auth/AuthProvider'
+import { CandidateCards } from './CandidateCards'
 import { useQueuedExport } from '../exports/useQueuedExport'
 import { deleteFilter, fetchCandidates, fetchEntities, fetchHrMeta, fetchSavedFilters, saveFilter } from './api'
 
@@ -80,14 +82,21 @@ export function CandidateListPage() {
       setColumnVisibility({})
     }
   }
+  const [view, setView] = useState(() => {
+    try {
+      return window.localStorage.getItem(VIEW_KEY) === 'table' ? 'table' : 'cards'
+    } catch {
+      return 'cards'
+    }
+  })
   const searchRef = useRef(null)
   const appliedDefault = useRef(false)
   useSlashFocus(searchRef)
   const exporter = useQueuedExport('candidates')
   const canExport = user?.permissions?.includes('candidates.export')
 
-  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000 })
-  const entities = useQuery({ queryKey: ['public-entities'], queryFn: fetchEntities, staleTime: 600_000 })
+  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000, refetchOnMount: false })
+  const entities = useQuery({ queryKey: ['public-entities'], queryFn: fetchEntities, staleTime: 600_000, refetchOnMount: false })
   const saved = useQuery({ queryKey: ['saved-filters', 'candidates'], queryFn: fetchSavedFilters })
   const list = useQuery({
     queryKey: ['hr-candidates', filters],
@@ -158,6 +167,15 @@ export function CandidateListPage() {
     }
   }
 
+  function changeView(next) {
+    setView(next)
+    try {
+      window.localStorage.setItem(VIEW_KEY, next)
+    } catch {
+      // The choice just is not remembered.
+    }
+  }
+
   function changeColumns(next) {
     setColumnVisibility(next)
     if (user?.email) window.localStorage.setItem(columnKey(user.email), JSON.stringify(next))
@@ -194,7 +212,8 @@ export function CandidateListPage() {
                     onSave={(payload) => saveMutation.mutate({ ...payload, query: currentQuery(filters) })}
             />
 
-            <ColumnsMenu columns={columns} visibility={columnVisibility} onChange={changeColumns} />
+            <ViewToggle value={view} onChange={changeView} />
+            {view === 'table' ? <ColumnsMenu columns={columns} visibility={columnVisibility} onChange={changeColumns} /> : null}
           </>
         }
       />
@@ -207,7 +226,8 @@ export function CandidateListPage() {
       {!list.isLoading && !list.isError && rows.length === 0 ? (
         <EmptyState title="No candidates match these filters" description="Try another search or clear the filters." action={<Button onClick={clearAll}>Clear filters</Button>} />
       ) : null}
-      {rows.length > 0 ? (
+      {rows.length > 0 && view === 'cards' ? <CandidateCards candidates={rows} /> : null}
+      {rows.length > 0 && view === 'table' ? (
         <DataTable
           columns={columns}
           data={rows}
@@ -244,6 +264,36 @@ export function CandidateListPage() {
   )
 }
 
+const VIEW_KEY = 'portal.candidates.view'
+
+function ViewToggle({ value, onChange }) {
+  const options = [
+    { id: 'cards', label: 'Cards', icon: Squares2X2Icon },
+    { id: 'table', label: 'Table', icon: TableCellsIcon },
+  ]
+  return (
+    <div role="group" aria-label="Candidate view" className="inline-flex rounded-full border border-border bg-white p-1">
+      {options.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          aria-pressed={value === option.id}
+          onClick={() => onChange(option.id)}
+          className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition ${value === option.id ? 'bg-brand-600 text-white shadow-sm' : 'text-muted hover:text-ink'}`}
+        >
+          <option.icon className="h-4 w-4" aria-hidden="true" />
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+ViewToggle.propTypes = {
+  value: PropTypes.oneOf(['cards', 'table']).isRequired,
+  onChange: PropTypes.func.isRequired,
+}
+
 function CandidateSummary({ candidate }) {
   return (
     <div>
@@ -261,7 +311,8 @@ function CandidateSummary({ candidate }) {
 function CandidateFilters({ values, onChange, meta, entities }) {
   const enums = meta?.enums ?? {}
   return (
-    <FilterBar className="xl:grid-cols-4">
+    <>
+      <FilterGroup title="Candidate">
       <FormField id="cand-entity" label="Entity applied to">
         <Select id="cand-entity" value={values.entity} onChange={(entity) => onChange({ entity })} options={[{ value: '', label: 'All entities' }, ...entities.map((entity) => ({ value: entity.slug, label: entity.name }))]} />
       </FormField>
@@ -271,20 +322,28 @@ function CandidateFilters({ values, onChange, meta, entities }) {
       <FormField id="cand-department" label="Department">
         <Select id="cand-department" value={values.department} onChange={(department) => onChange({ department })} options={[{ value: '', label: 'All departments' }, ...asList(meta?.departments).map((department) => ({ value: String(department.id), label: department.name }))]} />
       </FormField>
-      <FormField id="cand-gender" label="Gender">
-        <Select id="cand-gender" value={values.gender} onChange={(gender) => onChange({ gender })} options={[{ value: '', label: 'All' }, ...asList(enums.genders).map((item) => ({ value: item.value, label: item.label }))]} />
-      </FormField>
-      <FormField id="cand-age-min" label="Minimum age">
-        <Input id="cand-age-min" inputMode="numeric" value={values.age_min} onChange={(event) => onChange({ age_min: event.target.value.replace(/\D/g, '') })} />
-      </FormField>
-      <FormField id="cand-age-max" label="Maximum age">
-        <Input id="cand-age-max" inputMode="numeric" value={values.age_max} onChange={(event) => onChange({ age_max: event.target.value.replace(/\D/g, '') })} />
-      </FormField>
       <FormField id="cand-location" label="Location">
         <Input id="cand-location" value={values.location} onChange={(event) => onChange({ location: event.target.value })} />
       </FormField>
       <FormField id="cand-qualification" label="Highest qualification">
         <Input id="cand-qualification" value={values.qualification} onChange={(event) => onChange({ qualification: event.target.value })} />
+      </FormField>
+      <FormField id="cand-gender" label="Gender">
+        <Select id="cand-gender" value={values.gender} onChange={(gender) => onChange({ gender })} options={[{ value: '', label: 'All' }, ...asList(enums.genders).map((item) => ({ value: item.value, label: item.label }))]} />
+      </FormField>
+      <FormField id="cand-source" label="Signup source">
+        <Select id="cand-source" value={values.signup_source} onChange={(signup_source) => onChange({ signup_source })} options={[{ value: '', label: 'All sources' }, ...asList(enums.signup_sources).map((item) => ({ value: item.value, label: item.label }))]} />
+      </FormField>
+      <FormField id="cand-colour" label="Colour tag">
+        <Select id="cand-colour" value={values.colour_tag} onChange={(colour_tag) => onChange({ colour_tag })} options={[{ value: '', label: 'All tags' }, ...asList(enums.colour_tags).map((item) => ({ value: item.value, label: item.label }))]} />
+      </FormField>
+      </FilterGroup>
+      <FilterGroup title="Age, experience and pay">
+      <FormField id="cand-age-min" label="Minimum age">
+        <Input id="cand-age-min" inputMode="numeric" value={values.age_min} onChange={(event) => onChange({ age_min: event.target.value.replace(/\D/g, '') })} />
+      </FormField>
+      <FormField id="cand-age-max" label="Maximum age">
+        <Input id="cand-age-max" inputMode="numeric" value={values.age_max} onChange={(event) => onChange({ age_max: event.target.value.replace(/\D/g, '') })} />
       </FormField>
       <FormField id="cand-exp-min" label="Minimum experience">
         <Input id="cand-exp-min" inputMode="decimal" value={values.experience_min} onChange={(event) => onChange({ experience_min: event.target.value })} />
@@ -298,12 +357,8 @@ function CandidateFilters({ values, onChange, meta, entities }) {
       <FormField id="cand-ctc-max" label="Maximum expected CTC">
         <Input id="cand-ctc-max" inputMode="decimal" value={values.ctc_max} onChange={(event) => onChange({ ctc_max: event.target.value })} />
       </FormField>
-      <FormField id="cand-source" label="Signup source">
-        <Select id="cand-source" value={values.signup_source} onChange={(signup_source) => onChange({ signup_source })} options={[{ value: '', label: 'All sources' }, ...asList(enums.signup_sources).map((item) => ({ value: item.value, label: item.label }))]} />
-      </FormField>
-      <FormField id="cand-colour" label="Colour tag">
-        <Select id="cand-colour" value={values.colour_tag} onChange={(colour_tag) => onChange({ colour_tag })} options={[{ value: '', label: 'All tags' }, ...asList(enums.colour_tags).map((item) => ({ value: item.value, label: item.label }))]} />
-      </FormField>
+      </FilterGroup>
+      <FilterGroup title="Status">
       <FormField id="cand-status" label="Application status">
         <Select id="cand-status" value={values.application_status} onChange={(application_status) => onChange({ application_status })} options={[{ value: '', label: 'All statuses' }, ...asList(enums.application_statuses).map((item) => ({ value: item.value, label: item.label }))]} />
       </FormField>
@@ -319,13 +374,16 @@ function CandidateFilters({ values, onChange, meta, entities }) {
       <FormField id="cand-complete" label="Profile complete">
         <Select id="cand-complete" value={values.profile_complete} onChange={(profile_complete) => onChange({ profile_complete })} options={yesNo('Anyone')} />
       </FormField>
+      </FilterGroup>
+      <FilterGroup title="Applied between">
       <FormField id="cand-from" label="Applied from">
         <DateInput id="cand-from" value={values.applied_from} onChange={(applied_from) => onChange({ applied_from })} />
       </FormField>
       <FormField id="cand-to" label="Applied to">
         <DateInput id="cand-to" value={values.applied_to} onChange={(applied_to) => onChange({ applied_to })} />
       </FormField>
-    </FilterBar>
+      </FilterGroup>
+    </>
   )
 }
 

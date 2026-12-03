@@ -167,7 +167,8 @@ class ImageService
             return data_get($model->getAttribute($attribute), str_replace('->', '.', $path));
         }
 
-        return $model->getAttribute($column);
+        // The stored value, not an accessor's output (a model may turn a path into a URL for the API).
+        return $model->getRawOriginal($column) ?? $model->getAttribute($column);
     }
 
     /**

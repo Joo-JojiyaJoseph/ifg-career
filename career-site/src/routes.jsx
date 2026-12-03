@@ -14,6 +14,7 @@ const ApplicationReceivedPage = lazy(() => import('./pages/ApplicationReceivedPa
 const UnsubscribePage = lazy(() => import('./pages/UnsubscribePage').then((module) => ({ default: module.UnsubscribePage })))
 const JobSearchPage = lazy(() => import('./features/jobs/JobSearchPage').then((module) => ({ default: module.JobSearchPage })))
 const JobDetailPage = lazy(() => import('./features/jobs/JobDetailPage').then((module) => ({ default: module.JobDetailPage })))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })))
 const ApplyPage = lazy(() => import('./features/jobs/ApplyPage').then((module) => ({ default: module.ApplyPage })))
 
 export function AppRoutes() {
@@ -34,6 +35,7 @@ export function AppRoutes() {
             <Route path="/my-applications/:applicationId" element={<ApplicationDetailPage />} />
             <Route path="/settings/notifications" element={<NotificationSettingsPage />} />
           </Route>
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
     </Suspense>

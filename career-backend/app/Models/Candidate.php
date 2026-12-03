@@ -148,22 +148,24 @@ class Candidate extends Authenticatable
             });
     }
 
+    /**
+     * Live search: every word typed must appear somewhere in the name, email or phone, so "anj" or "anjali m"
+     * already finds Anjali Menon. (A MySQL full-text match only finds whole words, which made HR type the full name.)
+     */
     public function scopeSearch($query, ?string $term)
     {
-        if (blank($term)) {
-            return $query;
+        $words = preg_split('/\s+/', trim((string) $term), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        foreach ($words as $word) {
+            $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $word).'%';
+            $query->where(function (Builder $inner) use ($like) {
+                $inner->where('name', 'like', $like)
+                    ->orWhere('email', 'like', $like)
+                    ->orWhere('phone', 'like', $like);
+            });
         }
 
-        return $query->where(function (Builder $inner) use ($term) {
-            if ($inner->getConnection()->getDriverName() === 'mysql') {
-                $inner->whereFullText(['name', 'email'], $term)
-                    ->orWhere('phone', 'like', '%'.$term.'%');
-            } else {
-                $inner->where('name', 'like', '%'.$term.'%')
-                    ->orWhere('email', 'like', '%'.$term.'%')
-                    ->orWhere('phone', 'like', '%'.$term.'%');
-            }
-        });
+        return $query;
     }
 
     public function scopeFilter($query, array $filters)
@@ -174,6 +176,12 @@ class Candidate extends Authenticatable
     public function isProfileComplete(): bool
     {
         return $this->profile_completion_percent === 100;
+    }
+
+    /** An uploaded photo is stored as a public path; a Google photo is already a full URL. */
+    protected function avatarUrl(): Attribute
+    {
+        return Attribute::get(fn (?string $value) => \App\Services\ImageService::url($value));
     }
 
     protected function age(): Attribute

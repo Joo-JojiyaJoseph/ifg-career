@@ -93,6 +93,8 @@ Route::prefix('hr')->group(function () {
         Route::get('candidates', [CandidateController::class, 'index'])->middleware('permission:candidates.view');
         Route::get('candidates/{candidate}', [CandidateController::class, 'show'])->middleware('permission:candidates.view');
         Route::patch('candidates/{candidate}', [CandidateController::class, 'update'])->middleware('permission:candidates.update');
+        Route::post('candidates/{candidate}/photo', [CandidateController::class, 'uploadPhoto'])->middleware('permission:candidates.update');
+        Route::delete('candidates/{candidate}/photo', [CandidateController::class, 'removePhoto'])->middleware('permission:candidates.update');
         Route::post('candidates/{candidate}/notes', [CandidateController::class, 'note'])->middleware('permission:candidates.notes');
         Route::post('candidates/{candidate}/blacklist', [CandidateController::class, 'blacklist'])->middleware('permission:candidates.blacklist');
         Route::delete('candidates/{candidate}/blacklist', [CandidateController::class, 'removeBlacklist'])->middleware('permission:candidates.blacklist');
@@ -189,6 +191,8 @@ Route::prefix('candidate')->middleware('auth:candidate')->group(function () {
     Route::get('profile', [ProfileController::class, 'show']);
     Route::put('profile', [ProfileController::class, 'update']);
     Route::post('profile/resume', [ProfileController::class, 'uploadResume']);
+    Route::post('profile/photo', [ProfileController::class, 'uploadPhoto'])->middleware('throttle:20,1');
+    Route::delete('profile/photo', [ProfileController::class, 'removePhoto']);
     Route::get('profile/resume', [ProfileController::class, 'resume']);
     Route::get('applications', [CandidateApplicationController::class, 'index']);
     Route::get('applications/{application}', [CandidateApplicationController::class, 'show'])->where('application', '[0-9A-HJKMNP-TV-Z]{26}');

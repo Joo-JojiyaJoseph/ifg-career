@@ -4,9 +4,11 @@ namespace App\Services;
 
 use App\Enums\ApplicationResult;
 use App\Enums\ApplicationSource;
+use App\Enums\ApplicationStatus;
 use App\Models\Application;
 use App\Models\Department;
 use App\Models\Entity;
+use App\Models\InterviewRound;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
@@ -15,8 +17,15 @@ use Illuminate\Support\Carbon;
  */
 class ReportService
 {
+    /** Detail reports list every record; this caps what one request returns (the table pages through it). */
+    private const DETAIL_LIMIT = 5000;
+
     public const REPORTS = [
         'by-entity' => 'Applications by entity',
+        'by-role' => 'Role-wise',
+        'applications' => 'Application-wise',
+        'candidates' => 'Candidate-wise',
+        'interviews' => 'Interview-wise',
         'by-department' => 'Applications by department',
         'by-source' => 'Applications by source',
         'referrals' => 'Referrals by entity',
@@ -38,6 +47,10 @@ class ReportService
                 'shortlisted' => (clone $query)->whereNotNull('shortlisted_at')->count(),
                 'selected' => (clone $query)->where('result', ApplicationResult::Selected)->count(),
             ], [['total', 'Applications'], ['shortlisted', 'Shortlisted'], ['selected', 'Selected']]),
+            'by-role' => $this->byRole($base),
+            'applications' => $this->applicationList($base),
+            'candidates' => $this->candidateList($base),
+            'interviews' => $this->interviewList($filters),
             'by-department' => $this->byDepartment($base),
             'by-source' => $this->bySource($base),
             'referrals' => $this->groupedByEntity($base, fn (Builder $query) => [
@@ -130,6 +143,138 @@ class ReportService
 
         return [
             'columns' => [['key' => 'name', 'label' => 'Entity'], ['key' => 'shortlisted', 'label' => 'Shortlisted'], ['key' => 'average_days', 'label' => 'Average days'], ['key' => 'median_days', 'label' => 'Median days']],
+            'rows' => $rows,
+        ];
+    }
+    private function date(?\DateTimeInterface $value, string $format = 'd-m-Y'): ?string
+    {
+        return $value?->format($format);
+    }
+
+    /** One row per role: how far its applicants got. */
+    private function byRole(callable $base): array
+    {
+        $groups = $base()->with(['jobPosting:id,title', 'department:id,name', 'entity:id,name', 'interviewRounds:id,application_id'])
+            ->get()->groupBy(fn (Application $application) => $application->display_role.'|'.($application->entity?->name ?? 'General'));
+
+        $rows = $groups->map(function ($items, $key) {
+            [$role, $entity] = explode('|', $key, 2);
+
+            return [
+                'name' => $role,
+                'entity' => $entity,
+                'total' => $items->count(),
+                'shortlisted' => $items->whereNotNull('shortlisted_at')->count(),
+                'interviewed' => $items->filter(fn (Application $application) => $application->interviewRounds->isNotEmpty())->count(),
+                'selected' => $items->where('result', ApplicationResult::Selected)->count(),
+                'not_selected' => $items->where('result', ApplicationResult::NotSelected)->count(),
+                'rejected' => $items->where('status', ApplicationStatus::Rejected)->count(),
+            ];
+        })->sortByDesc('total')->values()->all();
+
+        return [
+            'columns' => [
+                ['key' => 'name', 'label' => 'Role'], ['key' => 'entity', 'label' => 'Entity'], ['key' => 'total', 'label' => 'Applications'],
+                ['key' => 'shortlisted', 'label' => 'Shortlisted'], ['key' => 'interviewed', 'label' => 'Interviewed'],
+                ['key' => 'selected', 'label' => 'Selected'], ['key' => 'not_selected', 'label' => 'Not selected'], ['key' => 'rejected', 'label' => 'Rejected'],
+            ],
+            'rows' => $rows,
+        ];
+    }
+
+    /** One row per application, newest first. */
+    private function applicationList(callable $base): array
+    {
+        $rows = $base()->with(['candidate:id,name,email,phone', 'jobPosting:id,title', 'department:id,name', 'entity:id,name'])
+            ->withCount('interviewRounds')->latest('applied_at')->limit(self::DETAIL_LIMIT)->get()
+            ->map(fn (Application $application) => [
+                'name' => $application->candidate?->name ?? '—',
+                'email' => $application->candidate?->email,
+                'phone' => $application->candidate?->phone,
+                'role' => $application->display_role,
+                'entity' => $application->entity?->name ?? 'General',
+                'department' => $application->department?->name,
+                'source' => $application->source?->label(),
+                'applied' => $this->date($application->applied_at),
+                'status' => $application->status?->label(),
+                'result' => $application->result?->label(),
+                'referred' => $application->referred ? 'Yes' : 'No',
+                'shortlisted' => $this->date($application->shortlisted_at),
+                'rounds' => $application->interview_rounds_count,
+            ])->all();
+
+        return [
+            'columns' => [
+                ['key' => 'name', 'label' => 'Candidate'], ['key' => 'email', 'label' => 'Email'], ['key' => 'phone', 'label' => 'Phone'],
+                ['key' => 'role', 'label' => 'Role'], ['key' => 'entity', 'label' => 'Entity'], ['key' => 'department', 'label' => 'Department'],
+                ['key' => 'source', 'label' => 'Source'], ['key' => 'applied', 'label' => 'Applied'], ['key' => 'status', 'label' => 'Status'],
+                ['key' => 'result', 'label' => 'Result'], ['key' => 'referred', 'label' => 'Referred'], ['key' => 'shortlisted', 'label' => 'Shortlisted on'],
+                ['key' => 'rounds', 'label' => 'Rounds'],
+            ],
+            'rows' => $rows,
+        ];
+    }
+
+    /** One row per candidate: everything they applied for in the period. */
+    private function candidateList(callable $base): array
+    {
+        $rows = $base()->with(['candidate:id,name,email,phone', 'jobPosting:id,title', 'department:id,name', 'entity:id,name'])
+            ->withCount('interviewRounds')->orderBy('applied_at')->get()
+            ->groupBy('candidate_id')
+            ->map(function ($items) {
+                $latest = $items->sortByDesc('applied_at')->first();
+                $candidate = $latest->candidate;
+
+                return [
+                    'name' => $candidate?->name ?? '—',
+                    'email' => $candidate?->email,
+                    'phone' => $candidate?->phone,
+                    'applications' => $items->count(),
+                    'roles' => $items->map->display_role->unique()->take(3)->implode(', ').($items->map->display_role->unique()->count() > 3 ? '…' : ''),
+                    'entities' => $items->map(fn (Application $application) => $application->entity?->name ?? 'General')->unique()->implode(', '),
+                    'first_applied' => $this->date($items->min('applied_at')),
+                    'last_applied' => $this->date($latest->applied_at),
+                    'rounds' => (int) $items->sum('interview_rounds_count'),
+                    'selected' => $items->where('result', ApplicationResult::Selected)->count(),
+                    'latest_status' => $latest->result?->label() ?? $latest->status?->label(),
+                ];
+            })->sortByDesc('applications')->values()->take(self::DETAIL_LIMIT)->all();
+
+        return [
+            'columns' => [
+                ['key' => 'name', 'label' => 'Candidate'], ['key' => 'email', 'label' => 'Email'], ['key' => 'phone', 'label' => 'Phone'],
+                ['key' => 'applications', 'label' => 'Applications'], ['key' => 'roles', 'label' => 'Roles applied'], ['key' => 'entities', 'label' => 'Entities'],
+                ['key' => 'first_applied', 'label' => 'First applied'], ['key' => 'last_applied', 'label' => 'Last applied'],
+                ['key' => 'rounds', 'label' => 'Interview rounds'], ['key' => 'selected', 'label' => 'Selected'], ['key' => 'latest_status', 'label' => 'Latest status'],
+            ],
+            'rows' => $rows,
+        ];
+    }
+
+    /** One row per interview round, newest first. */
+    private function interviewList(array $filters): array
+    {
+        $rows = InterviewRound::query()
+            ->whereIn('application_id', $this->base($filters)->select('applications.id'))
+            ->with(['application.candidate:id,name', 'application.jobPosting:id,title', 'application.department:id,name', 'application.entity:id,name'])
+            ->latest('scheduled_at')->limit(self::DETAIL_LIMIT)->get()
+            ->map(fn (InterviewRound $round) => [
+                'name' => $round->application?->candidate?->name ?? '—',
+                'role' => $round->application?->display_role,
+                'entity' => $round->application?->entity?->name ?? 'General',
+                'round' => $round->round_number.'. '.$round->round_name,
+                'scheduled' => $this->date($round->scheduled_at, 'd-m-Y H:i'),
+                'mode' => $round->mode?->label(),
+                'interviewer' => $round->interviewer_name,
+                'status' => $round->status?->label(),
+            ])->all();
+
+        return [
+            'columns' => [
+                ['key' => 'name', 'label' => 'Candidate'], ['key' => 'role', 'label' => 'Role'], ['key' => 'entity', 'label' => 'Entity'],
+                ['key' => 'round', 'label' => 'Round'], ['key' => 'scheduled', 'label' => 'Scheduled'], ['key' => 'mode', 'label' => 'Mode'],
+                ['key' => 'interviewer', 'label' => 'Interviewer'], ['key' => 'status', 'label' => 'Status'],
+            ],
             'rows' => $rows,
         ];
     }

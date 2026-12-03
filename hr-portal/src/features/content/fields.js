@@ -88,12 +88,11 @@ export const sections = {
 export const settingForms = {
   hero: {
     title: 'Opening banner',
-    hint: 'The first thing visitors see, over a full-width photo.',
+    hint: 'The first thing visitors see at the top of the careers page.',
     fields: [
-      { name: 'eyebrow', label: 'Small line above the name', type: 'text', max: 60, hint: 'For example “Be part of our heart”.' },
-      { name: 'title', label: 'Big headline', type: 'text', max: 60, hint: 'For example “Infolks Group”.' },
-      { name: 'motto', label: 'Tagline', type: 'text', required: true, max: 120 },
+      { name: 'title', label: 'Big headline', type: 'text', required: true, max: 60, hint: 'For example “Be part of our heart”.' },
       { name: 'company_line', label: 'Short description of the company', type: 'textarea', max: 240, hint: 'One or two sentences shown under the headline.' },
+      { name: 'motto', label: 'Group name and tagline', type: 'text', required: true, max: 120, hint: 'Separate the two with a bar, for example “Infolks Group | A company with a heart”.' },
       { name: 'image', label: 'Background photo', type: 'image', current: 'banner_image_url', hint: 'A wide, lively team photo, at least 2000px wide. It is converted to WebP automatically.' },
     ],
   },

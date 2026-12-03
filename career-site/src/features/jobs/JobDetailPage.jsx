@@ -99,7 +99,15 @@ export function JobDetailPage() {
       </div>
     )
   }
-  if (jobQuery.isError || !job) return <div className="mx-auto max-w-5xl px-4 py-8"><ErrorState title="This role is not available" onRetry={() => jobQuery.refetch()} /></div>
+  if (jobQuery.isError && jobQuery.error?.status === 404) {
+    return (
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 py-16 text-center">
+        <ErrorState title="This role is no longer open" description="It may have closed or been removed. There are other roles waiting for you." />
+        <Link to="/jobs" className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-600 px-6 font-semibold text-white transition duration-200 hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Browse open roles</Link>
+      </div>
+    )
+  }
+  if (jobQuery.isError || !job) return <div className="mx-auto max-w-5xl px-4 py-8"><ErrorState title="This role could not be loaded" onRetry={() => jobQuery.refetch()} /></div>
 
   const accent = job.entity?.theme?.accent || '#1976D2'
   const primary = job.entity?.theme?.primary || '#0B4FA3'

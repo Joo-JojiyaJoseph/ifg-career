@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { BriefcaseIcon, MagnifyingGlassIcon, UserIcon } from '@heroicons/react/24/outline'
 import { client } from '@shared/api/createClient'
 import { CommandPalette } from '@shared/ui/CommandPalette'
@@ -16,8 +16,8 @@ export function GlobalSearch() {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const term = useDebounce(query.trim(), 250)
-  const results = useQuery({ queryKey: ['hr-search', term], queryFn: () => search(term), enabled: open && term.length >= 2, staleTime: 30_000 })
+  const term = useDebounce(query.trim(), 150)
+  const results = useQuery({ queryKey: ['hr-search', term], queryFn: () => search(term), enabled: open && term.length >= 2, staleTime: 30_000, placeholderData: keepPreviousData })
   const show = useCallback(() => setOpen(true), [])
   useCommandShortcut(show)
 

@@ -22,10 +22,10 @@ export function Modal({ open, onClose, title, description, icon: Icon, size = 'm
       <div className="fixed inset-0 flex items-end justify-center p-0 sm:items-center sm:p-4 lg:p-8">
         <DialogPanel
           transition
-          className={`flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-[1.75rem] border border-white/70 bg-white/95 shadow-lift backdrop-blur-xl transition duration-200 ease-out data-[closed]:translate-y-6 data-[closed]:opacity-0 sm:max-h-[calc(100dvh-4rem)] sm:rounded-[1.75rem] sm:data-[closed]:translate-y-0 sm:data-[closed]:scale-95 ${widths[size] ?? widths.md}`}
+          className={`flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-[1.75rem] border border-slate-200 bg-white shadow-lift transition duration-200 ease-out data-[closed]:translate-y-6 data-[closed]:opacity-0 sm:max-h-[calc(100dvh-4rem)] sm:rounded-[1.75rem] sm:data-[closed]:translate-y-0 sm:data-[closed]:scale-95 ${widths[size] ?? widths.md}`}
         >
           <div className="relative flex shrink-0 items-start justify-between gap-4 border-b border-border/70 px-5 pb-4 pt-5 sm:px-7">
-            <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan via-brand-500 to-violet" aria-hidden="true" />
+            <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-600 to-cyan" aria-hidden="true" />
             <div className="flex min-w-0 items-start gap-3">
               {Icon ? (
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-50 to-brand-100 text-brand-700 ring-1 ring-brand-100" aria-hidden="true">

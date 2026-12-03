@@ -1,4 +1,5 @@
 import { client, ensureCsrf } from '@shared/api/createClient'
+import { fileToDataUrl } from '@shared/lib/inlineFile'
 
 export async function fetchCandidates(params) {
   const { data } = await client.get('/api/v1/hr/candidates', { params: compact(params) })
@@ -23,6 +24,20 @@ export async function fetchResume(publicId) {
 export async function updateColour(publicId, colourTag) {
   await ensureCsrf()
   const { data } = await client.patch(`/api/v1/hr/candidates/${publicId}`, { colour_tag: colourTag })
+  return data.data
+}
+
+export async function uploadCandidatePhoto(publicId, file) {
+  await ensureCsrf()
+  const body = new FormData()
+  body.append('photo', await fileToDataUrl(file))
+  const { data } = await client.post(`/api/v1/hr/candidates/${publicId}/photo`, body)
+  return data.data
+}
+
+export async function removeCandidatePhoto(publicId) {
+  await ensureCsrf()
+  const { data } = await client.delete(`/api/v1/hr/candidates/${publicId}/photo`)
   return data.data
 }
 
