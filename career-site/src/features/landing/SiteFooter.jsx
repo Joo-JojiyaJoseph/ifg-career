@@ -19,10 +19,13 @@ export function SiteFooter({ footer: setting, social = [] }) {
   const year = new Date().getFullYear()
 
   const quickLinks = [
-    { to: '/', label: 'Careers' },
+    { to: '/', label: 'Home' },
+    { to: '/about-us', label: 'About Us' },
+    { to: '/our-culture', label: 'Our Culture' },
+    { to: '/career', label: 'Careers' },
     { to: '/jobs', label: 'Job Search' },
     { to: '/jobs?level=internship', label: 'Internship' },
-    footer.contact_email ? { href: `mailto:${footer.contact_email}`, label: 'Contact Us' } : { href: '#footer', label: 'Contact Us' },
+    { to: '/contact-us', label: 'Contact Us' },
   ]
 
   return (
@@ -33,7 +36,7 @@ export function SiteFooter({ footer: setting, social = [] }) {
       <div className="mx-auto max-w-6xl px-4 2xl:max-w-7xl">
         <Reveal className="grid items-start gap-10 py-12 md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-x-20 md:py-14 lg:gap-x-28">
           <div className="max-w-md">
-            <Link to="/" viewTransition className="flex min-h-11 items-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Back to the careers home page">
+            <Link to="/" viewTransition className="flex min-h-11 items-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Back to the home page">
               <GroupLogo tone="dark" />
             </Link>
             <p className="mt-4 font-display text-lg leading-relaxed text-white/90 [text-wrap:pretty]">{footer.closing_text || DEFAULT_CLOSING}</p>

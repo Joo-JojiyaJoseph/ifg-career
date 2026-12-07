@@ -19,7 +19,7 @@ export function NotFoundPage() {
       <h1 className="font-display text-4xl font-semibold text-navy">We couldn’t find that page</h1>
       <p className="text-muted">The link may be old or mistyped. You can head back to the careers page or look through our open roles.</p>
       <div className="mt-2 flex flex-wrap justify-center gap-3">
-        <Link to="/" className={primary}>Back to careers</Link>
+        <Link to="/" className={primary}>Back to home</Link>
         <Link to="/jobs" className={secondary}>Browse open roles</Link>
       </div>
     </section>

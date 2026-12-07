@@ -1,9 +1,9 @@
 import PropTypes from 'prop-types'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
-import { AcademicCapIcon, ArrowRightStartOnRectangleIcon, Bars3Icon, BellIcon, BriefcaseIcon, DocumentTextIcon, HomeIcon, MagnifyingGlassIcon, PaperAirplaneIcon, UserCircleIcon } from '@heroicons/react/24/outline'
+import { AcademicCapIcon, ArrowRightStartOnRectangleIcon, Bars3Icon, BellIcon, BriefcaseIcon, BuildingOffice2Icon, DocumentTextIcon, EnvelopeIcon, HeartIcon, HomeIcon, SparklesIcon, MagnifyingGlassIcon, PaperAirplaneIcon, UserCircleIcon } from '@heroicons/react/24/outline'
 import { BackToTop } from '@shared/ui/BackToTop'
 import { Banner } from '@shared/ui/Banner'
 import { Button } from '@shared/ui/Button'
@@ -36,7 +36,7 @@ export function PublicLayout() {
 
   const showBanner = Boolean(candidate && !candidate.profile_completed_at && !dismissed)
   // A solid white header on every page; it gains a soft shadow once you scroll.
-  const home = pathname === '/'
+  const home = pathname === '/career'
   const overHero = false
 
   function dismissBanner() {
@@ -54,8 +54,8 @@ export function PublicLayout() {
         <FloatingActions home={home} />
         <header className={`sticky top-0 z-30 border-b [view-transition-name:site-header] transition duration-300 ${overHero ? 'border-transparent bg-transparent' : `backdrop-blur-xl backdrop-saturate-150 ${scrolled ? 'border-white/60 bg-white/75 shadow-glass' : 'border-transparent bg-white/95'}`}`}>
           <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-2 px-4 2xl:max-w-7xl">
-            <Link to="/" viewTransition className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" aria-label="Infolks Group Careers home">
-              <GroupLogo suffix="Careers" tone={overHero ? 'dark' : 'light'} />
+            <Link to="/" viewTransition className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" aria-label="Infolks Group home">
+              <GroupLogo tone={overHero ? 'dark' : 'light'} />
             </Link>
             <nav className="hidden items-center gap-1 lg:flex xl:gap-3">
               <NavLinks candidate={candidate} logout={logout} dark={overHero} />
@@ -107,6 +107,14 @@ function MenuIcon({ icon: Icon }) {
 
 MenuIcon.propTypes = { icon: PropTypes.elementType.isRequired }
 
+const pages = [
+  { to: '/', label: 'Home', icon: HomeIcon },
+  { to: '/about-us', label: 'About Us', icon: BuildingOffice2Icon },
+  { to: '/our-culture', label: 'Our Culture', icon: HeartIcon },
+  { to: '/career', label: 'Careers', icon: SparklesIcon },
+  { to: '/contact-us', label: 'Contact Us', icon: EnvelopeIcon },
+]
+
 function NavLinks({ candidate, logout, stacked = false, dark = false, onNavigate }) {
   const { openQuickApply } = useQuickApply()
   const linkClass = stacked
@@ -115,10 +123,14 @@ function NavLinks({ candidate, logout, stacked = false, dark = false, onNavigate
 
   return (
     <>
-      <Link className={linkClass} to="/" viewTransition onClick={onNavigate}>{stacked ? <MenuIcon icon={HomeIcon} /> : null}Careers</Link>
-      <Link className={linkClass} to="/jobs" viewTransition onClick={onNavigate}>{stacked ? <MenuIcon icon={BriefcaseIcon} /> : null}Job Search</Link>
-      <Link className={linkClass} to="/jobs?level=internship" viewTransition onClick={onNavigate}>{stacked ? <MenuIcon icon={AcademicCapIcon} /> : null}Internship</Link>
-      {stacked ? <a className={linkClass} href="/#quick-apply" onClick={(event) => { onNavigate?.(); openQuickApply(event) }}><MenuIcon icon={PaperAirplaneIcon} />Quick apply</a> : null}
+      {pages.map((page) => (
+        <NavLink key={page.to} to={page.to} end={page.to === '/'} viewTransition onClick={onNavigate} className={({ isActive }) => `${linkClass} ${isActive ? (stacked ? '!bg-brand-50 !text-brand-700' : '!bg-brand-100/70 !text-brand-700') : ''}`}>
+          {stacked ? <MenuIcon icon={page.icon} /> : null}{page.label}
+        </NavLink>
+      ))}
+      <NavLink className={({ isActive }) => `${linkClass} ${isActive ? (stacked ? '!bg-brand-50 !text-brand-700' : '!bg-brand-100/70 !text-brand-700') : ''}`} to="/jobs" viewTransition onClick={onNavigate}>{stacked ? <MenuIcon icon={BriefcaseIcon} /> : null}Job Search</NavLink>
+      {stacked ? <Link className={linkClass} to="/jobs?level=internship" viewTransition onClick={onNavigate}><MenuIcon icon={AcademicCapIcon} />Internship</Link> : null}
+      {stacked ? <a className={linkClass} href="/career#quick-apply" onClick={(event) => { onNavigate?.(); openQuickApply(event) }}><MenuIcon icon={PaperAirplaneIcon} />Quick apply</a> : null}
       {/* Candidate profile: the candidate's applications and their status. Guests are asked to sign in there. */}
       {stacked ? (
         <Link className={linkClass} to="/my-applications" onClick={onNavigate}><MenuIcon icon={DocumentTextIcon} />Candidate Profile</Link>
@@ -180,7 +192,7 @@ function NavLinks({ candidate, logout, stacked = false, dark = false, onNavigate
           </MenuItems>
         </Menu>
       ) : null}
-      {!candidate ? <Button onClick={() => { onNavigate?.(); startGoogleSignIn() }}>Sign in</Button> : null}
+      {!candidate ? <Button className="whitespace-nowrap" onClick={() => { onNavigate?.(); startGoogleSignIn() }}>Sign in</Button> : null}
     </>
   )
 }

@@ -448,7 +448,7 @@ function ApplyPanel({ job, candidate, loading, compact = false }) {
           </span>
           <p className="text-sm text-muted">
             Not quite the right fit?{' '}
-            <a href="/#quick-apply" onClick={openQuickApply} className="font-semibold text-brand-700 hover:underline">Share your profile</a>
+            <a href="/career#quick-apply" onClick={openQuickApply} className="font-semibold text-brand-700 hover:underline">Share your profile</a>
           </p>
         </div>
       </div>

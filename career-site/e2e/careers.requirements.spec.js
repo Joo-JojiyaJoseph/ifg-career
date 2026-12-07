@@ -8,7 +8,7 @@ import { expectNoHorizontalScroll, unique } from './helpers'
 
 test.describe('Career page content and corrections', () => {
   test('top bar, hero and the four companies (content SEC 1–2, corrections 1 and 11)', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/career')
     const menu = page.getByRole('button', { name: 'Open menu' })
     const mobile = await menu.isVisible()
     if (mobile) await menu.click()
@@ -35,7 +35,7 @@ test.describe('Career page content and corrections', () => {
   })
 
   test('why join, numbers, interview steps, Quick Apply, FAQs and footer (content SEC 3–7, corrections 2–10)', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/career')
 
     await expect(page.getByRole('heading', { name: 'A workplace built around people' })).toBeAttached()
     for (const block of ['How We Work', 'What We Provide', 'Our Culture']) await expect(page.getByRole('heading', { name: new RegExp(block) })).toBeAttached()
@@ -85,7 +85,7 @@ test.describe('Career page content and corrections', () => {
 
 test.describe('Requirements: careers website', () => {
   test('LP-07, TC-02: anyone can join the talent community with name, email and phone', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/career')
     // On the landing page the sign-up sits beside Quick Apply; the footer opens the same form in a dialog elsewhere.
     const card = page.locator('#quick-apply')
     await card.getByRole('heading', { name: 'Join the talent community' }).scrollIntoViewIfNeeded()

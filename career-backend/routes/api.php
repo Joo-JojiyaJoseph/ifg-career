@@ -22,6 +22,7 @@ use App\Http\Controllers\Hr\SearchController;
 use App\Http\Controllers\Hr\SystemController;
 use App\Http\Controllers\Hr\TalentController;
 use App\Http\Controllers\Hr\UserController;
+use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\ContentController as PublicContentController;
 use App\Http\Controllers\Public\EntityController;
 use App\Http\Controllers\Public\JobController;
@@ -42,6 +43,7 @@ Route::middleware('throttle:public')->group(function () {
     Route::get('public/jobs', [JobController::class, 'index']);
     Route::get('public/jobs/{jobPosting}', [JobController::class, 'show'])->name('public.jobs.show');
     Route::post('public/quick-apply', [QuickApplyController::class, 'store'])->middleware('throttle:apply');
+    Route::post('public/contact', [ContactController::class, 'store'])->middleware('throttle:apply');
     Route::post('public/talent-community', [TalentCommunityController::class, 'store'])->middleware('throttle:apply');
     Route::get('public/unsubscribe/{token}', [UnsubscribeController::class, 'show'])->middleware('throttle:unsubscribe');
     Route::post('public/unsubscribe/{token}', [UnsubscribeController::class, 'unsubscribe'])->middleware('throttle:unsubscribe');
