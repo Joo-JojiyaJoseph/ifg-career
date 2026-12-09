@@ -95,8 +95,8 @@ export function JobFormModal() {
   const latest = useRef('')
   const lock = useRef(false)
 
-  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000, refetchOnMount: false })
-  const entities = useQuery({ queryKey: ['public-entities'], queryFn: fetchEntities, staleTime: 600_000, refetchOnMount: false })
+  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000 })
+  const entities = useQuery({ queryKey: ['public-entities'], queryFn: fetchEntities, staleTime: 600_000 })
   const jobQuery = useQuery({
     queryKey: ['hr-job', publicId],
     queryFn: () => fetchJob(publicId),

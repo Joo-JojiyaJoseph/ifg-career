@@ -10,7 +10,7 @@ import { DateInput } from '@shared/ui/DateInput'
 import { EmptyState, Skeleton } from '@shared/ui/Skeleton'
 import { EntityBadge } from '@shared/ui/EntityBadge'
 import { ErrorState } from '@shared/ui/ErrorState'
-import { FilterGroup } from '@shared/ui/FilterBar'
+import { FilterBar } from '@shared/ui/FilterBar'
 import { FilterChips } from '@shared/ui/FilterChips'
 import { FilterPanel } from '@shared/ui/FilterPanel'
 import { FilterToolbar, QuickFilter } from '@shared/ui/FilterToolbar'
@@ -82,8 +82,8 @@ export function JobListPage() {
   const canPublish = user?.permissions?.includes('jobs.publish')
   const canManage = user?.permissions?.includes('jobs.manage')
 
-  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000, refetchOnMount: false })
-  const entities = useQuery({ queryKey: ['public-entities'], queryFn: fetchEntities, staleTime: 600_000, refetchOnMount: false })
+  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000 })
+  const entities = useQuery({ queryKey: ['public-entities'], queryFn: fetchEntities, staleTime: 600_000 })
   const saved = useQuery({ queryKey: ['saved-filters', 'jobs'], queryFn: fetchSavedFilters })
   const list = useQuery({
     queryKey: ['hr-jobs', filters],
@@ -275,8 +275,7 @@ function JobSummary({ job }) {
 function JobFilters({ values, onChange, meta, entities }) {
   const teams = asList(meta?.teams).filter((team) => !values.department || String(team.department_id) === values.department)
   return (
-    <>
-      <FilterGroup title="Role">
+    <FilterBar>
       <FormField id="hr-entity" label="Entity">
         <Select id="hr-entity" value={values.entity} onChange={(entity) => onChange({ entity })} options={[{ value: '', label: 'All entities' }, ...entities.map((entity) => ({ value: entity.slug, label: entity.name }))]} />
       </FormField>
@@ -289,8 +288,6 @@ function JobFilters({ values, onChange, meta, entities }) {
       <FormField id="hr-level" label="Level">
         <Select id="hr-level" value={values.level} onChange={(level) => onChange({ level })} options={[{ value: '', label: 'All levels' }, ...asList(meta?.enums?.job_levels).map((level) => ({ value: level.value, label: level.label }))]} />
       </FormField>
-      </FilterGroup>
-      <FilterGroup title="Status and owner">
       <FormField id="hr-status" label="Status">
         <Select id="hr-status" value={values.status} onChange={(status) => onChange({ status })} options={[{ value: '', label: 'All statuses' }, ...asList(meta?.enums?.job_statuses).map((status) => ({ value: status.value, label: status.label }))]} />
       </FormField>
@@ -300,8 +297,6 @@ function JobFilters({ values, onChange, meta, entities }) {
       <FormField id="hr-created-by" label="Created by">
         <Input id="hr-created-by" value={values.created_by} placeholder="Email" onChange={(event) => onChange({ created_by: event.target.value })} />
       </FormField>
-      </FilterGroup>
-      <FilterGroup title="Dates">
       <FormField id="hr-closing-within" label="Closing within days">
         <Input id="hr-closing-within" inputMode="numeric" value={values.closing_within} onChange={(event) => onChange({ closing_within: event.target.value.replace(/\D/g, '') })} />
       </FormField>
@@ -317,14 +312,11 @@ function JobFilters({ values, onChange, meta, entities }) {
       <FormField id="hr-last-to" label="Last date to">
         <DateInput id="hr-last-to" value={values.last_date_to} onChange={(last_date_to) => onChange({ last_date_to })} />
       </FormField>
-      </FilterGroup>
-      <FilterGroup title="Skills">
       <FormField id="hr-skills" label="Skills">
         <MultiSelect id="hr-skills" value={values.skills} onChange={(skills) => onChange({ skills })} options={asList(meta?.skills).map((skill) => ({ value: skill.slug, label: skill.name }))} />
       </FormField>
       <Checkbox label="Has applications" checked={values.has_applications === '1'} onChange={(event) => onChange({ has_applications: event.target.checked ? '1' : '' })} />
-      </FilterGroup>
-    </>
+    </FilterBar>
   )
 }
 

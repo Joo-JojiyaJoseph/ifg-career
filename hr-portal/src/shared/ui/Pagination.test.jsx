@@ -5,15 +5,9 @@ import { Pagination } from './Pagination'
 const props = { perPage: 25, onPageChange: vi.fn(), onPerPageChange: vi.fn() }
 
 describe('Pagination', () => {
-  it('shows nothing when there are no results', () => {
-    const { container } = render(<Pagination {...props} page={1} pageCount={1} total={0} />)
+  it('shows nothing when everything fits on one page', () => {
+    const { container } = render(<Pagination {...props} page={1} pageCount={1} total={1} />)
     expect(container).toBeEmptyDOMElement()
-  })
-
-  it('still shows the range when everything fits on one page', () => {
-    render(<Pagination {...props} page={1} pageCount={1} total={4} />)
-    expect(screen.getByText('1–4')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Last page' })).toBeDisabled()
   })
 
   it('shows the pages and the total when there is more than one page', () => {

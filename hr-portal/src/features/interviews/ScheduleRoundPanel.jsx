@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import PropTypes from 'prop-types'
-import { Link } from 'react-router-dom'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -22,54 +21,18 @@ const durations = [15, 30, 45, 60, 90, 120].map((minutes) => ({ value: String(mi
 /**
  * Slide-over form to schedule a new round (pass `application`) or reschedule one (pass `round`).
  */
-export function ScheduleRoundPanel({ open, onClose, application, round, applications, skipped = [], onDone }) {
+export function ScheduleRoundPanel({ open, onClose, application, round }) {
   const toast = useToast()
   const queryClient = useQueryClient()
-  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000, refetchOnMount: false })
+  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000 })
   const form = useForm({ resolver: zodResolver(interviewRoundSchema), defaultValues: fromRound(round) })
   const values = useWatch({ control: form.control })
   const errors = form.formState.errors
   const editing = Boolean(round)
-  const bulk = (Array.isArray(applications) && applications.length > 0) || skipped.length > 0
-  const readyCount = applications?.length ?? 0
-  // Bulk only: who could not be scheduled after the last attempt, with the server's reason.
-  const [failures, setFailures] = useState([])
-  const close = () => {
-    setFailures([])
-    onClose()
-  }
-  // Bulk only: start the interviews one after another instead of all at the same time.
-  const [oneByOne, setOneByOne] = useState(true)
 
   useEffect(() => {
     if (open) form.reset(fromRound(round))
   }, [open, round, form])
-
-  const bulkMutation = useMutation({
-    mutationFn: async (payload) => {
-      const start = new Date(payload.scheduled_at)
-      const results = []
-      for (const [index, item] of applications.entries()) {
-        const at = oneByOne ? new Date(start.getTime() + index * payload.duration_minutes * 60_000) : start
-        try {
-          results.push({ item, ok: true, data: await scheduleRound(item.public_id, { ...payload, scheduled_at: at.toISOString() }) })
-        } catch (error) {
-          results.push({ item, ok: false, message: error.message })
-        }
-      }
-      return results
-    },
-    onSuccess: (results) => {
-      const failed = results.filter((entry) => !entry.ok)
-      const done = results.length - failed.length
-      if (done) toast.push({ tone: 'success', message: `${done} ${done === 1 ? 'interview' : 'interviews'} scheduled. Adding to Google Calendar…` })
-      setFailures(failed.map((entry) => ({ name: entry.item.candidate?.name, message: entry.message })))
-      queryClient.invalidateQueries({ queryKey: ['hr-interviews'] })
-      queryClient.invalidateQueries({ queryKey: ['hr-applications'] })
-      queryClient.invalidateQueries({ queryKey: ['hr-candidate'] })
-      if (!failed.length) (onDone ?? onClose)()
-    },
-  })
 
   const mutation = useMutation({
     mutationFn: (payload) => (editing ? updateRound(round.public_id, payload) : scheduleRound(application.public_id, payload)),
@@ -98,47 +61,13 @@ export function ScheduleRoundPanel({ open, onClose, application, round, applicat
   const who = application?.candidate?.name ?? round?.application?.candidate?.name
 
   return (
-    <SlideOver open={open} onClose={close} title={editing ? 'Reschedule interview' : bulk ? (readyCount ? `Schedule ${readyCount} ${readyCount === 1 ? 'interview' : 'interviews'}` : 'Cannot schedule yet') : 'Schedule interview'}>
-      <form className="flex flex-col gap-4" noValidate onSubmit={form.handleSubmit((data) => (bulk ? (setFailures([]), bulkMutation) : mutation).mutate(toRoundPayload(data)))}>
-        {bulk ? (
-          <div className="flex flex-col gap-3">
-            {readyCount ? (
-              <div className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-navy">
-                <p className="font-medium">Ready to schedule ({readyCount})</p>
-                <ul className="mt-1 max-h-28 list-disc overflow-y-auto pl-5 text-muted">
-                  {applications.map((item) => <li key={item.public_id}>{item.candidate?.name} · {item.role}</li>)}
-                </ul>
-              </div>
-            ) : null}
-            {skipped.length ? (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                <p className="font-medium">{readyCount ? `Skipped (${skipped.length}), cannot be scheduled now` : `${skipped.length === 1 ? 'This application' : 'These applications'} cannot be scheduled now`}</p>
-                <ul className="mt-1 max-h-40 divide-y divide-amber-200/70 overflow-y-auto">
-                  {skipped.map(({ application: item, reason }) => (
-                    <li key={item.public_id} className="flex flex-wrap items-center justify-between gap-x-3 py-1.5">
-                      <span>{item.candidate?.name} · <span className="text-amber-800">{reason}</span></span>
-                      {item.candidate?.public_id ? <Link className="font-medium text-brand-700 underline" to={`/candidates/${item.candidate.public_id}`} onClick={close}>Open</Link> : null}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-            {failures.length ? (
-              <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
-                <p className="font-medium">Could not schedule {failures.length}</p>
-                <ul className="mt-1 list-disc pl-5">{failures.map((item) => <li key={item.name}>{item.name}: {item.message}</li>)}</ul>
-              </div>
-            ) : null}
-          </div>
-        ) : who ? (
+    <SlideOver open={open} onClose={onClose} title={editing ? 'Reschedule interview' : 'Schedule interview'}>
+      <form className="flex flex-col gap-4" noValidate onSubmit={form.handleSubmit((data) => mutation.mutate(toRoundPayload(data)))}>
+        {who ? (
           <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-navy">
             {who} · {application?.role ?? round?.application?.role}
           </p>
         ) : null}
-        {bulk && !readyCount ? (
-          <div className="flex justify-end"><Button variant="ghost" onClick={close}>Close</Button></div>
-        ) : null}
-        <div className={bulk && !readyCount ? 'hidden' : 'contents'}>
         <FormField id="round_name" label="Round name" required error={errors.round_name?.message} hint="For example Technical round or HR round.">
           <Input id="round_name" {...form.register('round_name')} invalid={Boolean(errors.round_name)} />
         </FormField>
@@ -167,19 +96,9 @@ export function ScheduleRoundPanel({ open, onClose, application, round, applicat
         <FormField id="interviewer_email" label="Interviewer email" error={errors.interviewer_email?.message} hint="Used for the calendar event. The candidate is never emailed.">
           <Input id="interviewer_email" type="email" autoComplete="off" {...form.register('interviewer_email')} invalid={Boolean(errors.interviewer_email)} />
         </FormField>
-        {bulk ? (
-          <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-navy">
-            <input id="one-by-one" type="checkbox" className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" checked={oneByOne} onChange={(event) => setOneByOne(event.target.checked)} />
-            <div>
-              <label htmlFor="one-by-one" className="cursor-pointer font-medium">One after another</label>
-              <p className="text-muted">The first starts at the time above and each next one follows after the duration. Untick to give everyone the same time.</p>
-            </div>
-          </div>
-        ) : null}
         <div className="mt-2 flex justify-end gap-3">
-          <Button variant="ghost" onClick={close}>Cancel</Button>
-          <Button type="submit" loading={mutation.isPending || bulkMutation.isPending}>{editing ? 'Save changes' : bulk ? `Schedule ${readyCount}` : 'Schedule'}</Button>
-        </div>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button type="submit" loading={mutation.isPending}>{editing ? 'Save changes' : 'Schedule'}</Button>
         </div>
       </form>
     </SlideOver>
@@ -191,9 +110,4 @@ ScheduleRoundPanel.propTypes = {
   onClose: PropTypes.func.isRequired,
   application: PropTypes.object,
   round: PropTypes.object,
-  /** Bulk mode: schedule the same round for all of these applications. */
-  applications: PropTypes.array,
-  /** Bulk mode: selected applications that cannot be scheduled now, as { application, reason }. */
-  skipped: PropTypes.array,
-  onDone: PropTypes.func,
 }

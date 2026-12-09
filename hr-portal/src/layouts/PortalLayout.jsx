@@ -1,13 +1,12 @@
 import PropTypes from 'prop-types'
 import { Fragment, useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   Bars3Icon,
   BriefcaseIcon,
   CalendarDaysIcon,
   ChartBarIcon,
   ChevronDownIcon,
-  ChevronRightIcon,
   Cog6ToothIcon,
   DocumentTextIcon,
   EllipsisHorizontalIcon,
@@ -18,6 +17,7 @@ import {
   UsersIcon,
 } from '@heroicons/react/24/outline'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
+import { Aurora } from '@shared/ui/Aurora'
 import { GroupLogo } from '@shared/ui/BrandLogo'
 import { PageTransition } from '@shared/ui/Motion'
 import { SlideOver } from '@shared/ui/Modal'
@@ -42,7 +42,6 @@ export function PortalLayout() {
   const [open, setOpen] = useState(false)
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
   const bell = useNotifications()
   const nav = [
     ...items,
@@ -55,7 +54,6 @@ export function PortalLayout() {
   ]
 
   const [scrolled, setScrolled] = useState(false)
-  const current = [...nav].reverse().find((item) => (item.end ? pathname === item.to : pathname.startsWith(item.to)))
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -70,14 +68,18 @@ export function PortalLayout() {
   }
 
   return (
-    <div className="relative isolate min-h-dvh bg-[#f3f7fd] md:grid md:grid-cols-[5.25rem_minmax(0,1fr)] md:bg-gradient-to-b md:from-brand-800 md:via-brand-900 md:to-[#082f66] md:p-3 lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+    <div className="relative isolate min-h-dvh bg-brand-50 md:grid md:grid-cols-[5.25rem_minmax(0,1fr)] lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+      <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
+        <Aurora tone="light" />
+      </div>
       {/* Tablets get a slim icon rail; laptops and up get the full sidebar. Phones use the bottom tab bar. */}
-      <aside className="relative isolate hidden text-white md:sticky md:top-3 md:flex md:h-[calc(100dvh-1.5rem)] md:flex-col">
-        <SidebarBody items={nav} user={user} />
+      <aside className="relative isolate hidden overflow-hidden bg-ink text-white md:sticky md:top-0 md:flex md:h-dvh md:flex-col">
+        <Aurora tone="dark" className="opacity-60" />
+        <SidebarBody items={nav} />
       </aside>
-      <div className="flex min-h-dvh min-w-0 flex-col md:min-h-[calc(100dvh-1.5rem)] md:rounded-[2rem] md:bg-[#f3f7fd] md:shadow-[0_30px_60px_-30px_rgba(3,20,60,0.65)]">
+      <div className="flex min-h-dvh min-w-0 flex-col">
         <header
-          className={`sticky top-0 z-30 md:rounded-t-[2rem] flex items-center gap-2 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-6 xl:px-8 transition duration-200 sm:gap-3 sm:py-4 ${scrolled ? 'border-b border-brand-100/70 bg-white/80 shadow-card backdrop-blur-xl backdrop-saturate-150' : 'border-b border-transparent'}`}
+          className={`sticky top-0 z-30 flex items-center gap-2 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-5 xl:px-7 transition duration-200 sm:gap-3 sm:py-3 ${scrolled ? 'border-b border-white/60 bg-white/70 shadow-glass backdrop-blur-xl backdrop-saturate-150' : 'border-b border-transparent'}`}
         >
           <button
             type="button"
@@ -87,13 +89,6 @@ export function PortalLayout() {
           >
             <Bars3Icon className="mx-auto h-6 w-6 text-brand-700" />
           </button>
-          {current ? (
-            <nav className="hidden shrink-0 items-center gap-1.5 text-sm xl:flex" aria-label="Breadcrumb">
-              <span className="text-muted">Portal</span>
-              <ChevronRightIcon className="h-3.5 w-3.5 text-muted/60" aria-hidden="true" />
-              <span className="font-semibold text-ink">{current.label}</span>
-            </nav>
-          ) : null}
           <GlobalSearch />
           <NotificationBell
             count={bell.count}
@@ -156,7 +151,7 @@ export function PortalLayout() {
             </MenuItems>
           </Menu>
         </header>
-        <main className="mx-auto w-full max-w-[120rem] flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-6 md:pb-10 xl:px-8">
+        <main className="w-full flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-5 md:pb-9 xl:px-7">
           <PageTransition>
             <Outlet />
           </PageTransition>
@@ -245,34 +240,25 @@ function BottomTabs({ items, onMore }) {
 
 BottomTabs.propTypes = { items: PropTypes.array.isRequired, onMore: PropTypes.func.isRequired }
 
-function SidebarBody({ items, user }) {
-  // The active tab is the same colour as the content panel, with two inverted corners so the two read as one shape.
-  const corner = `before:pointer-events-none before:absolute before:right-0 before:-top-5 before:h-5 before:w-5 before:content-[''] before:bg-[radial-gradient(circle_at_0_0,transparent_1.25rem,#f3f7fd_1.25rem)] after:pointer-events-none after:absolute after:right-0 after:-bottom-5 after:h-5 after:w-5 after:content-[''] after:bg-[radial-gradient(circle_at_0_100%,transparent_1.25rem,#f3f7fd_1.25rem)] `
-
+function SidebarBody({ items }) {
   return (
     <>
-      <div className="flex flex-col items-center gap-4 px-3 pb-4 pt-4 lg:items-stretch lg:px-4">
-        <span className="hidden rounded-2xl bg-white px-3 py-2 shadow-sm lg:block">
-          <GroupLogo />
-        </span>
+      <div className="flex flex-col items-center px-3 pb-6 pt-6 lg:items-start lg:px-5">
         <span className="lg:hidden" title="Infolks Group HR portal">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white font-display text-sm font-semibold text-brand-700 shadow-sm">IG</span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 via-brand-600 to-brand-900 font-display text-sm font-semibold shadow-glow">
+            IG
+          </span>
         </span>
-        <div className="flex items-center gap-3 lg:rounded-2xl lg:bg-white/10 lg:p-3 lg:ring-1 lg:ring-white/15">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-300 to-brand-500 text-sm font-semibold text-white ring-2 ring-white/60" aria-hidden="true">
-            {user?.initials}
-          </span>
-          <span className="hidden min-w-0 lg:block">
-            <span className="block truncate text-sm font-semibold text-white">{user?.name}</span>
-            <span className="block truncate text-xs text-white/70">{user?.role || 'HR portal'}</span>
-          </span>
-        </div>
+        <span className="hidden lg:block">
+          <GroupLogo tone="dark" />
+        </span>
+        <p className="mt-2 hidden text-xs font-medium uppercase tracking-[0.14em] text-white/50 lg:block">HR portal</p>
       </div>
-      <nav className="no-scrollbar flex flex-1 flex-col gap-1 overflow-y-auto py-2 pl-2.5 pr-0 lg:pl-3" aria-label="Portal">
+      <nav className="no-scrollbar flex flex-1 flex-col gap-1 overflow-y-auto px-2.5 lg:px-3" aria-label="Portal">
         {items.map((item, index) => (
           <Fragment key={item.to}>
             {item.group && item.group !== items[index - 1]?.group ? (
-              <p className="mb-1 mt-4 hidden px-3 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-white/50 lg:block">
+              <p className="mb-1 mt-4 hidden px-3 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-white/40 lg:block">
                 {item.group}
               </p>
             ) : null}
@@ -281,13 +267,17 @@ function SidebarBody({ items, user }) {
               end={item.end}
               title={item.label}
               className={({ isActive }) =>
-                `group relative flex min-h-12 items-center justify-center gap-3 px-3 text-sm transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 lg:min-h-11 lg:justify-start ${isActive ? `rounded-l-2xl bg-[#f3f7fd] font-semibold text-brand-800 ${corner}` : 'mr-3 rounded-xl text-white/80 hover:bg-white/10 hover:text-white'}`
+                `group relative flex min-h-12 items-center justify-center gap-3 rounded-xl px-3 text-sm transition lg:min-h-11 lg:justify-start duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan ${isActive ? 'glass-dark border font-semibold' : 'text-white/75 hover:bg-white/[0.06] hover:text-white'}`
               }
             >
               {({ isActive }) => (
                 <>
+                  <span
+                    className={`absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-cyan to-brand-500 transition duration-200 ${isActive ? 'opacity-100' : 'opacity-0'}`}
+                    aria-hidden="true"
+                  />
                   <item.icon
-                    className={`h-5 w-5 shrink-0 transition duration-200 ${isActive ? 'text-brand-600' : 'text-white/70 group-hover:scale-110 group-hover:text-white'}`}
+                    className={`h-5 w-5 shrink-0 transition duration-200 ${isActive ? 'text-cyan-200' : 'group-hover:scale-110'}`}
                     aria-hidden="true"
                   />
                   <span className="sr-only lg:not-sr-only">{item.label}</span>
@@ -297,15 +287,10 @@ function SidebarBody({ items, user }) {
           </Fragment>
         ))}
       </nav>
-      <div className="mx-4 mb-4 mt-3 hidden rounded-2xl bg-white/95 px-3 pb-3 pt-2 shadow-sm lg:block">
-        <BuildingTeamsIllustration className="h-14 w-full" />
-        <p className="text-center text-xs font-medium text-navy/80">Building Great Teams Together</p>
+      <div className="glass-dark mx-4 mb-5 mt-4 hidden rounded-2xl border px-3 pb-3 pt-2 lg:block">
+        <BuildingTeamsIllustration className="h-16 w-full" />
+        <p className="text-center text-xs text-white/75">Building Great Teams Together</p>
       </div>
     </>
   )
-}
-
-SidebarBody.propTypes = {
-  items: PropTypes.array.isRequired,
-  user: PropTypes.shape({ name: PropTypes.string, role: PropTypes.string, initials: PropTypes.string }),
 }

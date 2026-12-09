@@ -31,7 +31,6 @@ import { ErrorState } from '@shared/ui/ErrorState'
 import { FormField } from '@shared/ui/FormField'
 import { Textarea } from '@shared/ui/Input'
 import { Modal } from '@shared/ui/Modal'
-import { PhotoUploader } from '@shared/ui/PhotoUploader'
 import { ProgressBar } from '@shared/ui/ProgressBar'
 import { Select } from '@shared/ui/Select'
 import { EmptyState, Skeleton } from '@shared/ui/Skeleton'
@@ -50,9 +49,7 @@ import {
   fetchResume,
   overrideBlock,
   removeBlacklist,
-  removeCandidatePhoto,
   updateColour,
-  uploadCandidatePhoto,
 } from './api'
 
 const tabs = [
@@ -75,7 +72,7 @@ export function CandidatePage() {
   const [note, setNote] = useState('')
 
   const candidate = useQuery({ queryKey: ['hr-candidate', publicId], queryFn: () => fetchCandidate(publicId) })
-  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000, refetchOnMount: false })
+  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000 })
   const resume = useQuery({
     queryKey: ['hr-candidate-resume', publicId],
     queryFn: () => fetchResume(publicId),
@@ -98,11 +95,6 @@ export function CandidatePage() {
   function refresh() {
     queryClient.invalidateQueries({ queryKey: ['hr-candidate', publicId] })
     queryClient.invalidateQueries({ queryKey: ['hr-candidate-activity', publicId] })
-  }
-
-  function refreshPhoto() {
-    refresh()
-    queryClient.invalidateQueries({ queryKey: ['hr-candidates'] })
   }
 
   const colourMutation = useMutation({
@@ -201,22 +193,7 @@ export function CandidatePage() {
         <div className="flex flex-col gap-5 px-5 pb-5 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-5">
             <span className="-mt-12 self-start rounded-full bg-white p-1.5 shadow-lift">
-              {canUpdate ? (
-                <PhotoUploader
-                  name={profile.name}
-                  src={profile.avatar_url}
-                  onUpload={async (file) => {
-                    await uploadCandidatePhoto(publicId, file)
-                    refreshPhoto()
-                  }}
-                  onRemove={async () => {
-                    await removeCandidatePhoto(publicId)
-                    refreshPhoto()
-                  }}
-                />
-              ) : (
-                <Avatar name={profile.name} src={profile.avatar_url} size="xl" />
-              )}
+              <Avatar name={profile.name} src={profile.avatar_url} size="xl" />
             </span>
             <div className="min-w-0 sm:pt-4">
               <h1 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{profile.name}</h1>

@@ -22,7 +22,7 @@ import { formatDate } from '@shared/lib/formatDate'
 const bands = [
   'from-brand-700 to-brand-500',
   'from-navy to-brand-600',
-  'from-brand-600 to-cyan',
+  'from-brand-600 to-brand-400',
   'from-brand-800 to-brand-400',
 ]
 

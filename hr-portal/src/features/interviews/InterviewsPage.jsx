@@ -1,15 +1,19 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CalendarDaysIcon,
+  CheckBadgeIcon,
   ListBulletIcon,
+  PlusIcon,
   UserGroupIcon,
+  XMarkIcon,
 } from '@heroicons/react/24/outline'
 import { Avatar } from '@shared/ui/Avatar'
 import { Badge } from '@shared/ui/Badge'
 import { Button } from '@shared/ui/Button'
-import { PageHeader } from '@shared/ui/Card'
+import { Card, PageHeader } from '@shared/ui/Card'
+import { ConfirmDialog } from '@shared/ui/ConfirmDialog'
 import { DataTable } from '@shared/ui/DataTable'
 import { DateInput } from '@shared/ui/DateInput'
 import { EntityBadge } from '@shared/ui/EntityBadge'
@@ -26,17 +30,15 @@ import { SearchInput } from '@shared/ui/SearchInput'
 import { Select } from '@shared/ui/Select'
 import { EmptyState, Skeleton } from '@shared/ui/Skeleton'
 import { Tabs } from '@shared/ui/Tabs'
-import { formatDateTime } from '@shared/lib/formatDate'
+import { useToast } from '@shared/ui/Toast'
+import { formatDate, formatDateTime } from '@shared/lib/formatDate'
 import { startOfWeek } from '@shared/lib/week'
 import { useAuth } from '../auth/AuthProvider'
 import { fetchEntities, fetchHrMeta } from '../applications/api'
-import { fetchCalendar, fetchPipeline, fetchRounds } from './api'
+import { fetchCalendar, fetchPipeline, fetchRounds, setResult } from './api'
 import { CalendarWeek } from './CalendarWeek'
-import { PipelineCard } from './PipelineCard'
 import { RoundDetailPanel } from './RoundDetailPanel'
 import { ScheduleRoundPanel } from './ScheduleRoundPanel'
-import { useResultDecision } from './useResultDecision'
-import { SelectionBar } from '@shared/ui/SelectionBar'
 
 const views = [
   { id: 'pipeline', label: 'Candidates', icon: UserGroupIcon },
@@ -71,8 +73,8 @@ export function InterviewsPage() {
   const [selected, setSelected] = useState(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
 
-  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000, refetchOnMount: false })
-  const entities = useQuery({ queryKey: ['public-entities'], queryFn: fetchEntities, staleTime: 600_000, refetchOnMount: false })
+  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000 })
+  const entities = useQuery({ queryKey: ['public-entities'], queryFn: fetchEntities, staleTime: 600_000 })
 
   function update(patch) {
     const next = new URLSearchParams(params)
@@ -109,7 +111,7 @@ export function InterviewsPage() {
         </div>
       ) : null}
       {view === 'pipeline' ? (
-        <PipelineView filters={{ ...shared, stage: filters.stage, page: filters.page, per_page: filters.per_page }} onChange={update} canManage={canManage} onSchedule={setScheduleFor} />
+        <PipelineView filters={{ ...shared, stage: filters.stage, page: filters.page }} onChange={update} canManage={canManage} onSchedule={setScheduleFor} />
       ) : null}
       {view === 'rounds' ? (
         <RoundsView filters={filters} onChange={update} onSelect={setSelected} />
@@ -127,58 +129,88 @@ export function InterviewsPage() {
 }
 
 function PipelineView({ filters, onChange, canManage, onSchedule }) {
-  const { ask, dialog } = useResultDecision()
-  const [picked, setPicked] = useState({})
-  const [bulkOpen, setBulkOpen] = useState(false)
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  const [decision, setDecision] = useState(null)
   const list = useQuery({ queryKey: ['hr-interviews', 'pipeline', filters], queryFn: () => fetchPipeline(filters), placeholderData: keepPreviousData })
   const counts = list.data?.counts ?? {}
   const rows = list.data?.data ?? []
 
-  const schedulable = rows.filter((application) => application.can_schedule)
-  const chosen = schedulable.filter((application) => picked[application.public_id])
-  const allChosen = schedulable.length > 0 && chosen.length === schedulable.length
+  const result = useMutation({
+    mutationFn: ({ application, value }) => setResult(application.public_id, value),
+    onSuccess: (_data, { value }) => {
+      toast.push({ tone: 'success', message: value === 'selected' ? 'Candidate marked Selected. Move them to the HRMS when ready.' : 'Candidate marked Not selected' })
+      setDecision(null)
+      queryClient.invalidateQueries({ queryKey: ['hr-interviews'] })
+      queryClient.invalidateQueries({ queryKey: ['hr-applications'] })
+    },
+    onError: (error) => toast.push({ tone: 'error', message: error.message }),
+  })
 
   return (
     <>
       <Tabs items={stages.map((stage) => ({ ...stage, count: counts[stage.id || 'all'] ?? 0 }))} value={filters.stage ?? ''} onChange={(stage) => onChange({ stage })} label="Interview stage" />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <ResultCount count={list.data?.meta?.total ?? 0} noun="candidates" />
-        {canManage && schedulable.length > 1 ? (
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-navy shadow-sm transition hover:border-brand-200">
-            <input
-              type="checkbox"
-              className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-              checked={allChosen}
-              onChange={(event) => setPicked(event.target.checked ? Object.fromEntries(schedulable.map((application) => [application.public_id, true])) : {})}
-            />
-            Select all {schedulable.length} ready to schedule
-          </label>
-        ) : null}
-      </div>
+      <ResultCount count={list.data?.meta?.total ?? 0} noun="candidates" />
       {list.isLoading ? <Skeleton className="h-64" /> : null}
       {list.isError ? <ErrorState onRetry={() => list.refetch()} /> : null}
       {!list.isLoading && !list.isError && rows.length === 0 ? (
-        <EmptyState title="No candidates in this stage" description="Shortlist applications to start scheduling interviews, or pick shortlisted applications and schedule them together." action={<div className="flex flex-wrap justify-center gap-4"><Link className="text-brand-700 underline" to="/applications?status=shortlisted">Shortlisted applications</Link><Link className="text-brand-700 underline" to="/applications?status=under_review">Review applications</Link></div>} />
+        <EmptyState title="No candidates in this stage" description="Shortlist applications to start scheduling interviews." action={<Link className="text-brand-700 underline" to="/applications?status=under_review">Review applications</Link>} />
       ) : null}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {rows.map((application) => (
-          <PipelineCard
-            key={application.public_id}
-            application={application}
-            canManage={canManage}
-            picked={Boolean(picked[application.public_id])}
-            onPick={(value) => setPicked((current) => ({ ...current, [application.public_id]: value }))}
-            onSchedule={onSchedule}
-            onDecide={ask}
-          />
+          <Card key={application.public_id} className="group flex min-w-0 flex-col gap-4 !p-0 transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover">
+            <div className="flex items-start gap-3 px-5 pt-5">
+              <Avatar name={application.candidate?.name} src={application.candidate?.avatar_url} initials={application.candidate?.initials} />
+              <div className="min-w-0 flex-1">
+                <Link to={`/candidates/${application.candidate?.public_id}`} className="flex min-h-11 items-center font-display font-semibold text-ink transition hover:text-brand-700"><span className="truncate">{application.candidate?.name}</span></Link>
+                <p className="-mt-2 truncate text-sm text-muted">{application.role}</p>
+              </div>
+              {application.result ? <Badge color={application.result.color}>{application.result.label}</Badge> : <EntityBadge entity={application.entity} />}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 text-xs text-muted">
+              {application.result ? <EntityBadge entity={application.entity} /> : null}
+              <span>Shortlisted {formatDate(application.shortlisted_at)}</span>
+              {application.is_flagged ? <Badge color="amber">Blacklisted</Badge> : null}
+            </div>
+            <ol className="mx-5 flex flex-col gap-1.5 rounded-xl bg-slate-50/80 p-3" aria-label="Rounds">
+              {application.rounds.length === 0 ? <li className="text-sm text-muted">No rounds scheduled yet</li> : null}
+              {application.rounds.map((round) => (
+                <li key={round.public_id} className="flex items-center gap-2 text-sm">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-brand-700 shadow-sm">{round.round_number}</span>
+                  <span className="min-w-0 flex-1 truncate text-ink">{round.round_name}</span>
+                  <Badge color={round.status.color}>{round.status.label}</Badge>
+                </li>
+              ))}
+            </ol>
+            {canManage && (application.can_schedule || application.can_select || application.can_reject) ? (
+              <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border/70 px-5 py-3">
+                {application.can_schedule ? (
+                  <Button size="sm" icon={PlusIcon} onClick={() => onSchedule(application)}>{application.rounds.length ? 'Next round' : 'Schedule'}</Button>
+                ) : null}
+                {application.can_select ? (
+                  <Button size="sm" variant="secondary" icon={CheckBadgeIcon} onClick={() => setDecision({ application, value: 'selected' })}>Mark selected</Button>
+                ) : null}
+                {application.can_reject ? (
+                  <Button size="sm" variant="ghost" icon={XMarkIcon} className="ml-auto text-muted hover:text-danger" onClick={() => setDecision({ application, value: 'not_selected' })}>Not selected</Button>
+                ) : null}
+              </div>
+            ) : <div className="pb-1" />}
+          </Card>
         ))}
       </div>
-      <Pagination total={list.data?.meta?.total} page={Number(filters.page) || 1} pageCount={list.data?.meta?.last_page ?? 1} perPage={Number(filters.per_page) || 25} onPageChange={(page) => onChange({ page })} onPerPageChange={(per_page) => onChange({ per_page })} />
-      {dialog}
-      <SelectionBar count={canManage ? chosen.length : 0} noun="candidate" onClear={() => setPicked({})}>
-        <Button size="sm" icon={CalendarDaysIcon} onClick={() => setBulkOpen(true)}>Schedule interview</Button>
-      </SelectionBar>
-      <ScheduleRoundPanel open={bulkOpen} onClose={() => setBulkOpen(false)} applications={chosen} onDone={() => { setBulkOpen(false); setPicked({}) }} />
+      <Pagination total={list.data?.meta?.total} page={Number(filters.page) || 1} pageCount={list.data?.meta?.last_page ?? 1} perPage={25} onPageChange={(page) => onChange({ page })} onPerPageChange={() => {}} perPageOptions={[25]} />
+      <ConfirmDialog
+        open={Boolean(decision)}
+        onClose={() => setDecision(null)}
+        onConfirm={() => result.mutate(decision)}
+        loading={result.isPending}
+        tone={decision?.value === 'selected' ? 'primary' : 'danger'}
+        title={decision?.value === 'selected' ? 'Mark as Selected?' : 'Mark as Not selected?'}
+        message={decision?.value === 'selected'
+          ? `${decision?.application.candidate?.name} passed every round. Nothing else happens in the portal; move them to the HRMS manually.`
+          : `${decision?.application.candidate?.name} will not be able to apply for this same role for 6 months. No email is sent.`}
+        confirmLabel={decision?.value === 'selected' ? 'Mark selected' : 'Mark not selected'}
+      />
     </>
   )
 }

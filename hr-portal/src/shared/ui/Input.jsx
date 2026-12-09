@@ -2,7 +2,7 @@ import { forwardRef } from 'react'
 import PropTypes from 'prop-types'
 
 const fieldClass =
-  'min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-text shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15'
+  'min-h-11 w-full rounded-xl border border-border bg-white px-3 text-text shadow-sm placeholder:text-muted focus:border-brand-500 focus:ring-brand-500'
 
 export const Input = forwardRef(function Input({ invalid = false, className = '', ...props }, ref) {
   return (
