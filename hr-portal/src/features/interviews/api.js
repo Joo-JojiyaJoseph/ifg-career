@@ -50,3 +50,8 @@ export async function setResult(applicationId, result) {
   const { data } = await client.patch(`/api/v1/hr/applications/${applicationId}/result`, { result })
   return data.data
 }
+
+export async function fetchRound(roundId) {
+  const { data } = await client.get(`/api/v1/hr/rounds/${roundId}`)
+  return data.data
+}

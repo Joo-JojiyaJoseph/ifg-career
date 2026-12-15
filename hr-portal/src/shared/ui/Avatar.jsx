@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import PropTypes from 'prop-types'
 
-const palette = ['bg-brand-600', 'bg-teal', 'bg-violet', 'bg-cyan', 'bg-amber', 'bg-navy']
+const palette = ['bg-brand-600', 'bg-brand-400', 'bg-navy', 'bg-brand-700', 'bg-brand-500', 'bg-ink']
 
 function initialsFrom(name = '') {
   return name

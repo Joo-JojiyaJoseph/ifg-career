@@ -1,36 +1,14 @@
 import { Link } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import {
-  AcademicCapIcon,
-  BanknotesIcon,
-  BriefcaseIcon,
-  BuildingOffice2Icon,
-  CakeIcon,
-  CalendarDaysIcon,
   EnvelopeIcon,
-  InboxStackIcon,
   MapPinIcon,
   PhoneIcon,
-  UserIcon,
 } from '@heroicons/react/24/outline'
 import { Avatar } from '@shared/ui/Avatar'
 import { Badge, StatusBadge } from '@shared/ui/Badge'
 import { EntityBadge } from '@shared/ui/EntityBadge'
 import { formatDate } from '@shared/lib/formatDate'
-
-// Header bands stay in the blue family; the shade is picked from the candidate so it does not change between visits.
-const bands = [
-  'from-brand-700 to-brand-500',
-  'from-navy to-brand-600',
-  'from-brand-600 to-brand-400',
-  'from-brand-800 to-brand-400',
-]
-
-function bandFor(key = '') {
-  let hash = 0
-  for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-  return bands[hash % bands.length]
-}
 
 function money(value) {
   if (value == null) return '—'
@@ -39,87 +17,49 @@ function money(value) {
   return `₹${number.toLocaleString('en-IN')}`
 }
 
-function Row({ icon: Icon, label, children }) {
-  return (
-    <div className="flex items-center gap-3 py-2">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600" aria-hidden="true">
-        <Icon className="h-4 w-4" />
-      </span>
-      <dt className="w-20 shrink-0 text-xs text-muted">{label}</dt>
-      <dd className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{children}</dd>
-    </div>
-  )
-}
-
-Row.propTypes = {
-  icon: PropTypes.elementType.isRequired,
-  label: PropTypes.string.isRequired,
-  children: PropTypes.node,
-}
-
-function Tile({ icon: Icon, label, children }) {
-  return (
-    <div className={`min-w-0 rounded-xl bg-brand-50/60 px-2.5 py-2`}>
-      <dt className="flex items-center gap-1 text-[0.68rem] text-muted"><Icon className="h-3 w-3 shrink-0 text-brand-600" aria-hidden="true" />{label}</dt>
-      <dd className="mt-0.5 truncate text-sm font-semibold text-ink">{children}</dd>
-    </div>
-  )
-}
-
-Tile.propTypes = {
-  icon: PropTypes.elementType.isRequired,
-  label: PropTypes.string.isRequired,
-  children: PropTypes.node,
-}
-
 /** One candidate as a profile card: coloured header, photo overlapping it, then the key details. */
 export function CandidateCard({ candidate }) {
   const latest = candidate.latest_application
   const status = latest?.result || latest?.status
 
   return (
-    <article className="group relative flex w-full flex-col overflow-hidden rounded-[1.5rem] border border-border bg-white shadow-card transition duration-200 hover:-translate-y-1 hover:shadow-lift focus-within:ring-2 focus-within:ring-brand-500">
-      <div className={`relative h-24 bg-gradient-to-r ${bandFor(candidate.public_id)}`} aria-hidden="true">
-        <div className="h-full w-full bg-dots-light bg-dots opacity-30" />
-      </div>
-      {status ? (
-        <span className="absolute right-3 top-3 rounded-full bg-white/95 p-0.5 shadow-sm">
-          <StatusBadge status={status} />
-        </span>
-      ) : null}
-      <div className="-mt-10 flex flex-col items-center px-5 text-center">
-        <span className="relative z-10 rounded-full bg-white p-1 shadow-lift">
-          <Avatar key={candidate.avatar_url || 'none'} name={candidate.name} src={candidate.avatar_url} initials={candidate.initials} size="xl" />
-        </span>
-        <h3 className="mt-3 max-w-full truncate font-display text-lg font-semibold text-ink">
-          <Link to={`/candidates/${candidate.public_id}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
-            {candidate.name}
-          </Link>
-        </h3>
-        <p className="max-w-full truncate text-sm text-muted">{latest?.role || 'No applications yet'}</p>
-        <div className="mt-2 flex min-h-6 flex-wrap items-center justify-center gap-1.5">
-          {latest?.entity ? <EntityBadge entity={latest.entity} /> : null}
-          {candidate.colour_tag ? <Badge color={candidate.colour_tag.color}>{candidate.colour_tag.label}</Badge> : null}
-          {candidate.is_blacklisted ? <Badge color="red-soft">Blacklisted</Badge> : null}
+    <article className="group relative flex w-full flex-col overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-card transition duration-200 hover:-translate-y-1 hover:shadow-lift focus-within:ring-2 focus-within:ring-brand-500">
+      <Link to={`/candidates/${candidate.public_id}`} aria-label={`Open ${candidate.name}`} className="absolute inset-0 z-10 rounded-[1.5rem] focus-visible:outline-none" />
+      <header className="relative overflow-hidden bg-gradient-to-br from-[#071238] via-[#0A2A8C] to-[#1E5FD6] px-6 py-5 text-white">
+        <span className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" aria-hidden="true" />
+        <div className="relative flex items-center gap-3.5">
+          <span className="shrink-0 rounded-full bg-white/90 p-0.5 ring-2 ring-white/40">
+            <Avatar key={candidate.avatar_url || 'none'} name={candidate.name} src={candidate.avatar_url} initials={candidate.initials} size="lg" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate font-display text-lg font-semibold">
+              {candidate.name}
+            </h3>
+            <p className="truncate text-sm text-white/75">{latest?.role || 'No applications yet'}</p>
+          </div>
         </div>
+        {status ? (
+          <span className="absolute right-3 top-3 rounded-full bg-white p-0.5 shadow-sm">
+            <StatusBadge status={status} />
+          </span>
+        ) : null}
+      </header>
+      <div className="flex min-h-6 flex-wrap items-center gap-1.5 px-6 pt-5">
+        {latest?.entity ? <EntityBadge entity={latest.entity} /> : null}
+        {candidate.colour_tag ? <Badge color={candidate.colour_tag.color}>{candidate.colour_tag.label}</Badge> : null}
+        {candidate.is_blacklisted ? <Badge color="red-soft">Blacklisted</Badge> : null}
       </div>
-      <dl className="mt-3 divide-y divide-border/70 px-5">
-        <Row icon={EnvelopeIcon} label="Email">{candidate.email}</Row>
-        <Row icon={PhoneIcon} label="Phone">{candidate.phone || '—'}</Row>
-        <Row icon={MapPinIcon} label="Location">{candidate.location || '—'}</Row>
-        <Row icon={AcademicCapIcon} label="Education">{candidate.highest_qualification || '—'}</Row>
+      <ul className="mt-4 space-y-2.5 px-6 text-sm text-slate-600">
+        <li className="flex items-center gap-2.5"><EnvelopeIcon className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" /><span className="truncate">{candidate.email}</span></li>
+        {candidate.phone ? <li className="flex items-center gap-2.5"><PhoneIcon className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />{candidate.phone}</li> : null}
+        {candidate.location ? <li className="flex items-center gap-2.5"><MapPinIcon className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />{candidate.location}</li> : null}
+      </ul>
+      <dl className="mx-6 mb-6 mt-5 grid grid-cols-3 divide-x divide-slate-200 border-t border-slate-200 pt-5">
+        <div className="px-2 text-center"><dt className="text-[0.68rem] font-medium uppercase tracking-wider text-muted">Experience</dt><dd className="mt-0.5 text-sm font-semibold text-ink">{candidate.years_experience == null ? '—' : `${candidate.years_experience} yrs`}</dd></div>
+        <div className="px-2 text-center"><dt className="text-[0.68rem] font-medium uppercase tracking-wider text-muted">Expected</dt><dd className="mt-0.5 text-sm font-semibold text-ink">{money(candidate.expected_ctc)}</dd></div>
+        <div className="px-2 text-center"><dt className="text-[0.68rem] font-medium uppercase tracking-wider text-muted">Applied</dt><dd className="mt-0.5 text-sm font-semibold text-ink">{latest?.applied_at ? formatDate(latest.applied_at) : '—'}</dd></div>
       </dl>
-      <dl className="mx-5 mb-4 mt-2 grid grid-cols-3 gap-2">
-        <Tile icon={CakeIcon} label="Age">{candidate.age == null ? '—' : `${candidate.age} yrs`}</Tile>
-        <Tile icon={UserIcon} label="Gender">{candidate.gender?.label || '—'}</Tile>
-        <Tile icon={BriefcaseIcon} label="Experience">{candidate.years_experience == null ? '—' : `${candidate.years_experience} yrs`}</Tile>
-        <Tile icon={BanknotesIcon} label="Current CTC">{money(candidate.current_ctc)}</Tile>
-        <Tile icon={BanknotesIcon} label="Expected CTC">{money(candidate.expected_ctc)}</Tile>
-        <Tile icon={InboxStackIcon} label="Applications">{candidate.applications_count ?? '—'}</Tile>
-        <Tile icon={BuildingOffice2Icon} label="Department">{candidate.preferred_department?.name || '—'}</Tile>
-        <Tile icon={CalendarDaysIcon} label="Applied">{latest?.applied_at ? formatDate(latest.applied_at) : '—'}</Tile>
-      </dl>
-      <div className="mt-auto flex items-center justify-between gap-3 border-t border-border/70 bg-brand-50/50 px-5 py-3 text-xs text-muted">
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-border/70 bg-brand-50/50 px-6 py-3.5 text-xs text-muted">
         <span className="shrink-0">{candidate.signup_source?.label ? `via ${candidate.signup_source.label}` : 'Profile'}</span>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
           <div className="h-1.5 w-24 overflow-hidden rounded-full bg-brand-100" aria-hidden="true"><div className="h-full w-[var(--progress)] rounded-full bg-brand-600" style={{ '--progress': `${candidate.profile_completion_percent ?? 0}%` }} /></div>

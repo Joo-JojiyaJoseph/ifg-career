@@ -90,10 +90,10 @@ export function DataTable({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="hidden overflow-hidden rounded-2xl border border-white/70 bg-white/90 shadow-card backdrop-blur-xl lg:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(10,18,38,0.06),0_14px_34px_-16px_rgba(10,30,80,0.28)] lg:block">
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm [&_td_a]:inline-flex [&_td_a]:min-h-11 [&_td_a]:items-center">
-            <thead className="border-b border-border/80 bg-slate-50/80">
+            <thead className="bg-gradient-to-r from-[#071238] via-[#0A2A8C] to-[#1244B8]">
               {table.getHeaderGroups().map((group) => (
                 <tr key={group.id}>
                   {group.headers.map((header) => {
@@ -103,10 +103,10 @@ export function DataTable({
                       <th
                         key={header.id}
                         aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
-                        className="whitespace-nowrap px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-muted first:pl-5 last:pr-5"
+                        className="whitespace-nowrap px-6 py-4 text-[0.7rem] font-bold uppercase tracking-[0.1em] text-white first:pl-7 last:pr-7"
                       >
                         {sortable ? (
-                          <button type="button" className={`group -mx-1 inline-flex min-h-11 items-center gap-1 rounded-lg px-1 uppercase transition hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${sorted ? 'text-brand-700' : ''}`} onClick={header.column.getToggleSortingHandler()}>
+                          <button type="button" className={`group -mx-1 inline-flex min-h-11 items-center gap-1 rounded-lg px-1 uppercase transition hover:text-sky-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${sorted ? 'text-sky-200' : ''}`} onClick={header.column.getToggleSortingHandler()}>
                             {flexRender(header.column.columnDef.header, header.getContext())}
                             {sorted === 'asc' ? <ChevronUpIcon className="h-3.5 w-3.5" aria-hidden="true" /> : sorted === 'desc' ? <ChevronDownIcon className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronUpDownIcon className="h-3.5 w-3.5 opacity-0 transition group-hover:opacity-60" aria-hidden="true" />}
                           </button>
@@ -119,15 +119,15 @@ export function DataTable({
                 </tr>
               ))}
             </thead>
-            <tbody className="divide-y divide-border/60">
+            <tbody className="divide-y divide-slate-100 [&>tr:nth-child(even)]:bg-slate-50/50">
               {table.getRowModel().rows.map((row, index) => (
                 <tr
                   key={row.id}
                   style={{ '--row-delay': `${Math.min(index, 12) * 25}ms` }}
-                  className={`motion-safe:animate-row-in transition-colors duration-150 hover:bg-brand-50/50 ${row.getIsSelected() ? 'bg-brand-50/80' : ''}`}
+                  className={`motion-safe:animate-row-in transition duration-150 hover:bg-brand-50/70 hover:shadow-[inset_3px_0_0_#1E5FD6] ${row.getIsSelected() ? '!bg-brand-50 shadow-[inset_3px_0_0_#1E5FD6]' : ''}`}
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="whitespace-nowrap px-4 py-2.5 align-middle first:pl-5 last:pr-5">
+                    <td key={cell.id} className="whitespace-nowrap px-6 py-5 align-middle first:pl-7 last:pr-7">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}
@@ -141,7 +141,7 @@ export function DataTable({
       {/* Phones and tablets: cards (two columns on tablets). The checkbox sits in the card's corner. */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
         {table.getRowModel().rows.map((row) => (
-          <div key={row.id} className={`relative rounded-2xl border bg-white/90 p-4 shadow-card backdrop-blur transition duration-200 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center ${row.getIsSelected() ? 'border-brand-300 ring-2 ring-brand-200' : 'border-white/70'} ${selectable ? 'pr-14' : ''}`}>
+          <div key={row.id} className={`relative rounded-2xl border bg-white p-4 shadow-card transition duration-200 hover:shadow-card-hover [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center ${row.getIsSelected() ? 'border-brand-300 ring-2 ring-brand-200' : 'border-slate-200'} ${selectable ? 'pr-14' : ''}`}>
             {selectable ? (
               <label className="absolute right-1.5 top-1.5 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full hover:bg-brand-50">
                 <input

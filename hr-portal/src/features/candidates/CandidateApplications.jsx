@@ -15,6 +15,7 @@ import { undoStatus, updateStatus } from '../applications/api'
 import { StatusChangeDialog } from '../applications/StatusChangeDialog'
 import { updateRoundStatus } from '../interviews/api'
 import { ScheduleRoundPanel } from '../interviews/ScheduleRoundPanel'
+import { useResultDecision } from '../interviews/useResultDecision'
 
 const stages = ['Applied', 'Under review', 'Shortlisted', 'Interview', 'Result']
 
@@ -49,6 +50,7 @@ export function CandidateApplications({ applications, candidate, canUpdate, canS
   const [scheduleFor, setScheduleFor] = useState(null)
   // The status change waiting for HR to confirm: { application, option }.
   const [pending, setPending] = useState(null)
+  const { ask, dialog } = useResultDecision({ candidateName: candidate.name })
 
   function refresh() {
     queryClient.invalidateQueries({ queryKey: ['hr-candidate', candidate.public_id] })
@@ -78,39 +80,40 @@ export function CandidateApplications({ applications, candidate, canUpdate, canS
 
   return (
     <>
-      <ul className="flex flex-col gap-4">
+      <ul className="flex flex-col gap-6">
         {applications.map((application) => {
           const stage = stageOf(application)
           const next = application.allowed_statuses ?? []
           const blocker = scheduleBlocker(application)
           const closed = application.status === 'rejected'
           return (
-            <li key={application.public_id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:border-brand-200 hover:shadow-card sm:p-5">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0">
-                  <p className="font-display text-lg font-semibold text-ink">{application.role}</p>
+            <li key={application.public_id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition duration-300 hover:border-brand-300 hover:shadow-card-hover">
+              <header className="relative flex flex-col gap-2 overflow-hidden bg-gradient-to-br from-[#071238] via-[#0A2A8C] to-[#1E5FD6] px-6 py-5 text-white sm:flex-row sm:items-center sm:justify-between sm:px-7">
+                <span className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" aria-hidden="true" />
+                <div className="relative min-w-0">
+                  <p className="font-display text-lg font-semibold">{application.role}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    {application.entity ? <EntityBadge entity={application.entity} /> : null}
+                    {application.entity ? <span className="rounded-full bg-white p-0.5"><EntityBadge entity={application.entity} /></span> : null}
                     {/* A final result replaces the status. */}
-                    <StatusBadge status={application.result || application.status} />
-                    {application.is_flagged ? <Badge color="amber">Flagged</Badge> : null}
+                    <span className="rounded-full bg-white p-0.5"><StatusBadge status={application.result || application.status} /></span>
+                    {application.is_flagged ? <span className="rounded-full bg-white p-0.5"><Badge color="amber">Flagged</Badge></span> : null}
                   </div>
                 </div>
-                <Link className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium text-brand-700 hover:underline" to={`/applications?candidate=${candidate.public_id}`}>
+                <Link className="relative inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium text-sky-200 hover:text-white hover:underline" to={`/applications?candidate=${candidate.public_id}`}>
                   Applied {formatDate(application.applied_at)}
                   <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
                 </Link>
-              </div>
-
+              </header>
+              <div className="p-6 sm:p-7">
               {closed ? null : (
-                <ol className="mt-4 grid grid-cols-5 gap-1" aria-label="Progress">
+                <ol className="flex items-start" aria-label="Progress">
                   {stages.map((name, index) => (
-                    <li key={name} className="flex flex-col gap-1.5" aria-current={index === stage ? 'step' : undefined}>
-                      <span className={`h-1.5 rounded-full ${index <= stage ? 'bg-brand-600' : 'bg-slate-200'}`} />
-                      <span className={`flex items-center gap-1 truncate text-[11px] sm:text-xs ${index === stage ? 'font-semibold text-brand-800' : index < stage ? 'font-medium text-slate-700' : 'text-slate-500'}`}>
-                        {index < stage ? <CheckIcon className="h-3 w-3 shrink-0 text-brand-600" aria-hidden="true" /> : null}
-                        {name}
+                    <li key={name} className="relative flex flex-1 flex-col items-center gap-2 text-center" aria-current={index === stage ? 'step' : undefined}>
+                      {index > 0 ? <span className={`absolute right-1/2 top-3 h-0.5 w-full -translate-y-1/2 ${index <= stage ? 'bg-brand-600' : 'bg-slate-200'}`} aria-hidden="true" /> : null}
+                      <span className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold ring-4 ring-white ${index < stage ? 'bg-brand-600 text-white' : index === stage ? 'bg-ink text-white' : 'bg-slate-200 text-slate-500'}`}>
+                        {index < stage ? <CheckIcon className="h-3.5 w-3.5" aria-hidden="true" /> : index + 1}
                       </span>
+                      <span className={`max-w-full truncate px-1 text-[11px] sm:text-xs ${index === stage ? 'font-semibold text-ink' : 'text-slate-500'}`}>{name}</span>
                     </li>
                   ))}
                 </ol>
@@ -119,7 +122,7 @@ export function CandidateApplications({ applications, candidate, canUpdate, canS
               {canSchedule && !closed && !application.result ? <CurrentRound application={application} onDone={refresh} /> : null}
 
               {application.result ? (
-                <p className="mt-4 flex items-start gap-2 rounded-xl border border-border bg-slate-50 px-3 py-2.5 text-sm text-muted">
+                <p className="mt-6 flex items-start gap-2 rounded-xl border border-border bg-slate-50 px-4 py-3 text-sm text-muted">
                   <LockClosedIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
                     Final result: <span className="font-medium text-ink">{application.result_label}</span>. This application is complete, so its status no longer changes.
@@ -128,11 +131,11 @@ export function CandidateApplications({ applications, candidate, canUpdate, canS
               ) : closed ? (
                 <RejectedNote application={application} blocks={candidate.role_blocks ?? []} />
               ) : (canUpdate && next.length) || canSchedule ? (
-                <div className="mt-4 flex flex-col gap-4 border-t border-slate-200 pt-4 lg:flex-row lg:items-end lg:justify-between">
+                <div className="mt-6 grid gap-6 border-t border-slate-100 pt-5 md:grid-cols-2">
                   {canUpdate && next.length ? (
                     <div role="group" aria-labelledby={`move-${application.public_id}`}>
-                      <p id={`move-${application.public_id}`} className="mb-2 text-sm font-semibold text-ink">Move to</p>
-                      <div className="flex flex-wrap gap-2">
+                      <p id={`move-${application.public_id}`} className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Move application to</p>
+                      <div className="flex flex-wrap gap-3">
                         {next.map((option) => {
                           const reject = option.value === 'rejected'
                           return (
@@ -155,27 +158,41 @@ export function CandidateApplications({ applications, candidate, canUpdate, canS
                     </div>
                   ) : null}
                   {canSchedule && !closed ? (
-                    <Button
-                      variant={blocker ? 'secondary' : 'primary'}
-                      icon={CalendarDaysIcon}
-                      disabled={Boolean(blocker)}
-                      onClick={() => setScheduleFor({ ...application, candidate: { name: candidate.name } })}
-                    >
-                      Schedule interview
-                    </Button>
+                    <div role="group" aria-label="Interview and result">
+                      <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Interview</p>
+                      <div className="flex flex-wrap items-center gap-3">
+                        {application.status === 'shortlisted' && application.rounds?.length > 0 && application.rounds.every((round) => round.status === 'passed') ? (
+                          <Button variant="secondary" icon={CheckBadgeIcon} onClick={() => ask(application, 'selected')}>Mark selected</Button>
+                        ) : null}
+                        {application.status === 'shortlisted' && application.rounds?.length > 0 ? (
+                          <Button variant="ghost" icon={XMarkIcon} className="text-muted hover:text-danger" onClick={() => ask(application, 'not_selected')}>Not selected</Button>
+                        ) : null}
+                        <Button
+                          variant={blocker ? 'secondary' : 'primary'}
+                          icon={CalendarDaysIcon}
+                          className="whitespace-nowrap"
+                          disabled={Boolean(blocker)}
+                          onClick={() => setScheduleFor({ ...application, candidate: { name: candidate.name } })}
+                        >
+                          Schedule interview
+                        </Button>
+                      </div>
+                    </div>
                   ) : null}
                 </div>
               ) : null}
               {canSchedule && blocker && !closed && !application.result ? (
-                <p className="mt-2 flex items-start gap-1.5 text-sm text-muted">
+                <p className="mt-4 flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-muted">
                   <InformationCircleIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   {blocker}
                 </p>
               ) : null}
+              </div>
             </li>
           )
         })}
       </ul>
+      {dialog}
       <ScheduleRoundPanel open={Boolean(scheduleFor)} onClose={() => setScheduleFor(null)} application={scheduleFor} />
       <StatusChangeDialog
         open={Boolean(pending)}
@@ -198,7 +215,7 @@ export function CandidateApplications({ applications, candidate, canUpdate, canS
 function RejectedNote({ application, blocks }) {
   const block = blocks.find((item) => item.source_application === application.public_id && item.active)
   return (
-    <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-900">
+    <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-900">
       <XMarkIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <div>
         <p className="font-semibold">Rejected. This application is closed.</p>
@@ -249,7 +266,7 @@ function CurrentRound({ application, onDone }) {
   const styleOf = { passed: { variant: 'primary', icon: CheckBadgeIcon }, not_selected: { variant: 'danger', icon: XMarkIcon }, completed: { variant: 'secondary', icon: CheckIcon } }
 
   return (
-    <section className="mt-4 rounded-xl border border-brand-100 bg-brand-50/60 p-3 sm:p-4" aria-label="Current interview round">
+    <section className="mt-6 rounded-2xl border border-brand-100 bg-brand-50/60 p-4 sm:p-5" aria-label="Current interview round">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-brand-700">Current round</p>
@@ -270,7 +287,8 @@ function CurrentRound({ application, onDone }) {
           </FormField>
         </div>
       ) : null}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-brand-100 pt-4">
+        <span className="w-full text-xs font-semibold uppercase tracking-wider text-muted sm:w-auto">Record result</span>
         {round.allowed_statuses.map((option) => {
           const look = styleOf[option.value] ?? { variant: 'secondary', icon: CheckIcon }
           return (
@@ -285,9 +303,12 @@ function CurrentRound({ application, onDone }) {
           </Button>
         ) : null}
       </div>
-      <p className="mt-3 text-xs text-muted">
-        The candidate sees this round's date, time and joining link under My Applications on the careers site, and later the final result (Selected or Not selected). They never see round outcomes or feedback.
-      </p>
+      <details className="mt-4 text-xs text-muted">
+        <summary className="inline-flex min-h-8 cursor-pointer items-center font-medium text-brand-700 hover:underline">What does the candidate see?</summary>
+        <p className="mt-1.5 max-w-prose">
+          The candidate sees this round's date, time and joining link under My Applications on the careers site, and later the final result (Selected or Not selected). They never see round outcomes or feedback.
+        </p>
+      </details>
     </section>
   )
 }

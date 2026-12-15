@@ -21,7 +21,7 @@ use Illuminate\Validation\ValidationException;
 
 class InterviewService
 {
-    private const ROUND_RELATIONS = [
+    public const ROUND_RELATIONS = [
         'application.candidate',
         'application.jobPosting',
         'application.entity',

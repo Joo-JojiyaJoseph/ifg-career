@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDownTrayIcon, LockClosedIcon } from '@heroicons/react/24/outline'
+import { ArrowDownTrayIcon, CalendarDaysIcon, LockClosedIcon } from '@heroicons/react/24/outline'
+import { Avatar } from '@shared/ui/Avatar'
 import { Badge, StatusBadge } from '@shared/ui/Badge'
 import { Button } from '@shared/ui/Button'
 import { PageHeader } from '@shared/ui/Card'
@@ -11,7 +12,7 @@ import { DateInput } from '@shared/ui/DateInput'
 import { EmptyState, Skeleton } from '@shared/ui/Skeleton'
 import { EntityBadge } from '@shared/ui/EntityBadge'
 import { ErrorState } from '@shared/ui/ErrorState'
-import { FilterBar } from '@shared/ui/FilterBar'
+import { FilterGroup } from '@shared/ui/FilterBar'
 import { FilterChips } from '@shared/ui/FilterChips'
 import { FilterPanel } from '@shared/ui/FilterPanel'
 import { FilterToolbar, QuickFilter } from '@shared/ui/FilterToolbar'
@@ -23,6 +24,7 @@ import { ResultCount } from '@shared/ui/ResultCount'
 import { SavedFilters } from '@shared/ui/SavedFilters'
 import { SelectionBar } from '@shared/ui/SelectionBar'
 import { StatusChangeDialog } from './StatusChangeDialog'
+import { StatusMenu } from './StatusMenu'
 import { SearchInput } from '@shared/ui/SearchInput'
 import { Select } from '@shared/ui/Select'
 import { useToast } from '@shared/ui/Toast'
@@ -72,6 +74,15 @@ const emptyFilters = {
   per_page: '25',
 }
 
+/** Why this application cannot get an interview right now, or null when it can. */
+function scheduleBlocker(row) {
+  if (row.status !== 'shortlisted') return 'Not shortlisted yet'
+  if (row.result) return 'Already has a final result'
+  if (row.is_flagged) return 'Blacklisted'
+  if (row.has_open_round) return 'An interview is already scheduled. Record its result first.'
+  return null
+}
+
 export function ApplicationListPage() {
   const { user } = useAuth()
   const toast = useToast()
@@ -85,6 +96,7 @@ export function ApplicationListPage() {
   const [visibilityEmail, setVisibilityEmail] = useState('')
   const [assignTarget, setAssignTarget] = useState(null)
   const [scheduleTarget, setScheduleTarget] = useState(null)
+  const [bulkSchedule, setBulkSchedule] = useState(false)
   const canSchedule = user?.permissions?.includes('interviews.manage')
   const [jobId, setJobId] = useState('')
   const [bulkValue, setBulkValue] = useState('')
@@ -103,8 +115,8 @@ export function ApplicationListPage() {
   const canUpdate = user?.permissions?.includes('applications.update')
   const canExport = user?.permissions?.includes('applications.view')
 
-  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000 })
-  const entities = useQuery({ queryKey: ['public-entities'], queryFn: fetchEntities, staleTime: 600_000 })
+  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000, refetchOnMount: false })
+  const entities = useQuery({ queryKey: ['public-entities'], queryFn: fetchEntities, staleTime: 600_000, refetchOnMount: false })
   const saved = useQuery({ queryKey: ['saved-filters', 'applications'], queryFn: fetchSavedFilters })
   const list = useQuery({
     queryKey: ['hr-applications', filters],
@@ -133,6 +145,10 @@ export function ApplicationListPage() {
   const total = list.data?.meta?.total ?? 0
   const counts = list.data?.counts?.type ?? {}
   const selected = Object.keys(rowSelection).filter((id) => rowSelection[id])
+  // Of the selected rows, who can get an interview now and who cannot (with the reason), mirroring the server's rules.
+  const selectedRows = rows.filter((row) => rowSelection[row.public_id])
+  const readyToSchedule = selectedRows.filter((row) => !scheduleBlocker(row))
+  const cannotSchedule = selectedRows.filter((row) => scheduleBlocker(row)).map((row) => ({ application: row, reason: scheduleBlocker(row) }))
 
   function refresh() {
     queryClient.invalidateQueries({ queryKey: ['hr-applications'] })
@@ -328,7 +344,20 @@ export function ApplicationListPage() {
         <ResultCount count={total} noun="applications" />
         <FilterChips chips={chips} onClear={clearAll} />
       </div>
-      <SelectionBar count={canUpdate ? selected.length : 0} noun="application" onClear={() => setRowSelection({})}>
+      <SelectionBar count={canUpdate || canSchedule ? selected.length : 0} noun="application" onClear={() => setRowSelection({})}>
+        {canSchedule && selectedRows.length ? (
+          readyToSchedule.length ? (
+            <Button size="sm" icon={CalendarDaysIcon} onClick={() => setBulkSchedule(true)}>
+              Schedule {readyToSchedule.length === selectedRows.length ? readyToSchedule.length : `${readyToSchedule.length} of ${selectedRows.length}`}
+            </Button>
+          ) : (
+            <button type="button" className="rounded-full bg-white/10 px-3 py-2 text-xs text-white/80 transition hover:bg-white/15" onClick={() => setBulkSchedule(true)}>
+              None can be scheduled yet · why?
+            </button>
+          )
+        ) : null}
+        {canUpdate ? (
+        <>
         <div className="w-56">
           <label htmlFor="bulk-status" className="sr-only">Bulk status</label>
           <Select id="bulk-status" value={bulkValue} onChange={setBulkValue} options={[{ value: '', label: 'Choose a status' }, ...(meta.data?.enums?.application_statuses ?? []).map((item) => ({ value: item.value, label: item.label }))]} />
@@ -344,6 +373,8 @@ export function ApplicationListPage() {
         >
           Update {selected.length}
         </Button>
+        </>
+        ) : null}
       </SelectionBar>
       <StatusChangeDialog
         open={Boolean(pendingStatus)}
@@ -365,7 +396,7 @@ export function ApplicationListPage() {
         <DataTable
           columns={columns}
           data={rows}
-          selectable={canUpdate}
+          selectable={canUpdate || canSchedule}
           sorting={[{ id: filters.sort, desc: filters.direction !== 'asc' }]}
           onSortingChange={(next) => {
             const item = next[0]
@@ -406,6 +437,7 @@ export function ApplicationListPage() {
       >
         <ApplicationFilters values={draft} onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))} meta={meta.data} entities={entities.data ?? []} />
       </FilterPanel>
+      <ScheduleRoundPanel open={bulkSchedule} onClose={() => setBulkSchedule(false)} applications={readyToSchedule} skipped={cannotSchedule} onDone={() => { setBulkSchedule(false); setRowSelection({}) }} />
       <ScheduleRoundPanel open={Boolean(scheduleTarget)} onClose={() => setScheduleTarget(null)} application={scheduleTarget} />
       <Modal open={Boolean(assignTarget)} onClose={() => setAssignTarget(null)} title="Assign to a role">
         <FormField id="assign-job" label="Open role">
@@ -428,7 +460,8 @@ export function ApplicationListPage() {
 function ApplicationFilters({ values, onChange, meta, entities }) {
   const enums = meta?.enums ?? {}
   return (
-    <FilterBar className="xl:grid-cols-4">
+    <>
+      <FilterGroup title="Role">
       <FormField id="app-entity" label="Entity">
         <Select id="app-entity" value={values.entity} onChange={(entity) => onChange({ entity })} options={[{ value: '', label: 'All entities' }, ...entities.map((entity) => ({ value: entity.slug, label: entity.name }))]} />
       </FormField>
@@ -441,12 +474,16 @@ function ApplicationFilters({ values, onChange, meta, entities }) {
       <FormField id="app-level" label="Level">
         <Select id="app-level" value={values.level} onChange={(level) => onChange({ level })} options={[{ value: '', label: 'All levels' }, ...asList(enums.job_levels).map((item) => ({ value: item.value, label: item.label }))]} />
       </FormField>
+      </FilterGroup>
+      <FilterGroup title="Applicant">
       <FormField id="app-source" label="Source">
         <Select id="app-source" value={values.source} onChange={(source) => onChange({ source })} options={[{ value: '', label: 'All sources' }, ...asList(enums.application_sources).map((item) => ({ value: item.value, label: item.label }))]} />
       </FormField>
       <FormField id="app-gender" label="Gender">
         <Select id="app-gender" value={values.gender} onChange={(gender) => onChange({ gender })} options={[{ value: '', label: 'All' }, ...asList(enums.genders).map((item) => ({ value: item.value, label: item.label }))]} />
       </FormField>
+      </FilterGroup>
+      <FilterGroup title="Status">
       <FormField id="app-status" label="Status">
         <Select id="app-status" value={values.status} onChange={(status) => onChange({ status })} options={[{ value: '', label: 'All statuses' }, ...asList(enums.application_statuses).map((item) => ({ value: item.value, label: item.label }))]} />
       </FormField>
@@ -462,13 +499,16 @@ function ApplicationFilters({ values, onChange, meta, entities }) {
       <FormField id="app-flagged" label="Blacklisted candidate">
         <Select id="app-flagged" value={values.flagged} onChange={(flagged) => onChange({ flagged })} options={yesNo('Anyone')} />
       </FormField>
+      </FilterGroup>
+      <FilterGroup title="Applied between">
       <FormField id="app-from" label="Applied from">
         <DateInput id="app-from" value={values.applied_from} onChange={(applied_from) => onChange({ applied_from })} />
       </FormField>
       <FormField id="app-to" label="Applied to">
         <DateInput id="app-to" value={values.applied_to} onChange={(applied_to) => onChange({ applied_to })} />
       </FormField>
-    </FilterBar>
+      </FilterGroup>
+    </>
   )
 }
 
@@ -482,12 +522,21 @@ function yesNo(allLabel) {
 
 function applicationColumns(canUpdate, onStatus, onAssign, onSchedule) {
   return [
-    { id: 'candidate', header: 'Candidate', cell: ({ row }) => <Link className="font-medium text-brand-700" to={`/candidates/${row.original.candidate?.public_id}`}>{row.original.candidate?.name}</Link> },
-    { id: 'role', header: 'Role', enableSorting: false, cell: ({ row }) => row.original.role },
-    { id: 'entity', header: 'Entity', enableSorting: false, cell: ({ row }) => <EntityBadge entity={row.original.entity} /> },
-    { id: 'level', header: 'Level', enableSorting: false, cell: ({ row }) => row.original.level?.label || '—' },
-    { id: 'source', header: 'Source', enableSorting: false, cell: ({ row }) => <Badge color={row.original.source?.color}>{row.original.source?.label}</Badge> },
-    { id: 'referred', header: 'Referred', enableSorting: false, cell: ({ row }) => row.original.referred ? <Badge color="violet">Referred</Badge> : '—' },
+    { id: 'candidate', header: 'Candidate', cell: ({ row }) => (
+      <div className="flex items-center gap-3">
+        <Avatar name={row.original.candidate?.name} src={row.original.candidate?.avatar_url} initials={row.original.candidate?.initials} size="sm" />
+        <div className="min-w-0">
+          <Link className="!min-h-0 font-medium text-brand-700 hover:underline" to={`/candidates/${row.original.candidate?.public_id}`}>{row.original.candidate?.name}</Link>
+          <p className="max-w-[14rem] truncate text-xs text-muted">{row.original.candidate?.email}</p>
+        </div>
+      </div>
+    ) },
+    { id: 'role', header: 'Role', enableSorting: false, cell: ({ row }) => (
+      <div className="flex flex-col items-start gap-1">
+        <span className="font-medium text-ink">{row.original.role}</span>
+        <span className="flex items-center gap-2"><EntityBadge entity={row.original.entity} />{row.original.is_flagged ? <Badge color="amber">Flagged</Badge> : null}</span>
+      </div>
+    ) },
     {
       id: 'status',
       header: 'Status',
@@ -499,16 +548,16 @@ function applicationColumns(canUpdate, onStatus, onAssign, onSchedule) {
           <span className="sr-only">(final)</span>
         </span>
       ) : canUpdate && row.original.allowed_statuses?.length ? (
-        <Select
+        <StatusMenu
           id={`status-${row.original.public_id}`}
-          value={row.original.status}
+          label={row.original.status_label}
+          color={row.original.status_color}
+          options={row.original.allowed_statuses}
           onChange={(status) => status !== row.original.status && onStatus(row.original, status)}
-          options={[{ value: row.original.status, label: row.original.status_label }, ...row.original.allowed_statuses]}
         />
       ) : <Badge color={row.original.status_color}>{row.original.status_label}</Badge>,
     },
     { id: 'applied_at', header: 'Applied', cell: ({ row }) => formatDate(row.original.applied_at) },
-    { id: 'flagged', header: 'Flagged', enableSorting: false, cell: ({ row }) => row.original.is_flagged ? <Badge color="amber">Flagged</Badge> : '—' },
     {
       id: 'assign',
       header: 'Assign',

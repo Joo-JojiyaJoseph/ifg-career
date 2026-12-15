@@ -42,6 +42,13 @@ class InterviewController extends Controller
         return InterviewApplicationResource::collection($result['paginator'])->additional(['counts' => $result['counts']])->response();
     }
 
+    public function show(InterviewRound $round): InterviewRoundResource
+    {
+        $this->authorize('view', $round);
+
+        return new InterviewRoundResource($round->loadMissing(InterviewService::ROUND_RELATIONS));
+    }
+
     public function store(InterviewRoundRequest $request, Application $application, InterviewService $interviews): JsonResponse
     {
         $this->authorize('create', InterviewRound::class);

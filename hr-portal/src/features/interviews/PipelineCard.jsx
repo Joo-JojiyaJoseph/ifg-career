@@ -1,19 +1,14 @@
 import { Link } from 'react-router-dom'
 import PropTypes from 'prop-types'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CalendarDaysIcon, CheckBadgeIcon, CheckIcon, ClockIcon, PlusIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { Avatar } from '@shared/ui/Avatar'
 import { Badge } from '@shared/ui/Badge'
 import { Button } from '@shared/ui/Button'
 import { EntityBadge } from '@shared/ui/EntityBadge'
+import { useToast } from '@shared/ui/Toast'
 import { formatDate, formatDateTime } from '@shared/lib/formatDate'
-
-const bands = ['from-brand-700 to-brand-500', 'from-navy to-brand-600', 'from-brand-600 to-brand-400', 'from-brand-800 to-brand-400']
-
-function bandFor(key = '') {
-  let hash = 0
-  for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-  return bands[hash % bands.length]
-}
+import { updateRoundStatus } from './api'
 
 const dotTone = {
   passed: 'bg-emerald-500 text-white',
@@ -43,6 +38,49 @@ function Stepper({ rounds }) {
 
 Stepper.propTypes = { rounds: PropTypes.array.isRequired }
 
+/** One round in the card: name (opens the round page), status, and quick buttons to update it. */
+function RoundRow({ round, canManage }) {
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: (next) => updateRoundStatus(round.public_id, next),
+    onSuccess: (updated) => {
+      toast.push({ tone: 'success', message: `Round marked ${updated.status.label}` })
+      queryClient.invalidateQueries({ queryKey: ['hr-interviews'] })
+      queryClient.invalidateQueries({ queryKey: ['hr-applications'] })
+      queryClient.invalidateQueries({ queryKey: ['hr-round'] })
+    },
+    onError: (error) => toast.push({ tone: 'error', message: error.message }),
+  })
+  const options = canManage ? round.allowed_statuses ?? [] : []
+
+  return (
+    <li className="text-sm">
+      <div className="flex items-center gap-2">
+        <Link to={`/interviews/${round.public_id}`} className="min-w-0 flex-1 truncate text-ink hover:text-brand-700 hover:underline">{round.round_number}. {round.round_name}</Link>
+        <Badge color={round.status.color}>{round.status.label}</Badge>
+      </div>
+      {options.length ? (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {options.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              disabled={mutation.isPending}
+              onClick={() => mutation.mutate(option.value)}
+              className={`inline-flex min-h-8 items-center rounded-full px-3 text-xs font-semibold transition hover:-translate-y-0.5 disabled:opacity-60 ${option.value === 'passed' ? 'bg-brand-700 text-white' : option.value === 'not_selected' ? 'bg-red-50 text-red-700 ring-1 ring-red-200' : 'bg-white text-brand-700 ring-1 ring-brand-200'}`}
+            >
+              {mutation.isPending && mutation.variables === option.value ? 'Saving…' : `Mark ${option.label.toLowerCase()}`}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </li>
+  )
+}
+
+RoundRow.propTypes = { round: PropTypes.object.isRequired, canManage: PropTypes.bool }
+
 export function PipelineCard({ application, canManage, picked, onPick, onSchedule, onDecide }) {
   const { candidate, rounds } = application
   const next = rounds.find((round) => round.status.value === 'scheduled' && round.scheduled_at)
@@ -50,39 +88,37 @@ export function PipelineCard({ application, canManage, picked, onPick, onSchedul
   const actions = canManage && (application.can_schedule || application.can_select || application.can_reject)
 
   return (
-    <article className={`group relative flex min-w-0 flex-col overflow-hidden rounded-[1.5rem] border bg-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift ${picked ? 'border-brand-500 ring-2 ring-brand-500' : 'border-border'}`}>
-      <div className={`relative flex h-20 items-start justify-between bg-gradient-to-r px-4 pt-3 ${bandFor(candidate?.public_id)}`}>
-        <div className="flex items-center gap-2">
+    <article className={`group relative flex min-w-0 flex-col overflow-hidden rounded-[1.5rem] border bg-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift ${picked ? 'border-brand-500 ring-2 ring-brand-500' : 'border-slate-200'}`}>
+      <header className="relative overflow-hidden bg-gradient-to-br from-[#071238] via-[#0A2A8C] to-[#1E5FD6] px-5 py-4 text-white">
+        <span className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-white/10" aria-hidden="true" />
+        <div className="relative flex items-center gap-3">
           {selectable ? (
             <input
               type="checkbox"
               aria-label={`Select ${candidate?.name}`}
-              className="h-5 w-5 rounded border-white/70 bg-white/90 text-brand-600 focus:ring-white"
+              className="h-5 w-5 shrink-0 rounded border-white/60 bg-white/90 text-brand-600 focus:ring-white"
               checked={picked}
               onChange={(event) => onPick(event.target.checked)}
             />
           ) : null}
-          <span className="rounded-full bg-white/95 p-0.5 shadow-sm"><EntityBadge entity={application.entity} /></span>
+          <span className="shrink-0 rounded-full bg-white/90 p-0.5 ring-2 ring-white/40">
+            <Avatar name={candidate?.name} src={candidate?.avatar_url} initials={candidate?.initials} size="md" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <Link to={`/candidates/${candidate?.public_id}`} className="block truncate font-display text-base font-semibold transition hover:text-sky-200">{candidate?.name}</Link>
+            <p className="truncate text-sm text-white/75">{application.role}</p>
+          </div>
+          {application.result ? <span className="shrink-0 rounded-full bg-white p-0.5"><Badge color={application.result.color}>{application.result.label}</Badge></span> : null}
         </div>
-        {application.result ? <span className="rounded-full bg-white/95 p-0.5 shadow-sm"><Badge color={application.result.color}>{application.result.label}</Badge></span> : null}
-      </div>
+      </header>
+      <div className="px-5 pt-4"><EntityBadge entity={application.entity} /></div>
 
-      <div className="-mt-7 flex items-start gap-3 px-4">
-        <span className="relative z-10 rounded-full bg-white p-1 shadow-lift">
-          <Avatar name={candidate?.name} src={candidate?.avatar_url} initials={candidate?.initials} size="lg" />
-        </span>
-        <div className="min-w-0 flex-1 pt-9">
-          <Link to={`/candidates/${candidate?.public_id}`} className="block truncate font-display text-base font-semibold text-ink transition hover:text-brand-700">{candidate?.name}</Link>
-          <p className="truncate text-sm text-muted">{application.role}</p>
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 px-4 text-xs text-muted">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 px-5 text-xs text-muted">
         <span className="inline-flex items-center gap-1"><ClockIcon className="h-3.5 w-3.5" aria-hidden="true" />Shortlisted {formatDate(application.shortlisted_at)}</span>
         {application.is_flagged ? <Badge color="amber">Blacklisted</Badge> : null}
       </div>
 
-      <div className="mx-4 mt-3 rounded-2xl bg-brand-50/60 p-3">
+      <div className="mx-5 mt-4 rounded-2xl bg-gradient-to-b from-brand-50/70 to-white p-3 ring-1 ring-brand-100">
         {rounds.length === 0 ? (
           <p className="text-sm text-muted">No rounds scheduled yet</p>
         ) : (
@@ -93,20 +129,15 @@ export function PipelineCard({ application, canManage, picked, onPick, onSchedul
                 <CalendarDaysIcon className="h-4 w-4" aria-hidden="true" />Next: {next.round_name} · {formatDateTime(next.scheduled_at)}
               </p>
             ) : null}
-            <ul className="mt-2 flex flex-col gap-1.5">
-              {rounds.map((round) => (
-                <li key={round.public_id} className="flex items-center gap-2 text-sm">
-                  <span className="min-w-0 flex-1 truncate text-ink">{round.round_number}. {round.round_name}</span>
-                  <Badge color={round.status.color}>{round.status.label}</Badge>
-                </li>
-              ))}
+            <ul className="mt-3 flex flex-col gap-3">
+              {rounds.map((round) => <RoundRow key={round.public_id} round={round} canManage={canManage} />)}
             </ul>
           </>
         )}
       </div>
 
       {actions ? (
-        <div className="mt-auto flex flex-wrap items-center gap-2 px-4 pb-4 pt-4">
+        <div className="mt-auto flex flex-wrap items-center gap-2 px-5 pb-5 pt-5">
           {application.can_schedule ? <Button size="sm" icon={PlusIcon} onClick={() => onSchedule(application)}>{rounds.length ? 'Next round' : 'Schedule'}</Button> : null}
           {application.can_select ? <Button size="sm" variant="secondary" icon={CheckBadgeIcon} onClick={() => onDecide(application, 'selected')}>Mark selected</Button> : null}
           {application.can_reject ? <Button size="sm" variant="ghost" icon={XMarkIcon} className="ml-auto text-muted hover:text-danger" onClick={() => onDecide(application, 'not_selected')}>Not selected</Button> : null}

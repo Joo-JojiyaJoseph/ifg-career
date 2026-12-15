@@ -115,6 +115,7 @@ Route::prefix('hr')->group(function () {
         Route::get('interviews/pipeline', [InterviewController::class, 'pipeline'])->middleware('permission:interviews.view');
         Route::post('applications/{application}/rounds', [InterviewController::class, 'store'])->middleware('permission:interviews.manage');
         Route::patch('applications/{application}/result', [InterviewController::class, 'result'])->middleware('permission:interviews.manage');
+        Route::get('rounds/{round}', [InterviewController::class, 'show'])->middleware('permission:interviews.view');
         Route::match(['put', 'patch'], 'rounds/{round}', [InterviewController::class, 'update'])->middleware('permission:interviews.manage');
         Route::delete('rounds/{round}', [InterviewController::class, 'destroy'])->middleware('permission:interviews.manage');
         Route::patch('rounds/{round}/status', [InterviewController::class, 'status'])->middleware('permission:interviews.manage');

@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types'
 
 const surfaces = {
-  solid: 'border border-white bg-card shadow-card',
+  solid: 'border border-slate-200 bg-gradient-to-b from-white to-[#F8FAFF] shadow-card',
   glass: 'glass',
   // Near-opaque frosted panel for forms over a dark background: keeps body text fully readable.
   frost: 'border border-white/60 bg-white/[0.92] shadow-lift backdrop-blur-xl backdrop-saturate-150',
@@ -10,7 +10,7 @@ const surfaces = {
 /** Surface used by both apps. `variant="glass"` for panels over light colour or imagery, `frost` for forms over dark. */
 export function Card({ as: Component = 'div', variant = 'solid', className = '', children, ...props }) {
   return (
-    <Component className={`rounded-2xl p-5 ${surfaces[variant] ?? surfaces.solid} ${className}`} {...props}>
+    <Component className={`rounded-2xl p-6 sm:p-7 ${surfaces[variant] ?? surfaces.solid} ${className}`} {...props}>
       {children}
     </Component>
   )

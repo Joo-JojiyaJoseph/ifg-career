@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeftIcon, CheckIcon, ClipboardDocumentIcon, DevicePhoneMobileIcon, EyeIcon, EyeSlashIcon, KeyIcon } from '@heroicons/react/24/outline'
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, EnvelopeIcon, LockClosedIcon, ClipboardDocumentIcon, DevicePhoneMobileIcon, EyeIcon, EyeSlashIcon, KeyIcon } from '@heroicons/react/24/outline'
 import { Button } from '@shared/ui/Button'
 import { FormField } from '@shared/ui/FormField'
 import { Input, Checkbox } from '@shared/ui/Input'
@@ -86,10 +86,10 @@ export function LoginPage() {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-      <div className="pb-2">
-        <h2 className="font-display text-[1.75rem] font-semibold tracking-tight text-ink">Welcome back</h2>
-        <p className="mt-1 text-sm text-muted">Sign in with your HR or Admin account.</p>
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
+      <div className="pb-3">
+        <h2 className="font-display text-[2rem] font-semibold leading-tight tracking-tight text-ink">Welcome back <span aria-hidden="true">👋</span></h2>
+        <p className="mt-1.5 text-base text-muted">Sign in to continue to the HR portal.</p>
       </div>
       {formError ? (
         <p className="text-sm text-danger" role="alert">
@@ -97,11 +97,15 @@ export function LoginPage() {
         </p>
       ) : null}
       <FormField id="email" label="Email" required error={form.formState.errors.email?.message}>
-        <Input id="email" type="email" autoComplete="username" invalid={Boolean(form.formState.errors.email)} {...form.register('email')} />
+        <div className="relative">
+          <EnvelopeIcon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <Input id="email" type="email" autoComplete="username" placeholder="you@infolksgroup.com" className="!pl-11" invalid={Boolean(form.formState.errors.email)} {...form.register('email')} />
+        </div>
       </FormField>
       <FormField id="password" label="Password" required error={form.formState.errors.password?.message}>
         <div className="relative">
-          <Input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" invalid={Boolean(form.formState.errors.password)} {...form.register('password')} />
+          <LockClosedIcon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <Input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" className="!pl-11 !pr-12" invalid={Boolean(form.formState.errors.password)} {...form.register('password')} />
           <button type="button" className="absolute right-2 top-1/2 min-h-11 min-w-11 -translate-y-1/2" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
             {showPassword ? <EyeSlashIcon className="mx-auto h-5 w-5" /> : <EyeIcon className="mx-auto h-5 w-5" />}
           </button>
@@ -113,7 +117,7 @@ export function LoginPage() {
           Forgot password
         </Link>
       </div>
-      <Button type="submit" className="w-full" loading={form.formState.isSubmitting}>
+      <Button type="submit" size="lg" className="w-full" iconRight={ArrowRightIcon} loading={form.formState.isSubmitting}>
         Sign in
       </Button>
     </form>

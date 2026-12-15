@@ -17,8 +17,8 @@ const preset = {
           800: '#0A4594',
           900: '#0A3D85',
         },
-        navy: '#1F3A68',
-        ink: '#071C3E',
+        navy: '#10213F',
+        ink: '#0A1226',
         accent: {
           orange: '#F39223',
         },
@@ -41,8 +41,8 @@ const preset = {
         display: ['Poppins', 'Inter', 'ui-sans-serif', 'sans-serif'],
       },
       boxShadow: {
-        card: '0 8px 30px rgba(25,118,210,0.08)',
-        'card-hover': '0 12px 40px rgba(25,118,210,0.16)',
+        card: '0 1px 2px rgba(10,18,38,0.06), 0 10px 28px -12px rgba(10,30,80,0.22)',
+        'card-hover': '0 2px 4px rgba(10,18,38,0.06), 0 18px 40px -14px rgba(10,30,80,0.32)',
         glow: '0 0 24px rgba(30,136,229,0.45)',
         glass: '0 1px 0 0 rgba(255,255,255,0.65) inset, 0 12px 40px -8px rgba(11,79,163,0.18)',
         'glass-dark': '0 1px 0 0 rgba(255,255,255,0.18) inset, 0 20px 50px -12px rgba(2,12,40,0.55)',
@@ -63,6 +63,7 @@ const preset = {
         card: '1rem',
       },
       keyframes: {
+        wave: { '0%, 60%, 100%': { transform: 'rotate(0)' }, '10%, 30%': { transform: 'rotate(14deg)' }, '20%, 40%': { transform: 'rotate(-8deg)' }, '50%': { transform: 'rotate(10deg)' } },
         float: {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-12px)' },

@@ -5,6 +5,8 @@
 @layer base {
   html {
     @apply bg-brand-50 font-sans text-text antialiased;
+    /* 5% smaller than the browser default: everything sized in rem scales with it. */
+    font-size: 95%;
   }
 
   h1,
@@ -57,7 +59,7 @@
 @layer components {
   /* Frosted glass over light, colourful backgrounds. */
   .glass {
-    @apply border border-white/70 bg-white/60 shadow-glass backdrop-blur-xl backdrop-saturate-150;
+    @apply border border-slate-200 bg-gradient-to-b from-white to-[#F8FAFF] shadow-[0_1px_2px_rgba(10,18,38,0.06),0_10px_28px_-12px_rgba(10,30,80,0.22)];
   }
 
   /* Smoked glass over the dark brand gradient (hero, sidebar). */
@@ -169,4 +171,15 @@
   animation-name: toast-progress;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
+}
+
+
+/* Page backdrop: a soft blue colour wash, no pattern. Cards stay solid white on top. */
+.career-bg {
+  background-color: #EAF0FB;
+  background-image:
+    radial-gradient(60rem 30rem at 100% -5%, rgba(30, 95, 214, 0.22), transparent 70%),
+    radial-gradient(50rem 28rem at -5% 105%, rgba(10, 42, 140, 0.16), transparent 70%),
+    linear-gradient(180deg, #F3F7FE 0%, #E6EDFA 100%);
+  background-attachment: fixed;
 }
