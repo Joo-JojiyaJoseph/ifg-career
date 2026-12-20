@@ -1,0 +1,172 @@
+import PropTypes from 'prop-types'
+import { Appear, RevealHeading, PillButton, StreakBand, WordsRise } from '../fx'
+import { img } from '../images'
+import { ScrollJourney } from './ScrollJourney'
+
+const WRAP = 'mx-auto w-full max-w-[1120px]'
+const h2 = 'font-fx text-[clamp(2.25rem,3.74vw,56px)] leading-[1.15] tracking-[-0.03em]'
+
+/** "About Us": photo hero under a navy layer, the title, a line and the brand signature. */
+export function AboutHero() {
+  return (
+    <section className="relative isolate flex min-h-[max(100svh,640px)] items-center overflow-hidden bg-[#001e40] px-[30px] pb-[120px] pt-[148px] text-white">
+      <img src={img('aboutHero')} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" fetchPriority="high" decoding="async" />
+      <div className="absolute inset-0 -z-10 bg-[rgba(0,30,64,0.7)]" aria-hidden="true" />
+      <div className={WRAP}>
+        <div className="flex w-min flex-col gap-3.5">
+          <div className="flex flex-col gap-3">
+            <Appear y={30}>
+              <h1 className="font-fx text-[clamp(2.75rem,5.2vw,78px)] font-bold uppercase leading-[0.98] tracking-[-0.045em] whitespace-nowrap">About Us</h1>
+            </Appear>
+            <Appear delay={0.2}>
+              <p className="font-fxbody text-[clamp(1.05rem,1.47vw,22px)] leading-[1.6]">From a small beginning in Kerala to a group of specialised businesses.</p>
+            </Appear>
+          </div>
+          <Appear delay={0.35} className="flex items-center gap-[18px] pt-[22px]">
+            <span className="h-[52px] w-0.5 shrink-0 bg-[#0097FC]" aria-hidden="true" />
+            <div className="flex flex-col gap-1 whitespace-nowrap">
+              <p className="font-fxbody text-sm font-semibold uppercase leading-[1.4] tracking-[0.24em] text-[rgb(159,211,255)]">Infolks Group</p>
+              <p className="font-fxserif text-[clamp(1.6rem,2.27vw,34px)] italic leading-[1.15]">A Company With a Heart</p>
+            </div>
+          </Appear>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** "Local Roots, Global Footprint.": the reception photo beside the founding story. */
+export function LocalRoots() {
+  return (
+    <section className="bg-white px-5 py-16 sm:px-10 lg:py-24">
+      <div className="mx-auto flex max-w-[1120px] flex-col gap-12">
+        <RevealHeading slide parts={[{ s: 'Local Roots,', c: 'font-semibold text-[rgb(13,43,133)]' }, ' ', { a: 'Global Footprint.' }]} accentClassName="tracking-normal text-[#0097FC]" className="font-fx text-[clamp(2.25rem,4.27vw,64px)] leading-[1.15] tracking-[-0.03em]" />
+        <div className="flex flex-col items-center gap-10 lg:flex-row lg:gap-16">
+          <Appear scale={0.4} y={0} spring duration={1.2} className="w-full lg:w-[560px] lg:shrink-0">
+            <img src={img('reception')} alt="The Infolks Group reception lounge" className="aspect-[560/420] w-full rounded-3xl object-cover" loading="lazy" decoding="async" />
+          </Appear>
+          <Appear x={197} y={0} spring duration={1.2} className="flex max-w-[520px] flex-col gap-6">
+            <p className="max-w-[440px] font-fx text-[clamp(1.25rem,1.6vw,24px)] font-medium leading-[1.45] tracking-[-0.02em] text-[rgb(13,43,133)]">
+              In 2016, Mujeeb Kolasseri, Managing Director and CEO, started Infolks Group with a team of six in an ancestral home in Mannarkkad, Kerala.
+            </p>
+            <p className="font-fxbody text-[clamp(1rem,1.27vw,19px)] leading-[31px] text-[rgb(55,71,74)]">
+              Since then, the organisation has expanded into four businesses across data services, healthcare AI, IT, and digital solutions, developing new capabilities and creating opportunities along the way.
+            </p>
+          </Appear>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+const JOURNEY = [
+  { year: '2016', title: 'Humble Beginnings', description: 'A team of six laid the foundation of Infolks Group from an ancestral home in Kerala.', image: 'journey2016' },
+  { year: '2017', title: 'A New Identity', description: 'We introduced a new logo and visual identity as our operations took shape.', image: 'journey2017' },
+  { year: '2018', title: 'Scaling Our Team', description: 'We transitioned into our first modern workspace as our team expanded to 110 members.', image: 'journey2018' },
+  { year: '2019', title: 'A Larger Head Office', description: 'Relocated to a larger head office designed for collaboration and scale.' },
+  { year: '2021', title: 'International Milestones', description: 'Launched a dedicated Offshore Development Center for Continental AG, supported by a team of over 250 professionals.' },
+  { year: '2022', title: 'Expanding Horizons', description: 'Diversified our capabilities by launching Medrays, Webfolks, and Dataways, branching into specialized new domains.' },
+  { year: '2023', title: 'Defining Our Purpose', description: 'Embraced “A Company with a Heart” as our core philosophy, placing people and workplace culture at the center of everything we do.', image: 'journey2023' },
+  { year: '2024', title: 'Culture in Action', description: 'We brought our values to life through the launch of Ignite, the Corporate Wellbeing Department (CWD), and our foundational Mother Policy.' },
+  { year: '2025', title: 'Strengthening Capabilities', description: 'Focused on deepening our operational excellence, scaling our verticals, and advancing key organizational initiatives.' },
+  { year: '2026', title: 'Transforming Our Workspaces', description: 'Reimagined our corporate campus, creating dedicated, purpose-built spaces for Infolks, Medrays, and Webfolks.', image: 'journey2026' },
+  { year: '', title: 'Looking Ahead — An International Vision', description: 'We aim to grow our international reach, elevate our expertise, and stand out worldwide for our values and commitment to people.' },
+]
+
+export function JourneySection() {
+  const items = JOURNEY.map((entry) => ({ ...entry, image: entry.image ? img(entry.image) : undefined }))
+  return (
+    <section className="bg-white px-5 py-20 sm:px-10">
+      <div className={WRAP}>
+        <ScrollJourney items={items} label="Our Journey." stageHeight={560} scrollLength={80} yearSize={108} />
+      </div>
+    </section>
+  )
+}
+
+const BELIEFS = [
+  'Business Goals and People Matter Equally',
+  'Responsibility guides every decision we make',
+  'Our duty extends beyond the workplace',
+  'Living our values is at the heart of everything we do',
+  'Kindness is part of our job description',
+]
+
+/** "What Matters To Us.": the team photo under the blue gradient with five beliefs in a row. */
+export function BeliefsSection() {
+  return (
+    <section className="relative isolate overflow-hidden px-5 py-16 text-white sm:px-10 lg:py-24" style={{ background: 'linear-gradient(133deg, rgb(1,141,241) 0%, rgb(13,43,133) 0%, rgb(18,58,106) 40.95%, rgb(4,128,220) 100%)' }}>
+      <img src={img('matters')} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35 mix-blend-luminosity" loading="lazy" decoding="async" />
+      <div className="mx-auto max-w-[1200px] px-0 py-10 lg:px-[60px]">
+        <RevealHeading slide parts={[{ s: 'What Matters ', c: 'font-semibold' }, { a: 'To Us.' }]} accentClassName="tracking-normal text-white" className={`${h2} uppercase text-white`} />
+        <ol className="grid gap-10 pt-6 sm:grid-cols-2 lg:grid-cols-5 lg:gap-x-[15px] lg:pt-[130px]">
+          {BELIEFS.map((text, index) => (
+            <Appear as="li" key={text} delay={index * 0.06} y={40} spring amount={0.1} whileHover={{ y: -12, scale: 1.04, transition: { type: 'spring', duration: 0.4, bounce: 0.2 } }} className="flex max-w-[500px] flex-col gap-8">
+              <span className="font-fxclash text-[40px] font-semibold leading-none text-[#D8F4FF]">{String(index + 1).padStart(2, '0')}</span>
+              <span className="h-px w-[90%] bg-white/30" aria-hidden="true" />
+              <p className="max-w-[150px] font-fxdisplay text-xl font-medium leading-[1.4] text-white">{text}</p>
+            </Appear>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+const PILLARS = [
+  { title: 'Community Support', image: 'community', text: 'Our responsibility extends to the wider community. Through initiatives that support individuals and families facing difficult circumstances, we aim to make a meaningful difference beyond our workplace.' },
+  { title: 'Inclusive Employment', image: 'inclusive', text: 'We believe everyone deserves a fair chance to contribute. Infolks Group welcomes individuals with different abilities, recognising their unique skills and empowering them to thrive in our workforce.' },
+  { title: 'Workplace Engagement', image: 'engagement', text: 'From celebrations and team activities to group-wide programmes, we create opportunities for employees to connect, participate and build relationships beyond their everyday responsibilities.' },
+  { title: 'Employee Welfare', image: 'welfare', text: 'Care that extends past the campus. Our welfare initiatives stand by our team members and their loved ones, offering timely assistance during challenging times.' },
+]
+
+function CaseCard({ pillar, delay }) {
+  return (
+    <Appear as="li" delay={delay} y={56} scale={0.95} amount={0.2} whileHover={{ y: -8, scale: 1.02, transition: { type: 'spring', duration: 0.6, bounce: 0.1 } }} className="group relative isolate h-[400px] overflow-hidden rounded-2xl bg-[#0A1F4D] focus-within:ring-2 focus-within:ring-fx-blue">
+      <img src={img(pillar.image)} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-[900ms] ease-fx group-hover:scale-105" loading="lazy" decoding="async" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(0,0,0,0.5)_100%)] transition duration-500 group-hover:bg-[linear-gradient(180deg,rgba(0,0,0,0.25)_0%,rgba(0,0,0,0.78)_100%)]" aria-hidden="true" />
+      <div className="absolute inset-x-0 bottom-0 p-8 text-white">
+        <h3 className="font-fxclash text-2xl font-semibold uppercase leading-none">{pillar.title}</h3>
+        <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-fx group-hover:grid-rows-[1fr]">
+          <p className="max-w-[80%] overflow-hidden pt-0 font-fxdisplay text-base font-medium leading-[1.5] text-white/90 group-hover:pt-4">{pillar.text}</p>
+        </div>
+      </div>
+      <button type="button" className="absolute inset-0" aria-label={`${pillar.title}: ${pillar.text}`} tabIndex={-1} />
+    </Appear>
+  )
+}
+
+CaseCard.propTypes = { pillar: PropTypes.object.isRequired, delay: PropTypes.number.isRequired }
+
+export function SetsApart() {
+  return (
+    <section className="bg-white px-5 py-16 sm:px-10 lg:py-24">
+      <div className={`${WRAP} flex flex-col items-center gap-16`}>
+        <div className="flex flex-col items-center gap-4 text-center">
+          <RevealHeading slide parts={[{ s: 'What Sets Us', c: 'font-semibold text-[rgb(13,43,133)]' }, ' ', { a: 'Apart.' }]} accentClassName="tracking-normal text-[#0097FC]" className={h2} />
+          <div className="flex flex-col items-center gap-4">
+            <RevealHeading as="p" parts={[{ s: 'People first, Progress follows', c: 'font-semibold' }]} className="font-fx text-[clamp(1.6rem,2.67vw,40px)] leading-[1.2] tracking-[-0.02em] text-[rgb(13,43,133)]" />
+            <WordsRise className="max-w-[680px] font-fxbody text-[clamp(1rem,1.2vw,18px)] leading-[1.6] text-[rgb(55,71,74)]">At Infolks Group, genuine care for our teams, open doors for every talent, and a true dedication to our society form the foundation of everything we build.</WordsRise>
+          </div>
+        </div>
+        <ul className="grid w-full gap-[50px] sm:grid-cols-2">
+          {PILLARS.map((pillar, index) => <CaseCard key={pillar.title} pillar={pillar} delay={(index % 2) * 0.15} />)}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+export function StoryCta() {
+  return (
+    <StreakBand image={img('streaks')}>
+      <div className="flex flex-col items-center gap-6 px-8 pb-20 pt-[100px] text-center text-white">
+        <RevealHeading slide parts={[{ s: 'There’s More ', c: 'font-semibold' }, { a: 'To Our Story.' }]} accentClassName="tracking-normal" className="font-fx text-[clamp(1.9rem,2.67vw,40px)] leading-[1.15] tracking-[-0.03em]" />
+        <div className="flex max-w-[620px] flex-col items-center gap-6">
+          <WordsRise className="font-fxbody text-[clamp(1rem,1.2vw,18px)] leading-[1.6]">Discover the businesses that make up Infolks Group, or learn more about the people, programmes and initiatives that shape our workplace.</WordsRise>
+          <Appear y={24} scale={0.96} delay={0.5} spring amount={0.5}><PillButton to="/our-culture" tone="glass">Discover Our Culture</PillButton></Appear>
+        </div>
+      </div>
+    </StreakBand>
+  )
+}

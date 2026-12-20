@@ -13,6 +13,8 @@ import { DateInput } from '@shared/ui/DateInput'
 import { todayIso } from '@shared/lib/formatDate'
 import { Input } from '@shared/ui/Input'
 import { PhoneInput } from '@shared/ui/PhoneInput'
+import { PhotoUploader } from '@shared/ui/PhotoUploader'
+import { fileToDataUrl } from '@shared/lib/inlineFile'
 import { ProgressBar } from '@shared/ui/ProgressBar'
 import { Select } from '@shared/ui/Select'
 import { EmptyState } from '@shared/ui/Skeleton'
@@ -87,6 +89,20 @@ export function ProfilePage() {
     onError: (error) => toast.push({ tone: 'error', message: error.message }),
   })
 
+  async function uploadPhoto(file) {
+    await ensureCsrf()
+    const body = new FormData()
+    body.append('photo', await fileToDataUrl(file))
+    await client.post('/api/v1/candidate/profile/photo', body)
+    await queryClient.invalidateQueries({ queryKey: ['candidate', 'me'] })
+  }
+
+  async function removePhoto() {
+    await ensureCsrf()
+    await client.delete('/api/v1/candidate/profile/photo')
+    await queryClient.invalidateQueries({ queryKey: ['candidate', 'me'] })
+  }
+
   if (!loading && !candidate) {
     return <EmptyState title="Sign in to see your profile" description="Candidates sign in with Google. Your profile is created the first time you do." />
   }
@@ -100,7 +116,13 @@ export function ProfilePage() {
   return (
     <div className="flex flex-col gap-6">
       <Card>
-        <h1 className="font-display text-3xl text-navy">Complete your profile</h1>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <PhotoUploader name={candidate.name} src={candidate.avatar_url} onUpload={uploadPhoto} onRemove={removePhoto} />
+          <div className="min-w-0">
+            <h1 className="font-display text-3xl text-navy">Complete your profile</h1>
+            <p className="mt-1 text-sm text-slate-600">Add a clear photo of your face. JPG, PNG or WebP, up to 4 MB. Recruiters see it next to your applications.</p>
+          </div>
+        </div>
         <div className="mt-4">
           <ProgressBar value={candidate.profile_completion_percent} />
         </div>

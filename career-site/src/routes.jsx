@@ -1,10 +1,14 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { Skeleton } from '@shared/ui/Skeleton'
 import { AccountLayout } from './layouts/AccountLayout'
 import { PublicLayout } from './layouts/PublicLayout'
 
-const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })))
+const CompanyHomePage = lazy(() => import('./pages/CompanyHomePage').then((module) => ({ default: module.CompanyHomePage })))
+const CareerPage = lazy(() => import('./pages/CareerPage').then((module) => ({ default: module.CareerPage })))
+const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })))
+const CulturePage = lazy(() => import('./pages/CulturePage').then((module) => ({ default: module.CulturePage })))
+const ContactPage = lazy(() => import('./pages/ContactPage').then((module) => ({ default: module.ContactPage })))
 const ProfilePage = lazy(() => import('./pages/ProfilePage').then((module) => ({ default: module.ProfilePage })))
 const MyApplicationsPage = lazy(() => import('./pages/MyApplicationsPage').then((module) => ({ default: module.MyApplicationsPage })))
 const ApplicationDetailPage = lazy(() => import('./pages/ApplicationDetailPage').then((module) => ({ default: module.ApplicationDetailPage })))
@@ -14,6 +18,7 @@ const ApplicationReceivedPage = lazy(() => import('./pages/ApplicationReceivedPa
 const UnsubscribePage = lazy(() => import('./pages/UnsubscribePage').then((module) => ({ default: module.UnsubscribePage })))
 const JobSearchPage = lazy(() => import('./features/jobs/JobSearchPage').then((module) => ({ default: module.JobSearchPage })))
 const JobDetailPage = lazy(() => import('./features/jobs/JobDetailPage').then((module) => ({ default: module.JobDetailPage })))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })))
 const ApplyPage = lazy(() => import('./features/jobs/ApplyPage').then((module) => ({ default: module.ApplyPage })))
 
 export function AppRoutes() {
@@ -21,7 +26,12 @@ export function AppRoutes() {
     <Suspense fallback={<Skeleton className="m-6 h-40" />}>
       <Routes>
         <Route element={<PublicLayout />}>
-          <Route index element={<HomePage />} />
+          <Route index element={<CompanyHomePage />} />
+          <Route path="/about-us" element={<AboutPage />} />
+          <Route path="/our-culture" element={<CulturePage />} />
+          <Route path="/career" element={<CareerPage />} />
+          <Route path="/contact-us" element={<ContactPage />} />
+          <Route path="/ctwus" element={<Navigate to="/contact-us" replace />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/unsubscribe/:token" element={<UnsubscribePage />} />
           <Route path="/jobs" element={<JobSearchPage />} />
@@ -34,6 +44,7 @@ export function AppRoutes() {
             <Route path="/my-applications/:applicationId" element={<ApplicationDetailPage />} />
             <Route path="/settings/notifications" element={<NotificationSettingsPage />} />
           </Route>
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
     </Suspense>

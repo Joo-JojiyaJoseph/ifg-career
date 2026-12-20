@@ -93,7 +93,6 @@ client.interceptors.response.use(
   },
 )
 
-/** Adds a readable message, field errors and the API's error code to an Axios error. */
 /**
  * The error body as an object. When PHP prints a warning before the JSON (display_errors on), axios hands over a
  * string; the JSON part is still in there, so read it out rather than losing the message and field errors.
@@ -110,6 +109,7 @@ export function bodyOf(raw) {
   }
 }
 
+/** Adds a readable message, field errors and the API's error code to an Axios error. */
 function normalize(error) {
   const status = error.response?.status
   const data = bodyOf(error.response?.data)

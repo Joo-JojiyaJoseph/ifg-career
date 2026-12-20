@@ -22,7 +22,7 @@ export function QuickApplyProvider({ children }) {
 
   const openQuickApply = useCallback(
     (event) => {
-      if (location.pathname === '/' && document.getElementById('quick-apply')) return
+      if (location.pathname === '/career' && document.getElementById('quick-apply')) return
       event?.preventDefault()
       setKey((current) => current + 1)
       setOpen(true)

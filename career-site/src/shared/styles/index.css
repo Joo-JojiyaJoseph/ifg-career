@@ -1,3 +1,4 @@
+@import url("https://api.fontshare.com/v2/css?f[]=clash-grotesk@500,600&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -137,3 +138,6 @@
     display: none;
   }
 }
+
+/* Inter "Display" cut used by the Framer design's body copy (optical size axis). */
+.font-fxdisplay { font-variation-settings: 'opsz' 32; font-optical-sizing: none; }
