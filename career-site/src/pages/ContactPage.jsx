@@ -17,7 +17,7 @@ function Field({ id, label, error, children }) {
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="font-fxbody text-sm font-semibold leading-[1.4] text-[rgb(13,43,133)]">{label}</label>
       {children}
-      {error ? <p id={`${id}-error`} role="alert" className="text-xs text-red-600 font-fxbody">{error}</p> : null}
+      {error ? <p id={`${id}-error`} role="alert" className="font-fxbody text-xs text-red-600">{error}</p> : null}
     </div>
   )
 }
@@ -73,24 +73,24 @@ export function ContactPage() {
             <div className="flex-1">
               <RevealHeading parts={[{ s: 'Ready To Be Part Of ', c: 'tracking-[-0.03em]' }, { a: 'Our Story?' }]} accentClassName="text-[#0097FC]" className={H2} />
             </div>
-            <div className="flex flex-col items-start flex-1 gap-6">
+            <div className="flex flex-1 flex-col items-start gap-6">
               <WordsRise className="m-0 font-fxbody text-lg leading-[1.6] text-[rgb(51,65,100)]">Explore opportunities to contribute your skills, learn new things, and develop your career with Infolks Group.</WordsRise>
               <PillButton to="/jobs">Explore Careers</PillButton>
             </div>
           </div>
           <Appear y={48} duration={0.9} amount={0.2} className="h-[clamp(280px,37.3vw,560px)] w-full overflow-hidden rounded-[28px]">
-            <m.img src={img('inclusive')} alt="The Infolks Group team" className="object-cover w-full h-full" loading="lazy" decoding="async" initial={{ scale: 1.18 }} whileInView={{ scale: 1 }} whileHover={{ scale: 1.05 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 1.6, ease: EASE }} />
+            <m.img src={img('inclusive')} alt="The Infolks Group team" className="h-full w-full object-cover" loading="lazy" decoding="async" initial={{ scale: 1.18 }} whileInView={{ scale: 1 }} whileHover={{ scale: 1.05 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 1.6, ease: EASE }} />
           </Appear>
         </div>
       </section>
 
-      <section id="enquiry" className="flex flex-col items-center px-5 py-24 bg-white sm:px-10" aria-label="Contact details and enquiry form">
+      <section id="enquiry" className="flex flex-col items-center bg-white px-5 py-24 sm:px-10" aria-label="Contact details and enquiry form">
         <div className="grid w-full max-w-[1120px] items-start gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="flex flex-col items-start gap-5">
             <RevealHeading parts={[{ s: 'We’re Here to ', c: 'tracking-[-0.03em]' }, { a: 'Help.' }]} accentClassName="text-[#0097FC]" className={H2} />
             <WordsRise className={`m-0 ${BODY}`}>For partnerships, collaborations, business enquiries, or questions about Infolks Group as a whole, contact us directly.</WordsRise>
             <PillButton href="#enquiry-form">Send an Enquiry</PillButton>
-            <ul className="grid w-full grid-cols-1 gap-3 p-0 m-0 list-none sm:grid-cols-2">
+            <ul className="m-0 grid w-full list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
               {cards.map((card, index) => (
                 <Appear as="li" key={card.label} y={28} delay={index * 0.1} amount={0.2} whileHover={{ y: -6, transition: { type: 'spring', duration: 0.6, bounce: 0.1 } }} className="flex flex-col gap-1 rounded-[18px] bg-[rgb(244,248,255)] p-5">
                   <p className="m-0 font-fxbody text-sm font-semibold leading-[1.4] text-[#0097FC]">{card.label}</p>
@@ -127,7 +127,7 @@ export function ContactPage() {
                   <label htmlFor="contact-website">Website</label>
                   <input id="contact-website" tabIndex={-1} autoComplete="off" {...register('company_website')} />
                 </div>
-                {mutation.isError && !Object.keys(errors).length ? <p className="m-0 text-sm text-red-600 font-fxbody" role="alert">{mutation.error?.message || 'The message could not be sent. Please try again.'}</p> : null}
+                {mutation.isError && !Object.keys(errors).length ? <p className="m-0 font-fxbody text-sm text-red-600" role="alert">{mutation.error?.message || 'The message could not be sent. Please try again.'}</p> : null}
                 <div><PillButton type="submit" disabled={mutation.isPending}>{mutation.isPending ? 'Sending…' : 'Send an Enquiry'}</PillButton></div>
               </form>
             )}
@@ -135,13 +135,13 @@ export function ContactPage() {
         </div>
       </section>
 
-      <section className="flex flex-col items-center px-5 pt-8 pb-24 bg-white sm:px-10">
+      <section className="flex flex-col items-center bg-white px-5 pb-24 pt-8 sm:px-10">
         <div className="flex w-full max-w-[1120px] flex-col items-center gap-8 text-center">
           <RevealHeading parts={[{ s: 'Our Doors Are ', c: 'tracking-[-0.03em]' }, { a: 'Open.' }]} accentClassName="text-[#0097FC]" className={H2} />
           <WordsRise className={`m-0 ${BODY}`}>Infolks Group, Mannarkkad, Kerala, India</WordsRise>
           <PillButton href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noreferrer noopener">View Location</PillButton>
           <Appear y={40} scale={0.97} amount={0.2} className="h-[440px] w-full overflow-hidden rounded-[28px] bg-[rgb(244,248,255)]">
-            <iframe title="Infolks Group on the map" src={`https://maps.google.com/maps?q=${mapQuery}&output=embed`} className="w-full h-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            <iframe title="Infolks Group on the map" src={`https://maps.google.com/maps?q=${mapQuery}&output=embed`} className="h-full w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
           </Appear>
         </div>
       </section>
