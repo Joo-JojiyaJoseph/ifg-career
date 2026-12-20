@@ -47,6 +47,7 @@ class InterviewApplicationResource extends JsonResource
                 'round_name' => $round->round_name,
                 'scheduled_at' => $round->scheduled_at?->toIso8601String(),
                 'status' => InterviewRoundResource::enum($round->status),
+                'allowed_statuses' => collect($round->allowedStatuses())->map(fn ($status) => InterviewRoundResource::enum($status))->values(),
             ])->values(),
         ];
     }

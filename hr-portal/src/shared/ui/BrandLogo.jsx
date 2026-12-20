@@ -30,12 +30,12 @@ export function GroupLogo({ tone = 'light', size = 'md', suffix, className = '' 
     <span className={`inline-flex items-center gap-3 ${className}`}>
       {file ? (
         <span className={onTile ? 'rounded-xl bg-white px-2.5 py-1.5' : ''}>
-          <img src={file} alt={GROUP.name} className={`${size === 'lg' ? 'h-12 max-w-[14rem]' : 'h-8 max-w-[10rem]'} w-auto object-contain`} width="140" height="32" onError={() => setFailed(file)} />
+          <img src={file} alt={GROUP.name} className={`${size === 'xl' ? 'h-16 max-w-[18rem]' : size === 'lg' ? 'h-12 max-w-[14rem]' : 'h-8 max-w-[10rem]'} w-auto object-contain`} width="140" height="32" onError={() => setFailed(file)} />
         </span>
       ) : (
         <>
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 via-brand-600 to-brand-900 font-display text-sm font-semibold text-white shadow-glow" aria-hidden="true">IG</span>
-          <span className={`whitespace-nowrap font-display text-lg font-semibold leading-none ${dark ? 'text-white' : 'text-ink'}`}>{GROUP.name}</span>
+          <span className={`flex items-center justify-center bg-gradient-to-br from-brand-400 via-brand-600 to-brand-900 font-display font-semibold text-white shadow-glow ${size === 'xl' ? 'h-14 w-14 rounded-2xl text-xl' : 'h-9 w-9 rounded-xl text-sm'}`} aria-hidden="true">IG</span>
+          <span className={`whitespace-nowrap font-display font-semibold leading-none ${size === 'xl' ? 'text-3xl' : 'text-lg'} ${dark ? 'text-white' : 'text-ink'}`}>{GROUP.name}</span>
         </>
       )}
       {suffix ? (
@@ -45,10 +45,10 @@ export function GroupLogo({ tone = 'light', size = 'md', suffix, className = '' 
   )
 }
 
-GroupLogo.propTypes = { tone: PropTypes.oneOf(['light', 'dark']), size: PropTypes.oneOf(['md', 'lg']), suffix: PropTypes.string, className: PropTypes.string }
+GroupLogo.propTypes = { tone: PropTypes.oneOf(['light', 'dark']), size: PropTypes.oneOf(['md', 'lg', 'xl']), suffix: PropTypes.string, className: PropTypes.string }
 
 /**
- * An entity's logo on a white tile edged with its colour, or its monogram when no logo exists yet or the logo
+ * An entity's logo on a tile tinted with its colour (light logos stay visible), or its monogram when no logo exists yet or the logo
  * cannot be loaded. Without an entity (a general application to the group) it shows a briefcase.
  * Decorative by default (the entity name is usually printed next to it); pass `labelled` when it stands alone.
  */
@@ -60,7 +60,7 @@ export function EntityLogo({ entity, size = 'md', labelled = false, className = 
 
   return (
     <span
-      className={`flex shrink-0 items-center justify-center overflow-hidden ring-1 ${url ? 'bg-white' : 'bg-[color-mix(in_srgb,var(--logo-tint)_10%,white)]'} ring-[color-mix(in_srgb,var(--logo-tint)_22%,white)] ${tiles[size]} ${className}`}
+      className={`flex shrink-0 items-center justify-center overflow-hidden ring-1 bg-[color-mix(in_srgb,var(--logo-tint)_14%,white)] ring-[color-mix(in_srgb,var(--logo-tint)_22%,white)] ${tiles[size]} ${className}`}
       style={{ '--logo-tint': primary }}
       role={labelled ? 'img' : undefined}
       aria-label={labelled ? `${entity?.name ?? 'Infolks Group'} logo` : undefined}

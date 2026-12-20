@@ -7,7 +7,7 @@ const palette = { blue: '#1E88E5', teal: '#22C3A6', violet: '#9C6ADE', amber: '#
 /**
  * Donut with the largest share in the middle and a legend. Segments sweep in once. Plain SVG.
  */
-export function DonutChart({ items, centreLabel }) {
+export function DonutChart({ items, centreLabel, stacked = false }) {
   const reduced = usePrefersReducedMotion()
   const total = items.reduce((sum, item) => sum + item.value, 0)
   const radius = 42
@@ -16,7 +16,7 @@ export function DonutChart({ items, centreLabel }) {
   let offset = 0
 
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row">
+    <div className={`flex flex-col items-center gap-5 ${stacked ? '' : 'sm:flex-row'}`}>
       <div className="relative h-40 w-40 shrink-0">
         <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" role="img" aria-label={items.map((item) => `${item.label} ${item.percent}%`).join(', ')}>
           <circle cx="50" cy="50" r={radius} fill="none" stroke="#EEF5FD" strokeWidth="12" />
@@ -65,4 +65,5 @@ export function DonutChart({ items, centreLabel }) {
 DonutChart.propTypes = {
   items: PropTypes.arrayOf(PropTypes.shape({ label: PropTypes.string.isRequired, value: PropTypes.number.isRequired, percent: PropTypes.number, color: PropTypes.string })).isRequired,
   centreLabel: PropTypes.string,
+  stacked: PropTypes.bool,
 }

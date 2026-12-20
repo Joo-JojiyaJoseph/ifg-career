@@ -13,8 +13,8 @@ export function FilterPanel({ open, onClose, onApply, onClear, applyLabel = 'Sho
     <Dialog open={open} onClose={onClose} className="relative z-50">
       <DialogBackdrop transition className="fixed inset-0 bg-ink/40 backdrop-blur-sm transition duration-200 data-[closed]:opacity-0" />
       <div className="fixed inset-0 flex justify-end">
-        <DialogPanel transition className="flex h-full w-full max-w-lg flex-col border-l border-white/70 bg-white/95 shadow-lift backdrop-blur-xl transition duration-[250ms] ease-out data-[closed]:translate-x-full">
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/70 px-5 py-4">
+        <DialogPanel transition className="flex h-full w-full max-w-xl flex-col border-l border-slate-200 bg-white shadow-lift backdrop-blur-xl transition duration-[250ms] ease-out data-[closed]:translate-x-full">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
             <DialogTitle className="flex items-center gap-2 font-display text-xl font-semibold text-ink">
               <AdjustmentsHorizontalIcon className="h-5 w-5 text-brand-600" aria-hidden="true" />
               Filters
@@ -24,11 +24,11 @@ export function FilterPanel({ open, onClose, onApply, onClear, applyLabel = 'Sho
               <XMarkIcon className="mx-auto h-5 w-5" />
             </button>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain flex flex-col gap-6 px-5 py-6 sm:px-6">
             <FilterPanelContext.Provider value>{children}</FilterPanelContext.Provider>
           </div>
-          <div className="flex shrink-0 gap-2 border-t border-border/70 bg-brand-50/50 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            {onClear ? <Button variant="secondary" className="flex-1" onClick={onClear}>Clear all</Button> : null}
+          <div className="flex shrink-0 gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            {onClear ? <Button variant="ghost" className="flex-1 !text-muted hover:!text-ink" onClick={onClear}>Clear all</Button> : null}
             <Button className="flex-[2]" onClick={onApply ?? onClose}>{applyLabel}</Button>
           </div>
         </DialogPanel>

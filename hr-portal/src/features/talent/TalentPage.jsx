@@ -2,6 +2,7 @@ import { Suspense, useMemo, useState } from 'react'
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ArrowDownTrayIcon, EnvelopeIcon, MegaphoneIcon, NewspaperIcon, UsersIcon } from '@heroicons/react/24/outline'
+import { Avatar } from '@shared/ui/Avatar'
 import { Badge } from '@shared/ui/Badge'
 import { Button } from '@shared/ui/Button'
 import { Card, PageHeader } from '@shared/ui/Card'
@@ -245,10 +246,15 @@ function Stat({ label, value, tone }) {
 
 function memberColumns() {
   return [
-    { id: 'name', header: 'Name', cell: ({ row }) => row.original.candidate ? <Link className="font-medium text-brand-700 hover:underline" to={`/candidates/${row.original.candidate.public_id}`}>{row.original.name}</Link> : <span className="font-medium text-navy">{row.original.name}</span> },
-    { id: 'email', header: 'Email', enableSorting: false, cell: ({ row }) => row.original.email },
-    { id: 'phone', header: 'Phone', enableSorting: false, cell: ({ row }) => row.original.phone || '—' },
-    { id: 'source', header: 'Joined through', enableSorting: false, cell: ({ row }) => <Badge color={row.original.source?.color}>{row.original.source?.label}</Badge> },
+    { id: 'name', header: 'Name', cell: ({ row }) => (
+      <div className="flex items-center gap-3">
+        <Avatar name={row.original.name} src={row.original.candidate?.avatar_url} initials={row.original.candidate?.initials} size="md" />
+        <div className="min-w-0">
+          {row.original.candidate ? <Link className="block truncate font-semibold text-ink hover:text-brand-700" to={`/candidates/${row.original.candidate.public_id}`}>{row.original.name}</Link> : <span className="block truncate font-semibold text-ink">{row.original.name}</span>}
+          <p className="truncate text-xs text-muted">{row.original.email}</p>
+        </div>
+      </div>
+    ) },
     { id: 'status', header: 'Status', enableSorting: false, cell: ({ row }) => <Badge color={row.original.is_subscribed ? 'green' : 'slate'}>{row.original.is_subscribed ? 'Subscribed' : 'Unsubscribed'}</Badge> },
     { id: 'subscribed_at', header: 'Joined', cell: ({ row }) => formatDate(row.original.subscribed_at) },
   ]

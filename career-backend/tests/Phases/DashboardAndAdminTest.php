@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ApplicationResult;
+use App\Enums\RoundStatus;
 use App\Models\Application;
 use App\Models\Candidate;
 use App\Models\Department;
@@ -58,6 +59,21 @@ it('filters the dashboard by entity', function () {
     $this->getJson('/api/v1/hr/dashboard/stats?entity=medrays')->assertOk()->assertJsonPath('data.total_applicants.value', 1);
 });
 
+it('filters the dashboard by job role (section 6.2)', function () {
+    actingAsHr();
+    $annotator = JobPosting::factory()->published()->create(['title' => 'Data Annotator', 'role_key' => 'data-annotator']);
+    $designer = JobPosting::factory()->published()->create(['title' => 'Graphic Designer', 'role_key' => 'graphic-designer']);
+    Application::factory()->count(2)->create(['job_posting_id' => $annotator->id, 'entity_id' => $annotator->entity_id]);
+    Application::factory()->create(['job_posting_id' => $designer->id, 'entity_id' => $designer->entity_id]);
+
+    $this->getJson('/api/v1/hr/dashboard/stats?role=annotator')->assertOk()
+        ->assertJsonPath('data.total_applicants.value', 2)
+        ->assertJsonPath('data.active_openings.value', 1);
+    $this->getJson('/api/v1/hr/dashboard/stats?role=graphic-designer')->assertOk()->assertJsonPath('data.total_applicants.value', 1);
+    $this->getJson('/api/v1/hr/dashboard/pipeline?role='.$annotator->public_id)->assertOk();
+    $this->getJson('/api/v1/hr/dashboard/stats')->assertOk()->assertJsonPath('data.total_applicants.value', 3);
+});
+
 it('searches candidates and jobs from the top bar', function () {
     actingAsHr();
     Candidate::factory()->create(['name' => 'Revathi Menon']);
@@ -78,6 +94,37 @@ it('runs every report', function () {
     }
 
     $this->getJson('/api/v1/hr/reports/by-source')->assertOk()->assertJsonCount(4, 'data.rows');
+});
+
+it('finds candidates while typing part of a name', function () {
+    actingAsHr();
+    Candidate::factory()->create(['name' => 'Anjali Menon', 'email' => 'anjali@example.com']);
+    Candidate::factory()->create(['name' => 'Rahul Nair', 'email' => 'rahul@example.com']);
+
+    $this->getJson('/api/v1/hr/search?q=anj')->assertOk()->assertJsonCount(1, 'data.candidates')->assertJsonPath('data.candidates.0.title', 'Anjali Menon');
+    $this->getJson('/api/v1/hr/search?q='.urlencode('anjali me'))->assertOk()->assertJsonCount(1, 'data.candidates');
+    $this->getJson('/api/v1/hr/search?q=nai')->assertOk()->assertJsonCount(1, 'data.candidates')->assertJsonPath('data.candidates.0.title', 'Rahul Nair');
+});
+
+it('tells the applications list which interviews are still open', function () {
+    actingAsHr();
+    $busy = Application::factory()->shortlisted()->create();
+    $free = Application::factory()->shortlisted()->create();
+    InterviewRound::factory()->create(['application_id' => $busy->id, 'status' => RoundStatus::Scheduled]);
+
+    $rows = collect($this->getJson('/api/v1/hr/applications')->assertOk()->json('data'))->keyBy('public_id');
+
+    expect($rows[$busy->public_id]['has_open_round'])->toBeTrue()
+        ->and($rows[$free->public_id]['has_open_round'])->toBeFalse();
+});
+
+it('lists every record in the detail reports', function () {
+    actingAsHr();
+    Application::factory()->count(3)->create();
+
+    $this->getJson('/api/v1/hr/reports/applications')->assertOk()->assertJsonCount(3, 'data.rows')->assertJsonPath('data.columns.0.label', 'Candidate');
+    $this->getJson('/api/v1/hr/reports/candidates')->assertOk()->assertJsonStructure(['data' => ['rows' => [['name', 'applications', 'roles']]]]);
+    $this->getJson('/api/v1/hr/reports/by-role')->assertOk()->assertJsonStructure(['data' => ['rows' => [['name', 'entity', 'total', 'selected']]]]);
 });
 
 it('lets only admins manage HR users, and invites new users by email', function () {

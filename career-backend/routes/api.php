@@ -22,6 +22,7 @@ use App\Http\Controllers\Hr\SearchController;
 use App\Http\Controllers\Hr\SystemController;
 use App\Http\Controllers\Hr\TalentController;
 use App\Http\Controllers\Hr\UserController;
+use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\ContentController as PublicContentController;
 use App\Http\Controllers\Public\EntityController;
 use App\Http\Controllers\Public\JobController;
@@ -42,6 +43,7 @@ Route::middleware('throttle:public')->group(function () {
     Route::get('public/jobs', [JobController::class, 'index']);
     Route::get('public/jobs/{jobPosting}', [JobController::class, 'show'])->name('public.jobs.show');
     Route::post('public/quick-apply', [QuickApplyController::class, 'store'])->middleware('throttle:apply');
+    Route::post('public/contact', [ContactController::class, 'store'])->middleware('throttle:apply');
     Route::post('public/talent-community', [TalentCommunityController::class, 'store'])->middleware('throttle:apply');
     Route::get('public/unsubscribe/{token}', [UnsubscribeController::class, 'show'])->middleware('throttle:unsubscribe');
     Route::post('public/unsubscribe/{token}', [UnsubscribeController::class, 'unsubscribe'])->middleware('throttle:unsubscribe');
@@ -93,6 +95,8 @@ Route::prefix('hr')->group(function () {
         Route::get('candidates', [CandidateController::class, 'index'])->middleware('permission:candidates.view');
         Route::get('candidates/{candidate}', [CandidateController::class, 'show'])->middleware('permission:candidates.view');
         Route::patch('candidates/{candidate}', [CandidateController::class, 'update'])->middleware('permission:candidates.update');
+        Route::post('candidates/{candidate}/photo', [CandidateController::class, 'uploadPhoto'])->middleware('permission:candidates.update');
+        Route::delete('candidates/{candidate}/photo', [CandidateController::class, 'removePhoto'])->middleware('permission:candidates.update');
         Route::post('candidates/{candidate}/notes', [CandidateController::class, 'note'])->middleware('permission:candidates.notes');
         Route::post('candidates/{candidate}/blacklist', [CandidateController::class, 'blacklist'])->middleware('permission:candidates.blacklist');
         Route::delete('candidates/{candidate}/blacklist', [CandidateController::class, 'removeBlacklist'])->middleware('permission:candidates.blacklist');
@@ -111,6 +115,7 @@ Route::prefix('hr')->group(function () {
         Route::get('interviews/pipeline', [InterviewController::class, 'pipeline'])->middleware('permission:interviews.view');
         Route::post('applications/{application}/rounds', [InterviewController::class, 'store'])->middleware('permission:interviews.manage');
         Route::patch('applications/{application}/result', [InterviewController::class, 'result'])->middleware('permission:interviews.manage');
+        Route::get('rounds/{round}', [InterviewController::class, 'show'])->middleware('permission:interviews.view');
         Route::match(['put', 'patch'], 'rounds/{round}', [InterviewController::class, 'update'])->middleware('permission:interviews.manage');
         Route::delete('rounds/{round}', [InterviewController::class, 'destroy'])->middleware('permission:interviews.manage');
         Route::patch('rounds/{round}/status', [InterviewController::class, 'status'])->middleware('permission:interviews.manage');
@@ -189,6 +194,8 @@ Route::prefix('candidate')->middleware('auth:candidate')->group(function () {
     Route::get('profile', [ProfileController::class, 'show']);
     Route::put('profile', [ProfileController::class, 'update']);
     Route::post('profile/resume', [ProfileController::class, 'uploadResume']);
+    Route::post('profile/photo', [ProfileController::class, 'uploadPhoto'])->middleware('throttle:20,1');
+    Route::delete('profile/photo', [ProfileController::class, 'removePhoto']);
     Route::get('profile/resume', [ProfileController::class, 'resume']);
     Route::get('applications', [CandidateApplicationController::class, 'index']);
     Route::get('applications/{application}', [CandidateApplicationController::class, 'show'])->where('application', '[0-9A-HJKMNP-TV-Z]{26}');

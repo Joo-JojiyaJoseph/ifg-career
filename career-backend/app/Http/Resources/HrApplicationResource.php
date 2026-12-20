@@ -34,6 +34,8 @@ class HrApplicationResource extends JsonResource
             'is_flagged' => $this->is_flagged,
             'applied_at' => $this->applied_at?->toIso8601String(),
             'has_interview' => ($this->interview_rounds_count ?? 0) > 0,
+            // An interview round is still waiting for its result, so the next round cannot be scheduled yet.
+            'has_open_round' => (bool) ($this->has_open_round ?? false),
             'allowed_statuses' => collect(ApplicationStatus::cases())
                 ->filter(fn (ApplicationStatus $status) => $this->canTransitionTo($status))
                 ->map(fn (ApplicationStatus $status) => [
@@ -46,6 +48,7 @@ class HrApplicationResource extends JsonResource
                 'name' => $this->candidate->name,
                 'email' => $this->candidate->email,
                 'initials' => $this->candidate->initials,
+                'avatar_url' => $this->candidate->avatar_url,
                 'is_blacklisted' => $this->candidate->is_blacklisted_now,
             ] : null),
             'entity' => $this->whenLoaded('entity', fn () => $this->entity ? [

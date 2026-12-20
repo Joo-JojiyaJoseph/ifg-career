@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { PlusIcon } from '@heroicons/react/24/outline'
+import { BriefcaseIcon, MapPinIcon, PlusIcon } from '@heroicons/react/24/outline'
 import { Button } from '@shared/ui/Button'
 import { PageHeader } from '@shared/ui/Card'
 import { ColumnsMenu } from '@shared/ui/ColumnsMenu'
@@ -10,7 +10,7 @@ import { DateInput } from '@shared/ui/DateInput'
 import { EmptyState, Skeleton } from '@shared/ui/Skeleton'
 import { EntityBadge } from '@shared/ui/EntityBadge'
 import { ErrorState } from '@shared/ui/ErrorState'
-import { FilterBar } from '@shared/ui/FilterBar'
+import { FilterGroup } from '@shared/ui/FilterBar'
 import { FilterChips } from '@shared/ui/FilterChips'
 import { FilterPanel } from '@shared/ui/FilterPanel'
 import { FilterToolbar, QuickFilter } from '@shared/ui/FilterToolbar'
@@ -82,8 +82,8 @@ export function JobListPage() {
   const canPublish = user?.permissions?.includes('jobs.publish')
   const canManage = user?.permissions?.includes('jobs.manage')
 
-  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000 })
-  const entities = useQuery({ queryKey: ['public-entities'], queryFn: fetchEntities, staleTime: 600_000 })
+  const meta = useQuery({ queryKey: ['hr-meta'], queryFn: fetchHrMeta, staleTime: 600_000, refetchOnMount: false })
+  const entities = useQuery({ queryKey: ['public-entities'], queryFn: fetchEntities, staleTime: 600_000, refetchOnMount: false })
   const saved = useQuery({ queryKey: ['saved-filters', 'jobs'], queryFn: fetchSavedFilters })
   const list = useQuery({
     queryKey: ['hr-jobs', filters],
@@ -275,7 +275,8 @@ function JobSummary({ job }) {
 function JobFilters({ values, onChange, meta, entities }) {
   const teams = asList(meta?.teams).filter((team) => !values.department || String(team.department_id) === values.department)
   return (
-    <FilterBar>
+    <>
+      <FilterGroup title="Role">
       <FormField id="hr-entity" label="Entity">
         <Select id="hr-entity" value={values.entity} onChange={(entity) => onChange({ entity })} options={[{ value: '', label: 'All entities' }, ...entities.map((entity) => ({ value: entity.slug, label: entity.name }))]} />
       </FormField>
@@ -288,6 +289,8 @@ function JobFilters({ values, onChange, meta, entities }) {
       <FormField id="hr-level" label="Level">
         <Select id="hr-level" value={values.level} onChange={(level) => onChange({ level })} options={[{ value: '', label: 'All levels' }, ...asList(meta?.enums?.job_levels).map((level) => ({ value: level.value, label: level.label }))]} />
       </FormField>
+      </FilterGroup>
+      <FilterGroup title="Status and owner">
       <FormField id="hr-status" label="Status">
         <Select id="hr-status" value={values.status} onChange={(status) => onChange({ status })} options={[{ value: '', label: 'All statuses' }, ...asList(meta?.enums?.job_statuses).map((status) => ({ value: status.value, label: status.label }))]} />
       </FormField>
@@ -297,6 +300,8 @@ function JobFilters({ values, onChange, meta, entities }) {
       <FormField id="hr-created-by" label="Created by">
         <Input id="hr-created-by" value={values.created_by} placeholder="Email" onChange={(event) => onChange({ created_by: event.target.value })} />
       </FormField>
+      </FilterGroup>
+      <FilterGroup title="Dates">
       <FormField id="hr-closing-within" label="Closing within days">
         <Input id="hr-closing-within" inputMode="numeric" value={values.closing_within} onChange={(event) => onChange({ closing_within: event.target.value.replace(/\D/g, '') })} />
       </FormField>
@@ -312,23 +317,31 @@ function JobFilters({ values, onChange, meta, entities }) {
       <FormField id="hr-last-to" label="Last date to">
         <DateInput id="hr-last-to" value={values.last_date_to} onChange={(last_date_to) => onChange({ last_date_to })} />
       </FormField>
+      </FilterGroup>
+      <FilterGroup title="Skills">
       <FormField id="hr-skills" label="Skills">
         <MultiSelect id="hr-skills" value={values.skills} onChange={(skills) => onChange({ skills })} options={asList(meta?.skills).map((skill) => ({ value: skill.slug, label: skill.name }))} />
       </FormField>
       <Checkbox label="Has applications" checked={values.has_applications === '1'} onChange={(event) => onChange({ has_applications: event.target.checked ? '1' : '' })} />
-    </FilterBar>
+      </FilterGroup>
+    </>
   )
 }
 
 function jobColumns() {
   return [
-    { id: 'title', accessorKey: 'title', header: 'Title', cell: ({ row }) => <Link className="font-medium text-brand-700" to={`/jobs/${row.original.public_id}/edit${window.location.search}`}>{row.original.title}</Link> },
+    { id: 'title', accessorKey: 'title', header: 'Title', cell: ({ row }) => (
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-800 text-white shadow-sm" aria-hidden="true"><BriefcaseIcon className="h-5 w-5" /></span>
+        <div className="min-w-0">
+          <Link className="!flex !min-h-0 truncate font-semibold text-ink hover:text-brand-700" to={`/jobs/${row.original.public_id}`}>{row.original.title}</Link>
+          {row.original.location ? <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted"><MapPinIcon className="h-3.5 w-3.5" aria-hidden="true" />{row.original.location}</p> : null}
+        </div>
+      </div>
+    ) },
     { id: 'entity', header: 'Entity', enableSorting: false, cell: ({ row }) => <EntityBadge entity={row.original.entity} /> },
-    { id: 'department', header: 'Department', enableSorting: false, cell: ({ row }) => row.original.department?.name || '—' },
-    { id: 'level', header: 'Level', enableSorting: false, cell: ({ row }) => row.original.level?.label || '—' },
     { id: 'status', accessorKey: 'status', header: 'Status', cell: ({ row }) => <StatusBadge status={row.original.status} /> },
-    { id: 'applications', header: 'Applications', cell: ({ row }) => <Link className="text-brand-700" to={`/applications?job=${row.original.public_id}`}>{row.original.applications_count ?? 0}</Link> },
-    { id: 'posted_at', header: 'Posted', cell: ({ row }) => formatDate(row.original.posted_at) },
+    { id: 'applications', header: 'Applications', cell: ({ row }) => <Link className="!inline-flex !min-h-0 min-w-9 justify-center rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-700 ring-1 ring-brand-100 hover:bg-brand-100" to={`/applications?job=${row.original.public_id}`}>{row.original.applications_count ?? 0}</Link> },
     { id: 'closing', header: 'Closes', cell: ({ row }) => formatDate(row.original.last_date_to_apply) },
   ]
 }

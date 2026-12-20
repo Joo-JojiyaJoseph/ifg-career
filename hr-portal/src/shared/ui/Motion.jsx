@@ -1,10 +1,10 @@
-import { LazyMotion, domAnimation, m, useInView } from 'framer-motion'
+import { LazyMotion, domMax, m, useInView } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { fade, fadeUp, riseIn, staggerParent, usePrefersReducedMotion } from './motionPresets'
 
 export function MotionProvider({ children }) {
-  return <LazyMotion features={domAnimation}>{children}</LazyMotion>
+  return <LazyMotion features={domMax}>{children}</LazyMotion>
 }
 
 MotionProvider.propTypes = { children: PropTypes.node }

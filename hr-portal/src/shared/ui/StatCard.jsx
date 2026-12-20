@@ -7,16 +7,16 @@ import { Sparkline } from './Sparkline'
 import { useSpotlight } from '../hooks/useSpotlight'
 
 const tones = {
-  blue: { circle: 'from-brand-400 to-brand-700 shadow-brand-500/30', line: '#1E88E5', spot: 'rgba(30,136,229,0.14)' },
-  cyan: { circle: 'from-cyan-300 to-cyan-600 shadow-cyan-500/30', line: '#29B6F6', spot: 'rgba(41,182,246,0.16)' },
-  amber: { circle: 'from-amber-300 to-accent-orange shadow-amber-500/30', line: '#F59E0B', spot: 'rgba(245,158,11,0.16)' },
-  teal: { circle: 'from-teal-300 to-teal-600 shadow-teal-500/30', line: '#22C3A6', spot: 'rgba(34,195,166,0.16)' },
+  blue: { card: 'bg-gradient-to-br from-white to-[#E9F0FF] border-[#D3E1FB]', circle: 'bg-gradient-to-br from-[#0A2A8C] to-brand-500 text-white', line: '#0B3AA8', spot: 'rgba(11,58,168,0.10)' },
+  green: { card: 'bg-gradient-to-br from-white to-[#E9F0FF] border-[#D3E1FB]', circle: 'bg-gradient-to-br from-[#0A2A8C] to-brand-500 text-white', line: '#0B3AA8', spot: 'rgba(11,58,168,0.10)' },
+  purple: { card: 'bg-gradient-to-br from-white to-[#E9F0FF] border-[#D3E1FB]', circle: 'bg-gradient-to-br from-[#0A2A8C] to-brand-500 text-white', line: '#0B3AA8', spot: 'rgba(11,58,168,0.10)' },
+  orange: { card: 'bg-gradient-to-br from-white to-[#E9F0FF] border-[#D3E1FB]', circle: 'bg-gradient-to-br from-[#0A2A8C] to-brand-500 text-white', line: '#0B3AA8', spot: 'rgba(11,58,168,0.10)' },
 }
 
 /**
  * Dashboard stat: tinted icon, big number, trend against the previous period and a sparkline.
  */
-export function StatCard({ icon: Icon, label, value, delta, deltaKind = 'percent', period, spark = [], tone = 'blue', to, loading = false }) {
+export function StatCard({ icon: Icon, label, value, delta, deltaKind = 'percent', period, spark = [], tone = 'blue', to, loading = false, featured = false }) {
   const colours = tones[tone] ?? tones.blue
   const spot = useSpotlight()
   const up = (delta ?? 0) >= 0
@@ -24,33 +24,33 @@ export function StatCard({ icon: Icon, label, value, delta, deltaKind = 'percent
   const body = (
     <div
       {...spot}
-      className="glass spotlight group flex h-full flex-col gap-3 rounded-3xl p-5 transition duration-200 hover:-translate-y-0.5 hover:bg-white/80 hover:shadow-lift"
+      className={`${featured ? 'relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#0A0F1F] via-[#0A2260] to-brand-600 text-white shadow-lift' : `spotlight border ${colours.card}`} group flex h-full flex-col gap-3 rounded-2xl p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lift`}
       style={{ '--spot-color': colours.spot }}
     >
       <div className="flex items-center gap-3">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg transition duration-200 group-hover:scale-105 ${colours.circle}`}>
+        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-md shadow-brand-500/30 transition duration-300 group-hover:scale-110 group-hover:rotate-6 ${featured ? '!bg-white/15 !text-white !ring-white/10' : colours.circle}`}>
           <Icon className="h-6 w-6" aria-hidden="true" />
         </span>
-        <p className="min-w-0 text-sm font-semibold leading-tight text-navy">{label}</p>
+        <p className={`min-w-0 text-sm font-semibold leading-tight ${featured ? 'text-white' : 'text-navy'}`}>{label}</p>
       </div>
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
           {loading ? <Skeleton className="h-9 w-20" /> : (
-            <p className="font-display text-3xl font-semibold leading-none tracking-tight text-ink"><AnimatedNumber value={value ?? 0} /></p>
+            <p className={`font-display text-3xl font-semibold leading-none tracking-tight ${featured ? 'text-white' : 'text-ink'}`}><AnimatedNumber value={value ?? 0} /></p>
           )}
           {!loading && delta !== undefined && delta !== null ? (
             <p className={`mt-2 flex items-center gap-1 whitespace-nowrap text-xs ${up ? 'text-success' : 'text-danger'}`}>
               <Arrow className="h-3.5 w-3.5" aria-hidden="true" />
-              {up ? '+' : ''}{delta}{deltaKind === 'percent' ? '%' : ''} <span className="text-muted">{period}</span>
+              {up ? '+' : ''}{delta}{deltaKind === 'percent' ? '%' : ''} <span className={featured ? 'text-white/70' : 'text-muted'}>{period}</span>
             </p>
           ) : null}
         </div>
-        {!loading ? <div className="shrink-0"><Sparkline values={spark} color={colours.line} width={88} height={40} /></div> : null}
+        {!loading ? <div className="shrink-0"><Sparkline values={spark} color={featured ? '#BFE0FF' : colours.line} width={88} height={40} /></div> : null}
       </div>
     </div>
   )
 
-  return to ? <Link to={to} className="block h-full rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{body}</Link> : body
+  return to ? <Link to={to} className="block h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{body}</Link> : body
 }
 
 StatCard.propTypes = {
@@ -61,7 +61,8 @@ StatCard.propTypes = {
   deltaKind: PropTypes.oneOf(['percent', 'count']),
   period: PropTypes.string,
   spark: PropTypes.arrayOf(PropTypes.number),
-  tone: PropTypes.oneOf(['blue', 'cyan', 'amber', 'teal']),
+  tone: PropTypes.oneOf(['blue', 'green', 'purple', 'orange']),
   to: PropTypes.string,
   loading: PropTypes.bool,
+  featured: PropTypes.bool,
 }

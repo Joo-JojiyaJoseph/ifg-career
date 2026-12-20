@@ -80,6 +80,7 @@ export function RoundDetailPanel({ round, onClose, onReschedule, canManage }) {
               <p className="truncate text-sm text-muted">{round.application?.role}</p>
             </div>
           </div>
+          <Link to={`/interviews/${round.public_id}`} className="inline-flex w-fit items-center gap-1 text-sm font-medium text-brand-700 hover:underline">Open full page</Link>
           <div className="flex flex-wrap gap-2">
             <EntityBadge entity={round.application?.entity} />
             <Badge color={round.status.color}>{round.status.label}</Badge>

@@ -9,7 +9,7 @@ import { Select } from './Select'
  */
 export function FilterToolbar({ search, quick, activeCount = 0, onOpen, actions }) {
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-white/70 bg-white/60 p-2 shadow-card backdrop-blur sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-2 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:flex-row sm:items-center">
       <div className="min-w-0 flex-1">{search}</div>
       {quick ? <div className="hidden shrink-0 items-center gap-2 min-[1360px]:flex">{quick}</div> : null}
       <div className="flex shrink-0 flex-wrap items-center gap-2">
