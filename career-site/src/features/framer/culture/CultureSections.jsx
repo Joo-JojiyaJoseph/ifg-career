@@ -134,7 +134,7 @@ export function NextChapter() {
           <span className="block font-fxserif font-normal italic">Starts Here.</span>
         </h2>
         <WordsRise className="m-0 max-w-[620px] font-fxbody text-lg leading-[1.6] text-white">Looking for a workplace where you can learn, contribute, and explore new possibilities? Discover opportunities to grow with the Infolks family.</WordsRise>
-        <Appear y={24} scale={0.96} delay={0.5} spring amount={0.5}><PillButton to="/jobs" tone="glass">Explore Careers</PillButton></Appear>
+        <Appear y={24} scale={0.96} delay={0.5} spring amount={0.5}><PillButton to="/jobs" tone="glass" grow>Explore Careers</PillButton></Appear>
       </div>
     </StreakBand>
   )

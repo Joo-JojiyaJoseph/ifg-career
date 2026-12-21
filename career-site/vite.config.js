@@ -27,6 +27,20 @@ export default defineConfig(({ mode }) => {
         '@shared': path.resolve(root, 'src/shared'),
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          // Split the big libraries into their own files so they are cached across releases and load in parallel.
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined
+            if (id.includes('framer-motion') || id.includes('/motion-')) return 'vendor-motion'
+            if (id.includes('react-router') || id.includes('/react-dom/') || id.includes('/react/') || id.includes('scheduler')) return 'vendor-react'
+            if (id.includes('@tanstack') || id.includes('axios')) return 'vendor-data'
+            return undefined
+          },
+        },
+      },
+    },
     server: {
       port: 5173,
       strictPort: true,

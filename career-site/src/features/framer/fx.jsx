@@ -1,12 +1,12 @@
 import PropTypes from 'prop-types'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { animate, m, useInView, useReducedMotion } from 'framer-motion'
 import { EASE } from './ease'
 
 
 /** Fades and moves its content in once, when it scrolls into view. */
-export function Appear({ children, className = '', delay = 0, x = 0, y = 24, scale = 1, duration = 0.9, once = true, amount = 0.15, as = 'div', spring = false, ...rest }) {
+export function Appear({ children, className = '', delay = 0, x = 0, y = 24, scale = 1, duration = 0.9, once = true, amount = 0.15, as = 'div', spring = false, bounce = 0.15, ...rest }) {
   const reduced = useReducedMotion()
   const Tag = m[as] ?? m.div
   return (
@@ -15,7 +15,7 @@ export function Appear({ children, className = '', delay = 0, x = 0, y = 24, sca
       initial={reduced ? { opacity: 0 } : { opacity: 0, x, y, scale }}
       whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
       viewport={{ once, amount }}
-      transition={reduced ? { duration: 0.2, delay } : spring ? { type: 'spring', duration: Math.max(duration, 1), bounce: 0.15, delay } : { duration, delay, ease: EASE }}
+      transition={reduced ? { duration: 0.2, delay } : spring ? { type: 'spring', duration: spring === true ? Math.max(duration, 1) : spring, bounce, delay } : { duration, delay, ease: EASE }}
       {...rest}
     >
       {children}
@@ -34,7 +34,8 @@ Appear.propTypes = {
   once: PropTypes.bool,
   amount: PropTypes.number,
   as: PropTypes.string,
-  spring: PropTypes.bool,
+  spring: PropTypes.oneOfType([PropTypes.bool, PropTypes.number]),
+  bounce: PropTypes.number,
 }
 
 /** The serif italic word used for emphasis inside headings. */
@@ -109,39 +110,50 @@ RevealHeading.propTypes = {
   slide: PropTypes.bool,
 }
 
-function ArrowUpRight({ className = 'h-3 w-3' }) {
+function ArrowUpRight({ className = 'h-4 w-4' }) {
   return (
-    <svg viewBox="0 0 12 12" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3.5 8.5 8.5 3.5M4 3.5h4.5V8" />
+    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" />
     </svg>
   )
 }
 
 ArrowUpRight.propTypes = { className: PropTypes.string }
 
+/*
+ * The design's "Button 6": a pill with a label and a round arrow chip. On hover the chip's fill grows to cover the whole
+ * pill (spring, 0.5s, a little overshoot), the label changes colour, the arrow turns a quarter-turn and a soft shadow appears.
+ */
 const tones = {
-  navy: { button: 'bg-fx-navy text-white hover:bg-[#081a54]', circle: 'bg-white text-fx-navy' },
-  white: { button: 'bg-white text-fx-navy hover:bg-fx-mist', circle: 'bg-fx-navy text-white' },
-  glass: { button: 'border border-white/45 bg-white/[0.14] text-white backdrop-blur-[14px] hover:bg-white/25', circle: 'bg-white text-fx-navy' },
-  blue: { button: 'bg-fx-blue text-white hover:bg-[#0187e3]', circle: 'bg-white text-fx-blue' },
+  // Primary: navy pill, white chip that floods the pill.
+  navy: { button: 'bg-fx-navy text-white hover:shadow-[0_14px_30px_-12px_rgba(13,43,133,0.55)] focus-visible:shadow-[0_14px_30px_-12px_rgba(13,43,133,0.55)]', fill: 'bg-white', label: 'group-hover:text-fx-navy group-focus-visible:text-fx-navy', icon: 'text-fx-navy' },
+  // Outline: white pill, navy chip that floods the pill.
+  white: { button: 'border border-[rgba(13,43,133,0.22)] bg-white text-fx-navy hover:shadow-[0_14px_30px_-12px_rgba(13,43,133,0.4)] focus-visible:shadow-[0_14px_30px_-12px_rgba(13,43,133,0.4)]', fill: 'bg-fx-navy', label: 'group-hover:text-white group-focus-visible:text-white', icon: 'text-white' },
+  // Secondary: frosted glass pill, white chip.
+  glass: { button: 'border border-white/45 bg-white/[0.14] text-white backdrop-blur-[14px] hover:shadow-[0_14px_30px_-12px_rgba(5,18,60,0.5)] focus-visible:shadow-[0_14px_30px_-12px_rgba(5,18,60,0.5)]', fill: 'bg-white', label: 'group-hover:text-fx-navy group-focus-visible:text-fx-navy', icon: 'text-fx-navy' },
+  // Dark: deep navy pill, bright blue chip.
+  blue: { button: 'bg-[rgb(8,26,84)] text-white hover:shadow-[0_14px_30px_-12px_rgba(0,130,240,0.55)] focus-visible:shadow-[0_14px_30px_-12px_rgba(0,130,240,0.55)]', fill: 'bg-[#0097FC]', label: 'group-hover:text-white', icon: 'text-white' },
 }
 
 const sizes = {
-  default: { button: 'gap-3.5 py-1.5 pl-6 pr-1.5 text-[15px]', circle: 'h-10 w-10' },
-  compact: { button: 'gap-2.5 py-1 pl-[18px] pr-1 text-sm', circle: 'h-8 w-8' },
+  default: { button: 'gap-3.5 py-1.5 pl-6 pr-1.5 text-[15px]', circle: 'h-10 w-10', fill: 'right-1.5 top-1.5 bottom-1.5 w-10' },
+  compact: { button: 'gap-2.5 py-1 pl-[18px] pr-1 text-sm', circle: 'h-8 w-8', fill: 'right-1 top-1 bottom-1 w-8' },
 }
 
+const SPRING = 'duration-500 ease-[cubic-bezier(0.34,1.35,0.64,1)]'
+
 /** The design's pill button: a label with a round arrow chip at the end (DM Sans 15px, 40px chip). Renders a link, an anchor or a button. */
-export function PillButton({ to, href, onClick, children, tone = 'navy', size = 'default', type = 'button', className = '', disabled = false, arrow = true, ...rest }) {
+export function PillButton({ to, href, onClick, children, tone = 'navy', size = 'default', type = 'button', className = '', disabled = false, arrow = true, grow = false, ...rest }) {
   const style = tones[tone]
   const dim = sizes[size]
-  const classes = `group inline-flex items-center rounded-full font-fxbody font-semibold leading-none transition duration-300 ease-fx hover:scale-[1.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-fx-blue focus-visible:ring-offset-2 disabled:opacity-60 ${dim.button} ${style.button} ${className}`
+  const classes = `group relative isolate inline-flex items-center overflow-hidden rounded-full font-fxbody font-semibold leading-none transition-[box-shadow,transform] ${SPRING} focus:outline-none focus-visible:ring-2 focus-visible:ring-fx-blue focus-visible:ring-offset-2 disabled:opacity-60 ${grow ? 'hover:scale-[1.06]' : ''} ${dim.button} ${style.button} ${className}`
   const content = (
     <>
-      <span className="whitespace-nowrap">{children}</span>
+      <span className={`absolute -z-10 rounded-full transition-all group-hover:inset-0 group-hover:w-full group-focus-visible:inset-0 group-focus-visible:w-full ${SPRING} ${dim.fill} ${style.fill}`} aria-hidden="true" />
+      <span className={`whitespace-nowrap transition-colors duration-300 ${style.label}`}>{children}</span>
       {arrow ? (
-        <span className={`flex shrink-0 items-center justify-center rounded-full transition duration-300 ease-fx group-hover:rotate-45 ${dim.circle} ${style.circle}`}>
-          <ArrowUpRight />
+        <span className={`flex shrink-0 items-center justify-center rounded-full ${dim.circle} ${style.icon}`}>
+          <ArrowUpRight className={`h-4 w-4 transition-transform ${SPRING} group-hover:-rotate-45 group-focus-visible:-rotate-45`} />
         </span>
       ) : <span className="w-3" />}
     </>
@@ -162,6 +174,7 @@ PillButton.propTypes = {
   className: PropTypes.string,
   disabled: PropTypes.bool,
   arrow: PropTypes.bool,
+  grow: PropTypes.bool,
 }
 
 /** A small glass pill with a pulsing dot, used above hero headlines. */
@@ -350,17 +363,19 @@ export function WordsRise({ children, className = '', as = 'p', delay = 0, stagg
   return (
     <Tag ref={ref} className={className} aria-label={String(children)}>
       {words.map((word, i) => (
-        <span key={i} aria-hidden="true" className="inline-block">
-          <m.span
-            className="inline-block"
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y, filter: `blur(${blur}px)` }}
-            animate={seen ? { opacity: 1, y: 0, filter: 'blur(0px)' } : undefined}
-            transition={{ duration: reduced ? 0.2 : 0.9, delay: delay + i * stagger, ease: EASE }}
-          >
-            {word}
-          </m.span>
-          {i < words.length - 1 ? ' ' : ''}
-        </span>
+        <Fragment key={i}>
+          <span aria-hidden="true" className="inline-block">
+            <m.span
+              className="inline-block"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y, filter: `blur(${blur}px)` }}
+              animate={seen ? { opacity: 1, y: 0, filter: 'blur(0px)' } : undefined}
+              transition={{ duration: reduced ? 0.2 : 0.9, delay: delay + i * stagger, ease: EASE }}
+            >
+              {word}
+            </m.span>
+          </span>
+          {i < words.length - 1 ? ' ' : null}
+        </Fragment>
       ))}
     </Tag>
   )

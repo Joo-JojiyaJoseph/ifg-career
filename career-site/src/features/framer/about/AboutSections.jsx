@@ -95,16 +95,25 @@ const BELIEFS = [
 /** "What Matters To Us.": the team photo under the blue gradient with five beliefs in a row. */
 export function BeliefsSection() {
   return (
-    <section className="relative isolate overflow-hidden px-5 py-16 text-white sm:px-10 lg:py-24" style={{ background: 'linear-gradient(133deg, rgb(1,141,241) 0%, rgb(13,43,133) 0%, rgb(18,58,106) 40.95%, rgb(4,128,220) 100%)' }}>
-      <img src={img('matters')} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35 mix-blend-luminosity" loading="lazy" decoding="async" />
-      <div className="mx-auto max-w-[1200px] px-0 py-10 lg:px-[60px]">
-        <RevealHeading slide parts={[{ s: 'What Matters ', c: 'font-semibold' }, { a: 'To Us.' }]} accentClassName="tracking-normal text-white" className={`${h2} uppercase text-white`} />
+    <section className="relative isolate overflow-clip px-5 py-16 text-white sm:px-10 lg:py-24" style={{ background: 'linear-gradient(133deg, rgb(1,141,241) 0%, rgb(13,43,133) 0%, rgb(18,58,106) 40.95%, rgb(4,128,220) 100%)' }}>
+      <img src={img('matters')} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-[0.18]" loading="lazy" decoding="async" />
+      <div className="relative mx-auto max-w-[1200px] px-0 py-10 lg:px-[60px]">
+        {/* The heading is pinned 100px from the top of the screen while the beliefs scroll past, as in the design. */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 hidden py-10 lg:left-[60px] lg:block lg:w-[1080px]">
+          <div className="sticky top-[100px] h-[340px]">
+            <RevealHeading slide parts={[{ s: 'What Matters ', c: 'font-semibold' }, { a: 'To Us.' }]} accentClassName="tracking-normal text-white" className={`${h2} uppercase text-white`} />
+          </div>
+        </div>
+        <div className="lg:hidden">
+          <RevealHeading slide parts={[{ s: 'What Matters ', c: 'font-semibold' }, { a: 'To Us.' }]} accentClassName="tracking-normal text-white" className={`${h2} uppercase text-white`} />
+        </div>
+        <div className="hidden h-[65px] lg:block" aria-hidden="true" />
         <ol className="grid gap-10 pt-6 sm:grid-cols-2 lg:grid-cols-5 lg:gap-x-[15px] lg:pt-[130px]">
           {BELIEFS.map((text, index) => (
-            <Appear as="li" key={text} delay={index * 0.06} y={40} spring amount={0.1} whileHover={{ y: -12, scale: 1.04, transition: { type: 'spring', duration: 0.4, bounce: 0.2 } }} className="flex max-w-[500px] flex-col gap-8">
+            <Appear as="li" key={text} delay={index * 0.06} y={40} spring={0.5} bounce={0} amount={0.1} whileHover={{ y: -12, scale: 1.04, transition: { type: 'spring', duration: 0.4, bounce: 0.2 } }} className="flex max-w-[500px] flex-col gap-8">
               <span className="font-fxclash text-[40px] font-semibold leading-none text-[#D8F4FF]">{String(index + 1).padStart(2, '0')}</span>
-              <span className="h-px w-[90%] bg-white/30" aria-hidden="true" />
-              <p className="max-w-[150px] font-fxdisplay text-xl font-medium leading-[1.4] text-white">{text}</p>
+              <span className="h-px w-full bg-white/15" aria-hidden="true" />
+              <p className="font-fxdisplay text-xl font-medium leading-[1.4] text-white">{text}</p>
             </Appear>
           ))}
         </ol>
@@ -164,7 +173,7 @@ export function StoryCta() {
         <RevealHeading slide parts={[{ s: 'There’s More ', c: 'font-semibold' }, { a: 'To Our Story.' }]} accentClassName="tracking-normal" className="font-fx text-[clamp(1.9rem,2.67vw,40px)] leading-[1.15] tracking-[-0.03em]" />
         <div className="flex max-w-[620px] flex-col items-center gap-6">
           <WordsRise className="font-fxbody text-[clamp(1rem,1.2vw,18px)] leading-[1.6]">Discover the businesses that make up Infolks Group, or learn more about the people, programmes and initiatives that shape our workplace.</WordsRise>
-          <Appear y={24} scale={0.96} delay={0.5} spring amount={0.5}><PillButton to="/our-culture" tone="glass">Discover Our Culture</PillButton></Appear>
+          <Appear y={24} scale={0.96} delay={0.5} spring amount={0.5}><PillButton to="/our-culture" tone="glass" grow>Discover Our Culture</PillButton></Appear>
         </div>
       </div>
     </StreakBand>

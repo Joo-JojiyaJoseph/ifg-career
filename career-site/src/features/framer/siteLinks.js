@@ -22,9 +22,9 @@ export const CONTACT = {
 
 /** Used when the website content from the API has no social links yet. Replace with the real profile URLs. */
 export const SOCIAL_FALLBACK = [
-  { name: 'Instagram', url: 'https://www.instagram.com/' },
-  { name: 'LinkedIn', url: 'https://www.linkedin.com/' },
-  { name: 'YouTube', url: 'https://www.youtube.com/' },
-  { name: 'Facebook', url: 'https://www.facebook.com/' },
-  { name: 'X', url: 'https://x.com/' },
+  { name: 'Instagram', url: 'https://instagram.com/infolks_group' },
+  { name: 'LinkedIn', url: 'https://www.linkedin.com/company/infolks-group/' },
+  { name: 'YouTube', url: 'https://www.youtube.com/channel/UC0siki2wYSW7QZ1UuSDeYsQ' },
+  { name: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61575503116851' },
+  { name: 'X', url: 'https://twitter.com/Infolks_Group' },
 ]

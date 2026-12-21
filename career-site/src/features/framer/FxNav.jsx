@@ -22,7 +22,7 @@ export function FxNav({ candidate, logout, onOpenMenu }) {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center px-3 [view-transition-name:site-header] sm:top-4 sm:px-6">
       <div className={`pointer-events-auto flex w-full max-w-[1010px] min-h-16 items-center justify-between gap-2 rounded-[32px] border border-[rgba(246,240,228,0.12)] bg-fx-navy py-2 pl-6 pr-3 transition-shadow duration-300 ${scrolled ? 'shadow-[0_18px_50px_-16px_rgba(3,10,31,0.75)]' : 'shadow-[0_10px_30px_-14px_rgba(3,10,31,0.5)]'}`}>
-        <Link to="/" viewTransition className="flex min-h-10 items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Infolks Group home">
+        <Link to="/" viewTransition className="flex min-h-10 items-center rounded-full transition-opacity duration-300 hover:opacity-75 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Infolks Group home">
           <img src={img('navLogo')} alt="Infolks Group, a company with a heart" className="h-12 w-40 object-contain" width="160" height="48" />
         </Link>
 

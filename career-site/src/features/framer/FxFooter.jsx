@@ -48,7 +48,7 @@ export function FxFooter({ social }) {
                       target="_blank"
                       rel="noreferrer noopener"
                       aria-label={`${item.name} (opens in a new tab)`}
-                      className="flex h-12 w-12 items-center justify-center rounded-full bg-white/[0.16] text-white transition duration-300 ease-fx hover:-translate-y-0.5 hover:bg-white hover:text-fx-navy"
+                      className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-white/[0.18] text-white transition-[background-color,color,transform] duration-500 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:-translate-y-1 hover:scale-105 hover:bg-white hover:text-fx-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     >
                       <SocialIcon name={item.name} />
                     </a>

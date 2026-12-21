@@ -98,7 +98,7 @@ export function GlanceSection() {
   return (
     <section className="bg-white px-5 pb-16 pt-16 sm:px-10 lg:pb-20 lg:pt-24">
       <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-10 lg:flex-row lg:gap-[100px]">
-        <Appear y={100} duration={1.6} spring className="w-full overflow-hidden lg:h-[352px] lg:w-[476px] lg:shrink-0">
+        <Appear y={100} spring={1.6} bounce={0} className="w-full overflow-hidden rounded-2xl lg:h-[352px] lg:w-[476px] lg:shrink-0">
           <GlanceImage />
         </Appear>
         <div className="flex w-full flex-col gap-[35px] lg:w-[544px]">
@@ -129,9 +129,11 @@ export function GlanceSection() {
 }
 
 function MissionHeading({ word, right = false }) {
+  // As in the design: the heading pins itself 337px from the top of the screen while the card scrolls up and over it.
   return (
-    <div className={`z-10 flex pt-0 lg:sticky lg:top-[150px] ${right ? 'justify-end lg:pt-0' : 'lg:pt-[50px]'}`}>
+    <div className={`z-0 flex lg:sticky lg:top-[337px] lg:flex-col lg:gap-5 lg:overflow-hidden ${right ? 'justify-end lg:h-[155px] lg:items-end' : 'lg:items-start lg:pt-[50px]'}`}>
       <RevealHeading slide parts={[{ s: 'Our', c: 'font-semibold text-white' }, ' ', { a: word }]} accentClassName="tracking-normal text-[#0097FC]" className={`${h2} ${right ? 'text-right' : ''}`} />
+      {right ? null : <span className="hidden h-[130px] w-full lg:block" aria-hidden="true" />}
     </div>
   )
 }
@@ -140,7 +142,7 @@ MissionHeading.propTypes = { word: PropTypes.string.isRequired, right: PropTypes
 
 export function MissionVision() {
   return (
-    <section className="relative isolate overflow-hidden px-5 pb-[100px] pt-10 text-white sm:px-[57px]" style={{ background: sectionBg }}>
+    <section className="relative isolate overflow-clip px-5 pb-[100px] pt-10 text-white sm:px-[57px]" style={{ background: sectionBg }}>
       {[
         'left-[66.67%] -top-[260px] h-[760px] w-[760px]',
         'left-[74.67%] -top-[140px] h-[520px] w-[520px]',
@@ -148,13 +150,13 @@ export function MissionVision() {
         '-left-[180px] top-[740px] h-[520px] w-[520px]',
       ].map((pos) => <span key={pos} className={`pointer-events-none absolute -z-10 hidden rounded-full border border-white/[0.12] lg:block ${pos}`} aria-hidden="true" />)}
       <div className="mx-auto flex max-w-[1386px] flex-col gap-10 lg:gap-14">
-        <div className="flex flex-col gap-6 lg:gap-5">
+        <div className="relative flex flex-col gap-6 lg:gap-0">
           <MissionHeading word="Mission." />
-          <SlideImageCard className="w-full lg:ml-auto lg:w-[970px] lg:max-w-full" image={img('mission')} alt="Rural community" title="Rural Development" description="To support the development of our village by connecting rural communities with new ideas, knowledge, and opportunities while preserving the culture, natural beauty, and values that make rural life unique." imageSide="left" />
+          <SlideImageCard className="relative z-10 w-full lg:ml-auto lg:w-[970px] lg:max-w-full" image={img('mission')} alt="Rural community" title="Rural Development" description="To support the development of our village by connecting rural communities with new ideas, knowledge, and opportunities while preserving the culture, natural beauty, and values that make rural life unique." imageSide="left" />
         </div>
-        <div className="flex flex-col gap-6 lg:gap-5">
+        <div className="relative flex flex-col gap-6 lg:gap-0">
           <MissionHeading word="Vision." right />
-          <SlideImageCard className="w-full lg:w-[970px] lg:max-w-full" image={img('vision')} alt="An Infolks Group team celebrating with a trophy" title="A Company With A Heart" description="To build a company recognised for its integrity, quality of service, and commitment to people. We aim to provide meaningful value to our clients, create a positive work environment for our employees, and expand opportunities that contribute to the wider community." imageSide="right" imageZoom={1.12} focusY={75} />
+          <SlideImageCard className="relative z-10 w-full lg:w-[970px] lg:max-w-full" image={img('vision')} alt="An Infolks Group team celebrating with a trophy" title="A Company With A Heart" description="To build a company recognised for its integrity, quality of service, and commitment to people. We aim to provide meaningful value to our clients, create a positive work environment for our employees, and expand opportunities that contribute to the wider community." imageSide="right" imageZoom={1.12} focusY={75} />
         </div>
       </div>
     </section>
@@ -281,10 +283,10 @@ export function DirectorsSection() {
 }
 
 const ENTITIES = [
-  { name: 'Infolks', slug: 'infolks', hover: 'linear-gradient(180deg, rgb(15,39,116) 0%, rgb(3,5,9) 100%)', tagline: 'Data Solutions for AI and Machine Learning', text: 'Infolks provides data annotation, labelling and specialised data services to help global organisations develop and improve AI and machine learning systems.', icon: 'tileInfolks' },
-  { name: 'MEDRAYS', slug: 'medrays', hover: 'linear-gradient(180deg, rgb(11,152,216) 0%, rgb(17,55,141) 100%)', tagline: 'Medical Data for Healthcare AI', text: 'Medrays specialises in medical data services, supporting healthcare AI development through accurate labelling, quality checks and responsible handling of sensitive medical data.', icon: 'tileMedrays' },
-  { name: 'WEBFOLKS', slug: 'webfolks', hover: 'linear-gradient(180deg, rgb(133,4,4) 0%, rgb(0,0,0) 100%)', tagline: 'IT, Creative and Digital Solutions', text: 'Webfolks brings together IT solutions, AI/ML, branding, and digital marketing to help businesses meet their needs through technology, creativity, and strategy.', icon: 'tileWebfolks' },
-  { name: 'DATAWAYS', slug: 'dataways', hover: 'linear-gradient(180deg, rgb(38,75,164) 0%, rgb(157,197,250) 100%)', tagline: 'Data Solutions and Global Opportunities', text: 'Dataways provides large-scale data solutions for AI and machine learning projects while connecting skilled talent with opportunities in the global digital economy.', icon: 'tileDataways' },
+  { name: 'Infolks', slug: 'infolks', rest: 'restInfolks', fill: 'rgb(15,39,116)', hover: 'linear-gradient(180deg, rgb(15,39,116) 0%, rgb(3,5,9) 100%)', tagline: 'Data Solutions for AI and Machine Learning', text: 'Infolks provides data annotation, labelling and specialised data services to help global organisations develop and improve AI and machine learning systems.', icon: 'tileInfolks' },
+  { name: 'MEDRAYS', slug: 'medrays', rest: 'restMedrays', fill: 'rgb(17,55,141)', hover: 'linear-gradient(180deg, rgb(11,152,216) 0%, rgb(17,55,141) 100%)', tagline: 'Medical Data for Healthcare AI', text: 'Medrays specialises in medical data services, supporting healthcare AI development through accurate labelling, quality checks and responsible handling of sensitive medical data.', icon: 'tileMedrays' },
+  { name: 'WEBFOLKS', slug: 'webfolks', rest: 'restWebfolks', fill: 'rgb(133,4,4)', hover: 'linear-gradient(180deg, rgb(133,4,4) 0%, rgb(0,0,0) 100%)', tagline: 'IT, Creative and Digital Solutions', text: 'Webfolks brings together IT solutions, AI/ML, branding, and digital marketing to help businesses meet their needs through technology, creativity, and strategy.', icon: 'tileWebfolks' },
+  { name: 'DATAWAYS', slug: 'dataways', rest: 'restDataways', fill: 'rgb(38,75,164)', hover: 'linear-gradient(180deg, rgb(38,75,164) 0%, rgb(157,197,250) 100%)', tagline: 'Data Solutions and Global Opportunities', text: 'Dataways provides large-scale data solutions for AI and machine learning projects while connecting skilled talent with opportunities in the global digital economy.', icon: 'tileDataways' },
 ]
 
 /** The four companies, as cards. Also used on the Career page. */
@@ -295,16 +297,8 @@ export function EntitiesGrid({ title = true }) {
         {title ? <RevealHeading slide parts={[{ s: 'Our ', c: 'font-semibold text-[rgb(13,43,133)]' }, { a: 'Entities.' }]} accentClassName="tracking-normal text-[#0097FC]" className={`${h2} text-center`} /> : null}
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {ENTITIES.map((entity, index) => (
-            <Appear as="li" key={entity.slug} delay={index * 0.1} y={30} whileHover={{ y: -12, scale: 1.03, transition: { type: 'spring', duration: 0.6, bounce: 0.1 } }} className="group relative isolate flex min-h-[464px] flex-col items-center overflow-hidden rounded-[22px] border border-black/[0.04] bg-white px-7 py-8 text-center transition-[box-shadow] duration-500 hover:shadow-[0_30px_60px_-24px_rgba(13,43,133,0.45)] focus-within:shadow-[0_30px_60px_-24px_rgba(13,43,133,0.45)]">
-              <span className="absolute inset-0 -z-10 opacity-0 transition-opacity duration-500 ease-fx group-hover:opacity-100 group-focus-within:opacity-100" style={{ background: entity.hover }} aria-hidden="true" />
-              <img src={img(entity.icon)} alt="" className="h-[58px] w-auto transition duration-500 group-hover:brightness-0 group-hover:invert group-focus-within:brightness-0 group-focus-within:invert" loading="lazy" decoding="async" />
-              <h3 className="mt-[19px] font-fxdisplay text-[22px] font-semibold leading-[1.3] tracking-[-0.03em] text-black transition-colors duration-500 group-hover:text-white group-focus-within:text-white">{entity.name}</h3>
-              <span className="h-[6px]" aria-hidden="true" />
-              <p className="mt-6 font-fx text-[13.5px] font-medium leading-[1.45] tracking-[-0.015em] text-black transition-colors duration-500 group-hover:text-white group-focus-within:text-white">{entity.tagline}</p>
-              <p className="mt-3 font-fx text-[13.5px] leading-[1.45] tracking-[-0.015em] text-[#1a1a1a] transition-colors duration-500 group-hover:text-white group-focus-within:text-white">{entity.text}</p>
-              <Link to={`/jobs?entity=${entity.slug}`} viewTransition className="group/btn mt-auto inline-flex min-h-[43px] items-center gap-2.5 rounded-full bg-[rgb(13,43,133)] px-5 font-fx text-base font-semibold text-white transition duration-500 ease-fx hover:scale-105 group-hover:bg-white group-hover:text-[rgb(13,43,133)] group-focus-within:bg-white group-focus-within:text-[rgb(13,43,133)]">
-                Explore <span className="h-2 w-2 rounded-full bg-white transition group-hover:bg-[rgb(13,43,133)] group-hover/btn:scale-125" aria-hidden="true" />
-              </Link>
+            <Appear as="li" key={entity.slug} delay={index * 0.1} y={30} className="flex items-end">
+              <EntityTile entity={entity} />
             </Appear>
           ))}
         </ul>
@@ -333,3 +327,34 @@ function GlanceImage() {
     </m.div>
   )
 }
+
+const TILE_SPRING = 'duration-[600ms] ease-[cubic-bezier(0.34,1.2,0.64,1)]'
+
+/**
+ * One company card. On hover (as in the design) a coloured oval swells out from the lower left until it floods the card,
+ * the logo swaps to its white version, the text turns light, the card grows upward a little and the Explore pill turns white.
+ */
+function EntityTile({ entity }) {
+  return (
+    <div className={`group relative isolate w-full overflow-hidden rounded-[22px] border border-[rgba(23,23,23,0.06)] bg-white px-7 pb-8 pt-8 text-center shadow-[0_1px_2px_rgba(23,23,23,0.05)] transition-[margin,padding,background-color] hover:-mt-[15px] hover:bg-[var(--tile)] hover:pt-[47px] focus-within:-mt-[15px] focus-within:bg-[var(--tile)] focus-within:pt-[47px] ${TILE_SPRING} min-h-[464px] flex flex-col items-center`} style={{ '--tile': entity.fill }}>
+      <span
+        className={`absolute -z-10 rounded-full transition-all left-[-148px] top-[347px] h-[130px] w-[136px] group-hover:left-[-256px] group-hover:top-[-220px] group-hover:h-[940px] group-hover:w-[760px] group-focus-within:left-[-256px] group-focus-within:top-[-220px] group-focus-within:h-[940px] group-focus-within:w-[760px] ${TILE_SPRING}`}
+        style={{ background: entity.hover }}
+        aria-hidden="true"
+      />
+      <span className="relative block h-[58px] w-[62px]">
+        <img src={img(entity.rest)} alt="" className="absolute inset-0 h-full w-full object-contain transition-opacity duration-500 group-hover:opacity-0 group-focus-within:opacity-0" loading="lazy" decoding="async" />
+        <img src={img(entity.icon)} alt="" className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-within:opacity-100" loading="lazy" decoding="async" />
+      </span>
+      <h3 className="mt-[19px] font-fxdisplay text-[22px] font-semibold leading-[1.3] tracking-[-0.03em] text-[rgb(13,43,133)] transition-colors duration-500 group-hover:text-[rgb(250,250,250)] group-focus-within:text-[rgb(250,250,250)]">{entity.name}</h3>
+      <span className="h-[6px]" aria-hidden="true" />
+      <p className="mt-6 font-fx text-[13.5px] font-medium leading-[1.45] tracking-[-0.015em] text-[rgb(22,27,35)] transition-colors duration-500 group-hover:text-[rgb(238,238,240)] group-focus-within:text-[rgb(238,238,240)]">{entity.tagline}</p>
+      <p className="mt-3 font-fx text-[13.5px] leading-[1.45] tracking-[-0.015em] text-[#1a1a1a] transition-colors duration-500 group-hover:text-[rgb(207,232,255)] group-focus-within:text-[rgb(207,232,255)]">{entity.text}</p>
+      <Link to={`/jobs?entity=${entity.slug}`} viewTransition className="group/btn mt-auto inline-flex min-h-[43px] items-center gap-2.5 rounded-full bg-[rgb(13,43,133)] px-5 font-fx text-base font-semibold text-white transition-[background-color,color,transform] duration-500 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:scale-105 group-hover:bg-white group-hover:text-[rgb(13,43,133)] group-focus-within:bg-white group-focus-within:text-[rgb(13,43,133)]">
+        Explore <span className="h-2 w-2 rounded-full bg-white transition-all duration-500 group-hover:bg-[rgb(13,43,133)] group-hover/btn:scale-125" aria-hidden="true" />
+      </Link>
+    </div>
+  )
+}
+
+EntityTile.propTypes = { entity: PropTypes.object.isRequired }

@@ -31,3 +31,13 @@ Notes
 - Glance photo: now scroll-linked exactly as in the design (grows 0.6→1.1 and rises 58px as it scrolls into view, spring 300/60) inside a clipping frame.
 
 - Logo strip is a still row (no movement), as in the design.
+
+- Favicon uses the Infolks butterfly mark; preconnect/preload for the Framer CDN and hero image; latin-only font files and vendor chunk splitting for faster loads.
+
+## Update 4 (read from the design's components)
+- Buttons: all pill buttons now follow Framer's "Button 6": the arrow chip's fill grows to flood the whole pill (spring 0.5s), the label changes colour, the arrow turns a quarter-turn (to point up), and a soft shadow appears. Variants: Primary (navy), Outline (white), Secondary (glass), Dark.
+- Entity cards: hover swells a coloured oval from the lower left to fill the card (spring 0.6s), swaps to the white logo, lightens the text, grows the card 15px upward and turns the Explore pill white. Rest logos use the design's coloured SVGs.
+- Mission / Vision: headings pin at 337px while the cards scroll over them.
+- What Matters To Us: heading pinned at 100px; belief cards appear with the design's spring (0.5s, delays 0.06s apart); background photo at 18% opacity.
+- Glance photo keeps rounded corners while it grows (frame clips with radius).
+- Footer social icons are line icons in 52px frosted circles, with the real social links from the design.
