@@ -29,6 +29,7 @@ const FILES = {
   tileDataways: 'KuIg5gbfwek9eoPf4KAwgnsqsI.svg',
   aboutHero: 'c7nZiC8ygJxjLCdjW1mDOS2jg.png',
   reception: 'x0lG908tMK8KA215KNy2PIh7UQ.png',
+  contactHero: 'x0lG908tMK8KA215KNy2PIh7UQ.png',
   journey2016: 'BO9A7VTn3NakJTwFrKZ7bTYuv0.jpg',
   journey2017: 'SNxOIoCxTWg0Gd6sdGEooseb6sY.png',
   journey2018: 'NkyrzuSw0UTQ5744GTYpd72rM.jpg',

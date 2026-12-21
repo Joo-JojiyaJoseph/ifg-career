@@ -5,8 +5,8 @@ import { animate, m, useInView, useReducedMotion } from 'framer-motion'
 import { EASE } from './ease'
 
 
-/** Fades and moves its content in once, when it scrolls into view. */
-export function Appear({ children, className = '', delay = 0, x = 0, y = 24, scale = 1, duration = 0.9, once = true, amount = 0.15, as = 'div', spring = false, bounce = 0.15, ...rest }) {
+/** Fades and moves its content in every time it scrolls into view. */
+export function Appear({ children, className = '', delay = 0, x = 0, y = 24, scale = 1, duration = 0.9, once = false, amount = 0.15, as = 'div', spring = false, bounce = 0.15, ...rest }) {
   const reduced = useReducedMotion()
   const Tag = m[as] ?? m.div
   return (
@@ -54,7 +54,7 @@ export function RevealHeading({ as = 'h2', parts, className = '', accentClassNam
   // The design slides in headings that appear on scroll (word by word from the right) and rises-with-blur those on page load.
   const slide = slideProp ?? !onMount
   const ref = useRef(null)
-  const seen = useInView(ref, { once: true, amount: 0.4 })
+  const seen = useInView(ref, { once: false, amount: 0.4 })
   const show = onMount || seen
   const Tag = as
   let index = 0
@@ -111,9 +111,11 @@ RevealHeading.propTypes = {
 }
 
 function ArrowUpRight({ className = 'h-4 w-4' }) {
+  // The design's "Arrow Up Right" icon (16px, 2px stroke).
   return (
-    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" />
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 7h10v10" />
+      <path d="M7 17 17 7" />
     </svg>
   )
 }
@@ -284,7 +286,7 @@ function Streaks() {
 export function WipeText({ children, className = '', lineColor = '#0097FC', delay = 0.1, stagger = 0.1, duration = 0.8 }) {
   const reduced = useReducedMotion()
   const ref = useRef(null)
-  const seen = useInView(ref, { once: true, amount: 0.3 })
+  const seen = useInView(ref, { once: false, amount: 0.3 })
   const text = String(children)
   const words = text.split(/\s+/).filter(Boolean)
   const [lines, setLines] = useState(null)
@@ -357,7 +359,7 @@ WipeText.propTypes = { children: PropTypes.node, className: PropTypes.string, li
 export function WordsRise({ children, className = '', as = 'p', delay = 0, stagger = 0.04, y = 22, blur = 8 }) {
   const reduced = useReducedMotion()
   const ref = useRef(null)
-  const seen = useInView(ref, { once: true, amount: 0.3 })
+  const seen = useInView(ref, { once: false, amount: 0.3 })
   const Tag = as
   const words = String(children).split(/\s+/).filter(Boolean)
   return (

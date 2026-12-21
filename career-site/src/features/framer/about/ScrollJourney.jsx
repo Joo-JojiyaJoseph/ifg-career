@@ -3,6 +3,14 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import { EASE } from '../ease'
 
+// Soft drifting blue blobs behind the journey stage (set to false for a plain white stage).
+const SHOW_BLOBS = true
+const BLOBS = [
+  { left: '-6%', top: '4%', size: 480, bg: 'rgba(0, 151, 252, 0.24)', x: [0, 220, 60, 0], y: [0, 90, 170, 0], s: [1, 1.3, 0.95, 1], d: 9, sy: -160 },
+  { left: '62%', top: '38%', size: 540, bg: 'rgba(120, 190, 255, 0.30)', x: [0, -240, -80, 0], y: [0, -120, -40, 0], s: [1, 0.92, 1.28, 1], d: 11, sy: 200 },
+  { left: '30%', top: '-14%', size: 400, bg: 'rgba(13, 43, 133, 0.12)', x: [0, 160, -120, 0], y: [0, 140, 60, 0], s: [1, 1.25, 1.05, 1], d: 13, sy: -90 },
+]
+
 // How a year looks by its distance from the centre of the dial: 0, 1, 2, 3
 const SCALE = [1, 0.42, 0.24, 0.16]
 const ALPHA = [1, 0.36, 0.18, 0]
@@ -33,14 +41,12 @@ export function ScrollJourney({ items, label = 'Our Journey.', stageHeight = 560
   const phone = view.w < 700
   const h = Math.min(phone ? Math.max(stageHeight, 460) : stageHeight, view.h - 120)
   const stick = Math.max(100, Math.round((view.h - h) / 2))
-  const stickRef = useRef(stick)
-  useEffect(() => { stickRef.current = stick }, [stick])
 
   useEffect(() => {
     let timer = 0
     let frame = 0
     let touching = false
-    const passed = () => (root.current ? stickRef.current - root.current.getBoundingClientRect().top : 0)
+    const passed = () => (root.current ? -root.current.getBoundingClientRect().top : 0)
     const read = () => {
       frame = 0
       setScrolled(Math.max(0, Math.min(count - 1, passed() / step)))
@@ -86,7 +92,7 @@ export function ScrollJourney({ items, label = 'Our Journey.', stageHeight = 560
 
   const go = (i) => {
     if (!root.current) return
-    const passedNow = stick - root.current.getBoundingClientRect().top
+    const passedNow = -root.current.getBoundingClientRect().top
     window.scrollBy({ top: i * step - passedNow, behavior: reduce ? 'auto' : 'smooth' })
   }
   const rise = (delay) => ({
@@ -95,9 +101,21 @@ export function ScrollJourney({ items, label = 'Our Journey.', stageHeight = 560
   })
 
   return (
-    <div ref={root} style={{ position: 'relative', width: '100%', height: h + (count - 1) * step }}>
-      <div style={{ position: 'sticky', top: stick, height: h, background: '#fff', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', gap: phone ? 20 : 32 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24 }}>
+    <div ref={root} style={{ position: 'relative', width: '100%', height: h + stick + (count - 1) * step }}>
+      <div style={{ position: 'sticky', top: 0, height: h + stick, paddingTop: stick, background: '#fff', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', gap: phone ? 20 : 32 }}>
+        <div aria-hidden="true" style={{ position: 'absolute', top: 0, height: '100vh', left: '50%', width: '100vw', transform: 'translateX(-50%)', overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
+          {SHOW_BLOBS && BLOBS.map((b, i) => (
+            // The outer layer drifts with the scroll, the inner one keeps floating on its own.
+            <div key={i} style={{ position: 'absolute', left: b.left, top: b.top, width: b.size, height: b.size, transform: `translate3d(0, ${Math.round(progress * b.sy)}px, 0)`, willChange: 'transform' }}>
+              <m.div
+                animate={reduce ? undefined : { x: b.x, y: b.y, scale: b.s }}
+                transition={{ duration: b.d, repeat: Infinity, ease: 'easeInOut' }}
+                style={{ width: '100%', height: '100%', borderRadius: '50%', background: b.bg, filter: 'blur(70px)', willChange: 'transform' }}
+              />
+            </div>
+          ))}
+        </div>
+        <div style={{ position: 'relative', zIndex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24 }}>
           <h2 style={{ ...sans, fontSize: phone ? 40 : 64, fontWeight: 500, lineHeight: 1.1, letterSpacing: '-0.03em', color: TEXT }}>
             {words.join(' ')}{' '}
             <span style={{ fontFamily: '"Instrument Serif", serif', fontStyle: 'italic', fontWeight: 400, color: ACCENT }}>{last}</span>
@@ -112,7 +130,7 @@ export function ScrollJourney({ items, label = 'Our Journey.', stageHeight = 560
           </div>
         </div>
 
-        <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: phone ? 'column' : 'row', alignItems: 'stretch', gap: phone ? 16 : 72, borderTop: '1px solid rgba(13, 43, 133, 0.14)' }}>
+        <div style={{ position: 'relative', zIndex: 1, flex: 1, minHeight: 0, display: 'flex', flexDirection: phone ? 'column' : 'row', alignItems: 'stretch', gap: phone ? 16 : 72, borderTop: '1px solid rgba(13, 43, 133, 0.14)' }}>
           <div style={{ position: 'relative', flex: phone ? '1 1 0' : `0 0 ${Math.round(size * 2.7)}px`, minWidth: 0, minHeight: 0, overflow: 'hidden' }} aria-hidden="true">
             {items.map((s, i) => {
               const d = i - pos

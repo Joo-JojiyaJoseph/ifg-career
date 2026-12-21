@@ -60,7 +60,9 @@ export function ContactPage() {
 
   return (
     <>
-      <section className="flex flex-col items-center bg-[rgb(13,43,133)] px-5 pb-[88px] pt-[150px] sm:px-10">
+      <section className="relative isolate flex min-h-[max(100svh,640px)] flex-col items-center justify-center overflow-hidden bg-[#001e40] px-5 pb-[88px] pt-[150px] sm:px-10">
+        <m.img src={img('contactHero')} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" initial={{ scale: 1.08 }} animate={{ scale: 1 }} transition={{ duration: 1.6, ease: EASE }} fetchPriority="high" decoding="async" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,30,64,0.78)_0%,rgba(13,43,133,0.72)_100%)]" aria-hidden="true" />
         <div className="flex w-full max-w-[1120px] flex-col items-center gap-5 text-center">
           <RevealHeading as="h1" onMount parts={[{ s: 'Connect ', c: 'tracking-[-0.03em]' }, { a: 'With Us.' }]} accentClassName="text-[#0097FC]" className="font-fx text-[clamp(3rem,5.2vw,78px)] font-semibold leading-[1.15] text-white" />
           <Appear delay={0.3} className="max-w-[720px]"><p className="m-0 font-fxbody text-[clamp(1.125rem,1.47vw,22px)] leading-[1.6] text-white/85">Whether you’re exploring our services, considering a partnership, looking for career opportunities, or simply have a question, we’re here to help you connect with the right team.</p></Appear>

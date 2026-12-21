@@ -1,6 +1,9 @@
 import PropTypes from 'prop-types'
+import { useRef } from 'react'
+import { m, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { Appear, RevealHeading, PillButton, StreakBand, WordsRise } from '../fx'
-import { img } from '../images'
+import { HERO_VIDEO, img } from '../images'
+import { DiagonalReveal } from '../culture/DiagonalReveal'
 import { ScrollJourney } from './ScrollJourney'
 
 const WRAP = 'mx-auto w-full max-w-[1120px]'
@@ -8,11 +11,13 @@ const h2 = 'font-fx text-[clamp(2.25rem,3.74vw,56px)] leading-[1.15] tracking-[-
 
 /** "About Us": photo hero under a navy layer, the title, a line and the brand signature. */
 export function AboutHero() {
+  const reduced = useReducedMotion()
   return (
-    <section className="relative isolate flex min-h-[max(100svh,640px)] items-center overflow-hidden bg-[#001e40] px-[30px] pb-[120px] pt-[148px] text-white">
+    <section className="relative isolate flex min-h-[max(100svh,640px)] items-center overflow-hidden bg-[#001e40] px-6 py-[120px] text-white sm:px-14 lg:pl-[clamp(64px,12vw,200px)] lg:pr-[60px]">
       <img src={img('aboutHero')} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" fetchPriority="high" decoding="async" />
+      {reduced ? null : <video className="absolute inset-0 -z-20 h-full w-full object-cover" src={HERO_VIDEO} poster={img('aboutHero')} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />}
       <div className="absolute inset-0 -z-10 bg-[rgba(0,30,64,0.7)]" aria-hidden="true" />
-      <div className={WRAP}>
+      <div className="w-full">
         <div className="flex w-min flex-col gap-3.5">
           <div className="flex flex-col gap-3">
             <Appear y={30}>
@@ -92,6 +97,32 @@ const BELIEFS = [
   'Kindness is part of our job description',
 ]
 
+/**
+ * One belief. As in the design's "Belief card", its content is tied to the scroll position: it fades up from 100px below
+ * as the card scrolls into view and slides back down when you scroll away, so it plays every time. The card itself also
+ * rises in once and lifts on hover.
+ */
+function BeliefItem({ text, index }) {
+  const reduced = useReducedMotion()
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
+  const smooth = useSpring(scrollYProgress, { stiffness: 400, damping: 80, mass: 1 })
+  const opacity = useTransform(smooth, [0, 1], reduced ? [1, 1] : [0, 1])
+  const y = useTransform(smooth, [0, 1], reduced ? [0, 0] : [100, 0])
+  return (
+    <Appear as="li" once delay={index * 0.06} y={40} spring={0.5} bounce={0} amount={0.1} whileHover={{ y: -12, scale: 1.04, transition: { type: 'spring', duration: 0.4, bounce: 0.2 } }} className="max-w-[500px]">
+      <m.div ref={ref} style={{ opacity, y }} className="flex flex-col gap-8">
+        <span className="font-fxclash text-[40px] font-semibold leading-none text-[#D8F4FF]">{String(index + 1).padStart(2, '0')}</span>
+        <span className="h-px w-full bg-white/15" aria-hidden="true" />
+        {/* The text colours in character by character along a diagonal sweep tied to the scroll, as in the design. */}
+        <DiagonalReveal text={text} angle={105} softness={35} dimmed={0.12} smoothing={50} scrollStart={0.1} scrollEnd={0.7} className="max-w-[85%] font-fxdisplay text-xl font-medium leading-[1.4] text-white" style={{ textWrap: 'balance' }} />
+      </m.div>
+    </Appear>
+  )
+}
+
+BeliefItem.propTypes = { text: PropTypes.string.isRequired, index: PropTypes.number.isRequired }
+
 /** "What Matters To Us.": the team photo under the blue gradient with five beliefs in a row. */
 export function BeliefsSection() {
   return (
@@ -110,11 +141,7 @@ export function BeliefsSection() {
         <div className="hidden h-[65px] lg:block" aria-hidden="true" />
         <ol className="grid gap-10 pt-6 sm:grid-cols-2 lg:grid-cols-5 lg:gap-x-[15px] lg:pt-[130px]">
           {BELIEFS.map((text, index) => (
-            <Appear as="li" key={text} delay={index * 0.06} y={40} spring={0.5} bounce={0} amount={0.1} whileHover={{ y: -12, scale: 1.04, transition: { type: 'spring', duration: 0.4, bounce: 0.2 } }} className="flex max-w-[500px] flex-col gap-8">
-              <span className="font-fxclash text-[40px] font-semibold leading-none text-[#D8F4FF]">{String(index + 1).padStart(2, '0')}</span>
-              <span className="h-px w-full bg-white/15" aria-hidden="true" />
-              <p className="font-fxdisplay text-xl font-medium leading-[1.4] text-white">{text}</p>
-            </Appear>
+            <BeliefItem key={text} text={text} index={index} />
           ))}
         </ol>
       </div>

@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { m, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Appear, CountUp, RevealHeading, WipeText } from '../fx'
@@ -19,13 +19,13 @@ export function HomeHero() {
     <>
       <section
         id="top"
-        className="relative isolate flex min-h-[max(100svh,640px)] flex-col overflow-hidden"
+        className="relative isolate flex min-h-[max(100svh,640px)] flex-col justify-center overflow-hidden"
         style={{ background: 'linear-gradient(180deg, rgb(4,12,35) 0%, rgb(9,29,71) 34%, rgb(20,53,124) 62%, rgb(42,96,205) 84%, rgb(113,171,248) 100%)' }}
       >
         <img src={img('heroPoster')} alt="" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" decoding="async" />
         {reduced ? null : <video className="absolute inset-0 h-full w-full object-cover" src={HERO_VIDEO} poster={img('heroPoster')} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />}
         <div className="absolute inset-0" aria-hidden="true" style={{ background: 'linear-gradient(0deg, rgba(13,43,133,0.78) -15%, rgba(13,43,133,0.48) 29.74%, rgba(255,255,255,0.3) 75%, rgba(255,255,255,0.1) 100%)' }} />
-        <div className="relative z-10 px-5 pb-16 pt-[120px] sm:px-10 sm:pt-[150px] lg:pl-[clamp(40px,10.67vw,160px)] lg:pr-[60px]">
+        <div className="relative z-10 px-6 py-[120px] sm:px-14 lg:pl-[clamp(64px,12vw,200px)] lg:pr-[60px]">
           <div className="flex max-w-[1058px] flex-col gap-[30px] pt-[30px]">
             <Appear y={16} duration={0.9} delay={0.1} className="w-fit">
               <span className="inline-flex items-center gap-2 rounded-full border-[0.8px] border-white/[0.16] bg-white/30 py-[6.4px] pl-[9.6px] pr-[12.8px] font-fxbody text-[clamp(0.8rem,1.07vw,16px)] leading-normal tracking-[-0.005em] text-[rgba(13,43,133,0.8)] backdrop-blur-sm">
@@ -168,17 +168,35 @@ const PILLARS = [
   { title: 'Corporate Wellbeing Department', description: 'A dedicated department focusing on employee welfare, work-life harmony, and meaningful collegial relationships. Operating as the link between goodwill and governance, CWD ensures the spirit of our Mother Policy shapes everyday interactions and organizational decisions, keeping our people-first philosophy at the center of our working environment.', background: 'rgb(36,89,201)', color: '#fff' },
 ]
 
+/** Where the stacking cards pin: the vertical middle of the screen (never closer than 120px to the top). */
+function useCentreTop(cardHeight = 400, min = 120) {
+  const [top, setTop] = useState(min)
+  useEffect(() => {
+    const update = () => setTop(Math.max(min, Math.round((window.innerHeight - cardHeight) / 2)))
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [cardHeight, min])
+  return top
+}
+
 export function PillarsSection() {
+  const pinTop = useCentreTop()
+  // The text box is 392px tall and pins on the exact vertical middle of the screen.
+  const textTop = useCentreTop(392, 96)
   return (
     <section className="bg-white px-5 pb-16 pt-16 sm:px-10 lg:pb-20 lg:pt-24">
-      <div className="mx-auto flex max-w-[1120px] flex-col gap-12 lg:flex-row lg:gap-16 lg:px-10">
-        <div className="flex w-full flex-col gap-[50px] lg:sticky lg:top-[120px] lg:w-[488px] lg:shrink-0 lg:self-start">
-          <RevealHeading parts={[{ s: 'Pillars of', c: 'font-semibold text-[#0097FC]' }, '\n', { a: 'Our Vision' }]} accentClassName="tracking-normal text-[rgb(13,43,133)]" className={h2} />
-          <Appear delay={0.15} className="font-fxbody text-[clamp(1rem,1.47vw,22px)] leading-[1.6] text-[#030A1F]">
-            <p>Infolks Group’s approach to business goes beyond its services and day-to-day operations. The group prioritises how it treats employees, the opportunities they receive, and the support available to them at work.</p>
-          </Appear>
+      <div className="mx-auto flex max-w-[1120px] flex-col gap-12 lg:flex-row lg:items-stretch lg:gap-16 lg:px-10">
+        {/* The text column is as tall as the card column; its content pins in a box the same height as a card, so both stay on one centre line. */}
+        <div className="w-full lg:w-[488px] lg:shrink-0">
+          <div className="flex flex-col gap-[50px] lg:sticky lg:h-[392px] lg:justify-center" style={{ top: textTop }}>
+            <RevealHeading parts={[{ s: 'Pillars of', c: 'font-semibold text-[#0097FC]' }, '\n', { a: 'Our Vision' }]} accentClassName="tracking-normal text-[rgb(13,43,133)]" className={h2} />
+            <Appear delay={0.15} className="font-fxbody text-[clamp(1rem,1.47vw,22px)] leading-[1.6] text-[#030A1F]">
+              <p>Infolks Group’s approach to business goes beyond its services and day-to-day operations. The group prioritises how it treats employees, the opportunities they receive, and the support available to them at work.</p>
+            </Appear>
+          </div>
         </div>
-        <div className="w-full lg:w-[488px]"><PillarBlocks items={PILLARS} stickyTop={120} scrollGap={80} /></div>
+        <div className="w-full lg:w-[488px]"><PillarBlocks items={PILLARS} stickyTop={pinTop} scrollGap={80} /></div>
       </div>
     </section>
   )

@@ -6,6 +6,16 @@ import { useReducedMotion } from 'framer-motion'
 const SHAPES = [[450, 400, 30], [360, 460, 140], [430, 400, 0], [380, 430, 170], [470, 400, 60], [390, 450, 120]]
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
+function Arrow({ dir }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={dir < 0 ? { transform: 'scaleX(-1)' } : undefined}>
+      <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" />
+    </svg>
+  )
+}
+
+Arrow.propTypes = { dir: PropTypes.number.isRequired }
+
 /** Port of the design's "Moments Gallery": an auto-scrolling, staggered photo strip; hovering a photo opens its details. */
 export function MomentsGallery({ items, speed = 40, size = 1, gap = 28, radius = 14, tint = 0.94, accent = 'rgb(13, 43, 133)' }) {
   const reduce = useReducedMotion()
@@ -13,6 +23,8 @@ export function MomentsGallery({ items, speed = 40, size = 1, gap = 28, radius =
   const hold = useRef(false)
   const [active, setActive] = useState(null)
   const [paused, setPaused] = useState(false)
+  const posRef = useRef(0)
+  const goal = useRef(null)
   const loop = !reduce && items.length > 1
   const copies = loop ? 3 : 1
 
@@ -21,19 +33,33 @@ export function MomentsGallery({ items, speed = 40, size = 1, gap = 28, radius =
     if (!el || !loop) return undefined
     let frame = 0
     let last = performance.now()
-    let pos = el.scrollLeft
+    const spanOf = () => {
+      const first = el.children[0]
+      const next = el.children[items.length]
+      return first && next ? next.offsetLeft - first.offsetLeft : 0
+    }
+    // start on the middle copy so the left arrow has room too
+    let pos = el.scrollLeft || spanOf()
+    el.scrollLeft = pos
     const tick = (now) => {
       const dt = Math.min(now - last, 60) / 1000
       last = now
-      const first = el.children[0]
-      const next = el.children[items.length]
-      const span = first && next ? next.offsetLeft - first.offsetLeft : 0
-      if (Math.abs(el.scrollLeft - pos) > 2) pos = el.scrollLeft
-      if (!paused && !hold.current) {
+      const span = spanOf()
+      if (goal.current === null && Math.abs(el.scrollLeft - pos) > 2) pos = el.scrollLeft // dragged or swiped
+      if (goal.current !== null) {
+        // arrow click: ease towards the target
+        const d = goal.current - pos
+        pos += d * Math.min(1, dt * 7)
+        if (Math.abs(d) < 0.5) { pos = goal.current; goal.current = null }
+      } else if (!paused && !hold.current) {
         pos += speed * dt
-        if (span && pos >= span) pos -= span
-        el.scrollLeft = pos
       }
+      if (span) {
+        if (pos >= span * 2) { pos -= span; if (goal.current !== null) goal.current -= span }
+        if (pos < span * 0.5) { pos += span; if (goal.current !== null) goal.current += span }
+      }
+      el.scrollLeft = pos
+      posRef.current = pos
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
@@ -41,9 +67,14 @@ export function MomentsGallery({ items, speed = 40, size = 1, gap = 28, radius =
   }, [loop, paused, speed, items.length, size, gap])
 
   const release = () => { hold.current = false; setActive(null) }
-  const move = (dir) => track.current?.scrollBy({ left: dir * 420 * size, behavior: reduce ? 'auto' : 'smooth' })
+  const move = (dir) => {
+    const step = dir * 420 * size
+    if (loop) goal.current = (goal.current !== null ? goal.current : posRef.current) + step
+    else track.current?.scrollBy({ left: step, behavior: reduce ? 'auto' : 'smooth' })
+  }
   const body = { fontFamily: '"DM Sans", sans-serif', fontSize: 15, lineHeight: '1.45em', color: '#fff', margin: 0 }
-  const button = 'flex h-11 min-w-11 items-center justify-center rounded-full border border-[rgba(13,43,133,0.25)] bg-white px-4 font-fxbody text-sm transition hover:bg-[rgb(13,43,133)] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-fx-blue'
+  // Same plain pill buttons as the design: 44px high, white, thin navy border, text arrows, no hover fill.
+  const button = 'flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[rgba(13,43,133,0.25)] bg-white p-0 text-[rgb(13,43,133)] focus:outline-none focus-visible:ring-2 focus-visible:ring-fx-blue'
 
   return (
     <div className="flex w-full flex-col gap-6" onMouseEnter={() => setPaused(false)}>
@@ -87,9 +118,9 @@ export function MomentsGallery({ items, speed = 40, size = 1, gap = 28, radius =
           )
         }))}
       </div>
-      <div className="flex justify-center gap-2.5">
-        <button type="button" className={button} style={{ color: accent }} onClick={() => move(-1)} aria-label="Previous photos">←</button>
-        <button type="button" className={button} style={{ color: accent }} onClick={() => move(1)} aria-label="Next photos">→</button>
+      <div className="flex justify-center gap-3">
+        <button type="button" className={button} onClick={() => move(-1)} aria-label="Previous photos"><Arrow dir={-1} /></button>
+        <button type="button" className={button} onClick={() => move(1)} aria-label="Next photos"><Arrow dir={1} /></button>
       </div>
     </div>
   )

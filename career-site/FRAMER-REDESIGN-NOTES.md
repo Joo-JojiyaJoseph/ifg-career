@@ -41,3 +41,16 @@ Notes
 - What Matters To Us: heading pinned at 100px; belief cards appear with the design's spring (0.5s, delays 0.06s apart); background photo at 18% opacity.
 - Glance photo keeps rounded corners while it grows (frame clips with radius).
 - Footer social icons are line icons in 52px frosted circles, with the real social links from the design.
+
+## Update 5
+- Navbar hides while scrolling down and returns on scroll up (or at the top of the page).
+- Mission / Vision headings pin at the vertical centre of the screen; once the card has passed, the section scrolls up normally.
+- Icons now match the design: Arrow Up Right (2px stroke) in buttons and the Phosphor line icons for Instagram, LinkedIn, YouTube, Facebook and X.
+
+## Update 6
+- Reverted the centred pin on the Mission / Vision headings (back to the design's 337px).
+- "Pillars of Our Vision" left text now stays vertically centred while the pillar cards stack; when the cards finish, the section scrolls up.
+- Pillar cards now pin at the vertical centre of the screen (was 120px from the top).
+- Pillars: text column and card column share one centre line, and release together at the end of the section.
+- Pillars left text pins on the exact vertical centre of the screen.
+- About 'Our Journey': the pinned stage now covers the full screen height, so the section above no longer shows at the top.

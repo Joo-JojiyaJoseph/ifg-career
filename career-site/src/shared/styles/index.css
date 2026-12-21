@@ -8,6 +8,12 @@
     @apply bg-brand-50 font-sans text-text antialiased;
   }
 
+  /* Sections that slide in from the side must never add a horizontal scrollbar (clip, unlike hidden, keeps sticky working). */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   h1,
   h2,
   h3 {
