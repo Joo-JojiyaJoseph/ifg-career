@@ -16,7 +16,8 @@ import { Select } from '@shared/ui/Select'
 import { Checkbox } from '@shared/ui/Input'
 import { FilterPanel } from '@shared/ui/FilterPanel'
 import { useSlashFocus } from '@shared/hooks/useSlashFocus'
-import { Appear, PillButton, RevealHeading } from '../framer/fx'
+import { PillButton, RevealHeading } from '../framer/fx'
+import { JobsHero } from '../framer/jobs/JobsHero'
 import { FxJobCard } from '../framer/jobs/FxJobCard'
 import { isInternship } from '../framer/jobs/isInternship'
 import { fetchEntities, fetchPublicJobs, fetchPublicJob, fetchPublicMeta } from './api'
@@ -102,14 +103,9 @@ export function JobSearchPage() {
 
   return (
     <>
-      <section className="bg-[linear-gradient(160deg,#0D2B85_0%,#08195A_100%)] px-5 pb-[90px] pt-[150px] text-center text-white sm:px-10">
-        <Appear as="h1" y={30} duration={1} className="mx-auto m-0 max-w-[1000px] font-fx text-[clamp(2.5rem,4.27vw,64px)] font-semibold leading-[1.05] tracking-[-0.03em]">
-          Find Your Place at <span className="font-fxserif font-normal italic tracking-normal text-[#0097FC]">Infolks Group</span>
-        </Appear>
-        <Appear delay={0.2}><p className="mx-auto mt-5 max-w-[640px] font-fxbody text-lg leading-[1.6] text-[#D5DEFF]">Discover different roles, put your skills into action, and find an opportunity that matches your career interests.</p></Appear>
-      </section>
+      <JobsHero targetId="open-positions" />
 
-      <section className="bg-white px-5 pb-[104px] pt-[88px] sm:px-10 xl:px-[clamp(40px,11.33vw,170px)]" aria-label="Open positions">
+      <section id="open-positions" className="bg-white px-5 pb-[104px] pt-[88px] sm:px-10 xl:px-[clamp(40px,11.33vw,170px)]" aria-label="Open positions">
         <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-8">
           <div>
             <RevealHeading parts={[{ s: 'Explore ', c: 'tracking-[-0.03em]' }, { a: 'Open Positions' }]} accentClassName="text-[#0097FC]" className="font-fx text-[clamp(2rem,3.2vw,48px)] font-semibold text-[rgb(13,43,133)]" />
@@ -126,11 +122,11 @@ export function JobSearchPage() {
             <aside className="lg:sticky lg:top-28 lg:self-start" aria-label="Refine your search">
               <div className="flex flex-col gap-[22px] rounded-[20px] border border-[rgb(227,232,244)] bg-white p-[26px]">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="m-0 font-fx text-xl font-medium text-[rgb(15,23,42)]">Refine Your Search</h3>
+                  <h3 className="m-0 font-fx text-xl font-semibold text-[rgb(15,23,42)]">Refine Your Search</h3>
                   <button type="button" onClick={clearAll} className="font-fxbody text-sm font-semibold text-[#0097FC] focus:outline-none focus-visible:underline">Clear All</button>
                 </div>
                 <fieldset className="m-0 border-0 p-0">
-                  <legend className="p-0 font-fx text-base font-medium text-[rgb(15,23,42)]">Company / Entity</legend>
+                  <legend className="p-0 font-fx text-base font-semibold text-[rgb(15,23,42)]">Company / Entity</legend>
                   <p className="m-0 mt-1 font-fxbody text-[13px] text-[rgb(100,112,140)]">Choose the entity you would like to explore.</p>
                   <ul className="m-0 mt-3 flex list-none flex-col gap-1 p-0" aria-label="Filter by company">
                     {entityNames.map((name) => {
@@ -143,7 +139,7 @@ export function JobSearchPage() {
                 </fieldset>
                 {departments.length ? (
                   <fieldset className="m-0 border-0 border-t border-[rgb(227,232,244)] p-0 pt-[22px]">
-                    <legend className="float-left w-full p-0 font-fx text-base font-medium text-[rgb(15,23,42)]">Department</legend>
+                    <legend className="float-left w-full p-0 font-fx text-base font-semibold text-[rgb(15,23,42)]">Department</legend>
                     <p className="m-0 mt-1 clear-both font-fxbody text-[13px] text-[rgb(100,112,140)]">Find opportunities based on your area of interest.</p>
                     <ul className="m-0 mt-3 flex max-h-56 list-none flex-col gap-1 overflow-auto p-0">
                       {departments.map((department) => <li key={department.id}><CheckOption active={filters.department === String(department.id)} onClick={() => update({ department: filters.department === String(department.id) ? '' : String(department.id), team: '' })} label={department.name} /></li>)}
@@ -151,7 +147,7 @@ export function JobSearchPage() {
                   </fieldset>
                 ) : null}
                 <fieldset className="m-0 border-0 border-t border-[rgb(227,232,244)] p-0 pt-[22px]">
-                  <legend className="p-0 font-fx text-base font-medium text-[rgb(15,23,42)]">Job Type</legend>
+                  <legend className="p-0 font-fx text-base font-semibold text-[rgb(15,23,42)]">Job Type</legend>
                   <ul className="m-0 mt-3 flex list-none flex-col gap-1 p-0">
                     <li><CheckOption active={typeFilter === 'full-time'} onClick={() => toggleType('full-time')} label="Full-time" /></li>
                     <li><CheckOption active={typeFilter === 'internship'} onClick={() => toggleType('internship')} label="Internship" /></li>
@@ -168,7 +164,7 @@ export function JobSearchPage() {
             <div className="flex min-w-0 flex-col gap-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <h2 className="m-0 font-fx text-[28px] font-medium leading-[1.2] text-[rgb(15,23,42)]">Current Openings</h2>
+                  <h2 className="m-0 font-fx text-[28px] font-semibold leading-[1.2] text-[rgb(15,23,42)]">Current Openings</h2>
                   <p className="m-0 font-fxbody text-[15px] text-[rgb(100,112,140)]">Explore the positions currently available across our companies.</p>
                   <div className="font-fxbody text-[15px] font-medium text-[rgb(100,112,140)]"><ResultCount count={total} noun="opportunities" /></div>
                 </div>
@@ -192,15 +188,15 @@ export function JobSearchPage() {
               ) : null}
 
               {fullTime.length ? (
-                <div className="flex flex-col gap-5">
-                  <h3 className="m-0 font-fx text-[22px] font-semibold text-[rgb(15,23,42)]">Full-time Openings</h3>
-                  <div className="grid gap-5 md:grid-cols-2">{fullTime.map((job) => <FxJobCard key={job.public_id} job={job} onHover={() => prefetch(job)} />)}</div>
+                <div className="flex flex-col gap-[18px]">
+                  <h3 className="m-0 font-fx text-2xl font-semibold tracking-[-0.02em] text-[rgb(15,23,42)]">Full-time Openings</h3>
+                  <div className="grid gap-6 md:grid-cols-2">{fullTime.map((job, index) => <FxJobCard key={job.public_id} job={job} index={index} onHover={() => prefetch(job)} />)}</div>
                 </div>
               ) : null}
               {interns.length ? (
-                <div className="flex flex-col gap-5">
-                  <h3 className="m-0 font-fx text-[22px] font-semibold text-[rgb(15,23,42)]">Internships</h3>
-                  <div className="grid gap-6 md:grid-cols-2">{interns.map((job) => <FxJobCard key={job.public_id} job={job} onHover={() => prefetch(job)} />)}</div>
+                <div className="flex flex-col gap-[18px]">
+                  <h3 className="m-0 font-fx text-2xl font-semibold tracking-[-0.02em] text-[rgb(15,23,42)]">Internships</h3>
+                  <div className="grid gap-6 md:grid-cols-2">{interns.map((job, index) => <FxJobCard key={job.public_id} job={job} index={fullTime.length + index} onHover={() => prefetch(job)} />)}</div>
                 </div>
               ) : null}
               {list.hasNextPage ? (

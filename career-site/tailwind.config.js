@@ -8,6 +8,9 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
+      keyframes: {
+        "scroll-dot": { "0%": { transform: "translateY(0)", opacity: "1" }, "70%": { transform: "translateY(10px)", opacity: "0" }, "100%": { opacity: "0" } },
+      },
       colors: {
         // Design tokens from the Infolks Group website design.
         fx: {

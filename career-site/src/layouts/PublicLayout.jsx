@@ -20,7 +20,7 @@ import { QuickApplyProvider } from '../features/apply/QuickApplyDialog'
 import { useQuickApply } from '../features/apply/quickApplyContext'
 
 /** Pages that start with a full-bleed hero under the floating navigation; every other page gets space above its content. */
-const heroPages = ['/', '/about-us', '/our-culture', '/career', '/contact-us', '/jobs']
+const heroPages = ['/', '/about-us', '/our-culture', '/career', '/contact-us', '/jobs', '/profile']
 const hasHero = (pathname) => heroPages.includes(pathname) || /^\/jobs\/[^/]+$/.test(pathname)
 
 export function PublicLayout() {

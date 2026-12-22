@@ -308,15 +308,15 @@ const ENTITIES = [
 ]
 
 /** The four companies, as cards. Also used on the Career page. */
-export function EntitiesGrid({ title = true }) {
+export function EntitiesGrid({ title = true, wide = false }) {
   return (
-    <section className={`bg-white px-5 sm:px-10 ${title ? 'pb-20 pt-24' : 'pb-16 pt-10'}`}>
-      <div className="mx-auto flex max-w-[1040px] flex-col gap-[72px]">
+    <section className={`px-5 sm:px-10 ${wide ? 'bg-white pb-[110px] pt-0 lg:px-20' : `bg-white ${title ? 'pb-20 pt-24' : 'pb-16 pt-10'}`}`}>
+      <div className={`mx-auto flex flex-col gap-[72px] ${wide ? 'max-w-[1340px]' : 'max-w-[1040px]'}`}>
         {title ? <RevealHeading slide parts={[{ s: 'Our ', c: 'font-semibold text-[rgb(13,43,133)]' }, { a: 'Entities.' }]} accentClassName="tracking-normal text-[#0097FC]" className={`${h2} text-center`} /> : null}
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className={`grid sm:grid-cols-2 lg:grid-cols-4 ${wide ? 'gap-5' : 'gap-4'}`}>
           {ENTITIES.map((entity, index) => (
             <Appear as="li" key={entity.slug} delay={index * 0.1} y={30} className="flex items-end">
-              <EntityTile entity={entity} />
+              <EntityTile entity={entity} wide={wide} />
             </Appear>
           ))}
         </ul>
@@ -325,7 +325,7 @@ export function EntitiesGrid({ title = true }) {
   )
 }
 
-EntitiesGrid.propTypes = { title: PropTypes.bool }
+EntitiesGrid.propTypes = { title: PropTypes.bool, wide: PropTypes.bool }
 
 /**
  * The design's scroll-linked "style transform" on the photo: as it scrolls into view it grows from 60% to 110% and
@@ -352,9 +352,9 @@ const TILE_SPRING = 'duration-[600ms] ease-[cubic-bezier(0.34,1.2,0.64,1)]'
  * One company card. On hover (as in the design) a coloured oval swells out from the lower left until it floods the card,
  * the logo swaps to its white version, the text turns light, the card grows upward a little and the Explore pill turns white.
  */
-function EntityTile({ entity }) {
+function EntityTile({ entity, wide = false }) {
   return (
-    <div className={`group relative isolate w-full overflow-hidden rounded-[22px] border border-[rgba(23,23,23,0.06)] bg-white px-7 pb-8 pt-8 text-center shadow-[0_1px_2px_rgba(23,23,23,0.05)] transition-[margin,padding,background-color] hover:-mt-[15px] hover:bg-[var(--tile)] hover:pt-[47px] focus-within:-mt-[15px] focus-within:bg-[var(--tile)] focus-within:pt-[47px] ${TILE_SPRING} min-h-[464px] flex flex-col items-center`} style={{ '--tile': entity.fill }}>
+    <div className={`group relative isolate w-full overflow-hidden rounded-[22px] border border-[rgba(23,23,23,0.06)] bg-white px-7 pb-8 pt-8 text-center shadow-[0_1px_2px_rgba(23,23,23,0.05)] transition-[margin,padding,background-color] hover:-mt-[15px] hover:bg-[var(--tile)] hover:pt-[47px] focus-within:-mt-[15px] focus-within:bg-[var(--tile)] focus-within:pt-[47px] ${TILE_SPRING} ${wide ? 'min-h-[380px]' : 'min-h-[464px]'} flex flex-col items-center`} style={{ '--tile': entity.fill }}>
       <span
         className={`absolute -z-10 rounded-full transition-all left-[-148px] top-[347px] h-[130px] w-[136px] group-hover:left-[-256px] group-hover:top-[-220px] group-hover:h-[940px] group-hover:w-[760px] group-focus-within:left-[-256px] group-focus-within:top-[-220px] group-focus-within:h-[940px] group-focus-within:w-[760px] ${TILE_SPRING}`}
         style={{ background: entity.hover }}
@@ -375,4 +375,4 @@ function EntityTile({ entity }) {
   )
 }
 
-EntityTile.propTypes = { entity: PropTypes.object.isRequired }
+EntityTile.propTypes = { entity: PropTypes.object.isRequired, wide: PropTypes.bool }

@@ -65,3 +65,6 @@ export function img(name) {
 
 /** The hero's looping skyline video (muted, autoplay). */
 export const HERO_VIDEO = import.meta.env?.VITE_FRAMER_VIDEO ?? 'https://framerusercontent.com/assets/PYFiFkHFWeGiF7hSwqmB29HQE.mp4'
+
+/** The Career page hero's looping "typing on a laptop" video (muted, autoplay). */
+export const CAREER_VIDEO = import.meta.env?.VITE_FRAMER_CAREER_VIDEO ?? 'https://framerusercontent.com/assets/bPYsKEmaZi27Ws6CeHufIJo6OEk.mp4'

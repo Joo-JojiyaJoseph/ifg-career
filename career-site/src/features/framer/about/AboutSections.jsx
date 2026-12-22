@@ -13,13 +13,13 @@ const h2 = 'font-fx text-[clamp(2.25rem,3.74vw,56px)] leading-[1.15] tracking-[-
 export function AboutHero() {
   const reduced = useReducedMotion()
   return (
-    <section className="relative isolate flex min-h-[max(100svh,640px)] items-center overflow-hidden bg-[#001e40] px-6 py-[120px] text-white sm:px-14 lg:pl-[clamp(64px,12vw,200px)] lg:pr-[60px]">
+    <section className="relative isolate flex min-h-[max(100svh,640px)] items-center justify-center overflow-hidden bg-[#001e40] px-6 py-[120px] text-center text-white sm:px-14">
       <img src={img('aboutHero')} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" fetchPriority="high" decoding="async" />
       {reduced ? null : <video className="absolute inset-0 -z-20 h-full w-full object-cover" src={HERO_VIDEO} poster={img('aboutHero')} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />}
       <div className="absolute inset-0 -z-10 bg-[rgba(0,30,64,0.7)]" aria-hidden="true" />
-      <div className="w-full">
-        <div className="flex w-min flex-col gap-3.5">
-          <div className="flex flex-col gap-3">
+      <div className="flex w-full justify-center">
+        <div className="flex max-w-full flex-col items-center gap-3.5">
+          <div className="flex flex-col items-center gap-3">
             <Appear y={30}>
               <h1 className="font-fx text-[clamp(2.75rem,5.2vw,78px)] font-bold uppercase leading-[0.98] tracking-[-0.045em] whitespace-nowrap">About Us</h1>
             </Appear>
@@ -27,7 +27,7 @@ export function AboutHero() {
               <p className="font-fxbody text-[clamp(1.05rem,1.47vw,22px)] leading-[1.6]">From a small beginning in Kerala to a group of specialised businesses.</p>
             </Appear>
           </div>
-          <Appear delay={0.35} className="flex items-center gap-[18px] pt-[22px]">
+          <Appear delay={0.35} className="flex items-center gap-[18px] pt-[22px] text-left">
             <span className="h-[52px] w-0.5 shrink-0 bg-[#0097FC]" aria-hidden="true" />
             <div className="flex flex-col gap-1 whitespace-nowrap">
               <p className="font-fxbody text-sm font-semibold uppercase leading-[1.4] tracking-[0.24em] text-[rgb(159,211,255)]">Infolks Group</p>

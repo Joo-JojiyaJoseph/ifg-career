@@ -1,20 +1,20 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
-  ArrowLeftIcon,
+  AcademicCapIcon,
   ArrowRightIcon,
+  BriefcaseIcon,
+  CheckIcon,
   ArrowTopRightOnSquareIcon,
   BuildingOffice2Icon,
   CalendarDaysIcon,
   CheckCircleIcon,
   ClockIcon,
   InformationCircleIcon,
-  LinkIcon,
   MapPinIcon,
   SparklesIcon,
-  UserGroupIcon,
 } from '@heroicons/react/24/outline'
 import { EntityLogo } from '@shared/ui/BrandLogo'
 import { StatusBadge } from '@shared/ui/Badge'
@@ -26,7 +26,8 @@ import { formatDate } from '@shared/lib/formatDate'
 import { useCandidateAuth } from '../auth/AuthProvider'
 import { startGoogleSignIn } from '../auth/api'
 import { useQuickApply } from '../apply/quickApplyContext'
-import { RevealHeading } from '../framer/fx'
+import { Appear } from '../framer/fx'
+import { ScrollHint } from '../framer/jobs/JobsHero'
 import { fetchPublicJob, publicIdFromParam } from './api'
 
 /** "12 days left", "1 day left", "Closes today", or null when the role has no deadline. */
@@ -117,84 +118,108 @@ export function JobDetailPage() {
     toast.push({ tone: 'success', message: 'Link copied' })
   }
 
-  const facts = [
+  const isIntern = job.level?.value === 'internship'
+  const pills = [
+    { label: job.department?.name, icon: BuildingOffice2Icon },
+    { label: isIntern ? 'Internship' : 'Full-time', icon: BriefcaseIcon },
+    { label: job.level?.label || job.experience_level, icon: AcademicCapIcon },
+    { label: job.location, icon: MapPinIcon },
+  ].filter((pill) => pill.label).slice(0, 4)
+  const overview = [
     { label: 'Department', value: job.department?.name, icon: BuildingOffice2Icon },
-    { label: 'Team', value: job.team?.name, icon: UserGroupIcon },
+    { label: 'Job type', value: isIntern ? 'Internship' : 'Full-time', icon: BriefcaseIcon },
+    { label: 'Experience', value: job.level?.label, icon: AcademicCapIcon },
     { label: 'Location', value: job.location, icon: MapPinIcon },
-    { label: 'Posted', value: formatDate(job.posted_at), icon: CalendarDaysIcon },
-    { label: 'Last date to apply', value: job.last_date_to_apply ? formatDate(job.last_date_to_apply) : null, icon: ClockIcon },
+    { label: 'Posted', value: job.posted_at ? formatDate(job.posted_at) : null, icon: CalendarDaysIcon },
+    { label: 'Apply before', value: job.last_date_to_apply ? formatDate(job.last_date_to_apply) : null, icon: ClockIcon },
   ].filter((fact) => fact.value)
+  const urgent = typeof job.days_left === 'number' && job.days_left <= 7
+  const closing = typeof job.days_left === 'number' ? (job.days_left === 0 ? 'Applications close today' : `Applications close in ${job.days_left} ${job.days_left === 1 ? 'day' : 'days'}`) : null
 
   return (
     <article className="pb-28 md:pb-0" style={{ '--entity-accent': accent, '--entity-primary': primary }}>
-      <header className="bg-[linear-gradient(160deg,#0D2B85_0%,#08195A_100%)] px-5 pb-12 pt-[130px] text-white sm:px-10">
-        <div className="mx-auto w-full max-w-[1100px]">
-          <Link to="/jobs" viewTransition className="group inline-flex min-h-11 items-center gap-1.5 font-fxbody text-sm text-white/80 transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
-            <ArrowLeftIcon className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true" />
-            All openings
-          </Link>
-          <div className="mt-3 flex flex-wrap items-center gap-4">
-            {job.entity ? <EntityLogo entity={job.entity} size="md" className="!h-[52px] !w-[52px] !rounded-xl !bg-white" /> : null}
-            <span className="font-fxbody text-lg font-semibold text-[#9FD3FF]">{job.entity?.name}</span>
-            <button type="button" onClick={share} className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 font-fxbody text-sm font-medium backdrop-blur transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
-              <LinkIcon className="h-5 w-5" aria-hidden="true" />
-              <span className="sr-only sm:not-sr-only">Copy link</span>
-            </button>
-          </div>
-          <RevealHeading as="h1" onMount parts={[{ s: job.title, c: 'tracking-[-0.03em]' }]} className="mt-5 max-w-4xl font-fx text-[clamp(2.25rem,3.73vw,56px)] font-semibold leading-[1.1] text-white" />
-          {daysLeft(job) ? <p className="m-0 mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-fxbody text-xs font-medium text-[#CFE8FF] ring-1 ring-white/20">Hiring now · {daysLeft(job)}</p> : null}
-          <dl className="m-0 mt-8 flex flex-wrap gap-x-10 gap-y-5">
-            {facts.map((fact) => (
-              <div key={fact.label} className="min-w-0">
-                <dt className="font-fxbody text-[11px] font-medium uppercase tracking-[0.14em] text-[#7FB0FF]">{fact.label}</dt>
-                <dd className="m-0 mt-1.5 break-words font-fx text-base font-semibold text-white">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
+      <header className="relative flex min-h-[max(72svh,560px)] flex-col justify-center overflow-hidden bg-[linear-gradient(150deg,#0D2B85_0%,#0A2270_45%,#071A55_100%)] px-5 pb-[100px] pt-[120px] text-white sm:px-10 md:pb-[130px] md:pt-[120px]">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-[140px] -top-[160px] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(0,151,252,0.35),transparent_65%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-[260px] left-[30%] h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,rgba(127,208,255,0.18),transparent_65%)]" />
+        <div className="relative mx-auto w-full max-w-[1180px]">
+          <Appear>
+            <Link to="/jobs" viewTransition className="group inline-flex items-center gap-2 font-fxbody text-sm text-[#B9CBFF] transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              <span className="transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true">←</span>
+              <span>All openings</span>
+              {job.department?.name ? <><span className="opacity-50" aria-hidden="true">/</span><span>{job.department.name}</span></> : null}
+            </Link>
+          </Appear>
+          <Appear delay={0.08} className="mt-[22px] flex items-center gap-3.5">
+            {job.entity ? <EntityLogo entity={job.entity} size="md" className="!h-14 !w-14 !rounded-2xl !bg-white" /> : null}
+            <span className="font-fx text-lg font-semibold text-[#E3EAFF]">{job.entity?.name}</span>
+          </Appear>
+          <Appear as="h1" delay={0.16} y={22} className="m-0 mt-5 max-w-[820px] font-fx text-[clamp(2.4rem,4vw,60px)] font-semibold leading-[1.04] tracking-[-0.035em] text-white">{job.title}</Appear>
+          <Appear delay={0.24}>
+            <ul className="m-0 mt-6 flex list-none flex-wrap gap-2.5 p-0">
+              {pills.map(({ label, icon: Icon }) => (
+                <li key={label} className="inline-flex items-center gap-2 rounded-full border border-white/[0.16] bg-white/[0.08] px-3.5 py-2 font-fxbody text-sm text-white backdrop-blur-md">
+                  <Icon className="h-4 w-4 text-[#7FD0FF]" aria-hidden="true" />{label}
+                </li>
+              ))}
+            </ul>
+          </Appear>
+          <Appear delay={0.32} className="mt-8 flex flex-wrap items-center gap-3.5">
+            <HeroApply job={job} candidate={candidate} loading={loading} />
+            <button type="button" onClick={share} className="inline-flex items-center rounded-full border-[1.5px] border-white/40 bg-transparent px-6 py-3.5 font-fx text-[15px] font-semibold text-white transition duration-300 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Share job</button>
+            <span className="font-fxbody text-sm text-[#B9CBFF]">Posted {job.posted_at ? formatDate(job.posted_at) : ''}{job.last_date_to_apply ? <> · Apply before <b className="text-white">{formatDate(job.last_date_to_apply)}</b></> : null}</span>
+          </Appear>
         </div>
+        <ScrollHint label="Scroll for details" targetId="job-body" />
       </header>
 
-      <div className="mx-auto w-full max-w-[1020px] px-5 pb-24 pt-12 sm:px-10 lg:px-0">
-        <DetailBlock title="About the Role">{job.summary}</DetailBlock>
-        <DetailBlock title="Qualification" list>{job.qualification}</DetailBlock>
-        {job.skills?.length ? (
-          <DetailBlock title="Skills and Competencies">
-            <ul className="m-0 flex list-none flex-wrap gap-3 p-0">
-              {job.skills.map((skill) => <li key={skill.slug} className="rounded-full border border-[rgb(13,43,133)]/10 bg-[rgb(244,248,255)] px-[17px] py-2 font-fxbody text-sm font-semibold text-[rgb(13,43,133)]">{skill.name}</li>)}
-            </ul>
-          </DetailBlock>
-        ) : null}
-        <DetailBlock title="Experience" list>{job.experience}</DetailBlock>
+      <div id="job-body" className="mx-auto flex w-full max-w-[1260px] flex-col gap-10 px-5 pb-[104px] pt-6 sm:px-10 lg:flex-row lg:gap-14">
+        <div className="min-w-0 flex-1">
+          <Section title="About the Role">{job.summary ? <p className="m-0 whitespace-pre-line font-fxbody text-[17px] leading-[1.7] text-[#0B1A44]">{job.summary}</p> : null}</Section>
+          {job.responsibilities ? <Section title="Responsibilities"><Bullets text={job.responsibilities} /></Section> : null}
+          {job.qualification ? <Section title="Qualification"><Bullets text={job.qualification} /></Section> : null}
+          {job.skills?.length ? (
+            <Section title="Skills and Competencies">
+              <ul className="m-0 flex list-none flex-wrap gap-2.5 p-0">
+                {job.skills.map((skill) => <li key={skill.slug} className="rounded-full border border-[#E3E8F4] bg-[#F4F7FD] px-4 py-2 font-fxbody text-sm font-semibold text-[#0D2B85]">{skill.name}</li>)}
+              </ul>
+            </Section>
+          ) : null}
+          {job.experience ? <Section title="Experience"><Bullets text={job.experience} /></Section> : null}
 
-        <section className="mt-10 flex flex-col items-start justify-between gap-6 rounded-[28px] bg-[linear-gradient(135deg,#0D2B85_0%,#08195A_100%)] p-8 text-white sm:flex-row sm:items-center sm:px-12" aria-label="Apply for this role">
-          <div>
-            <h2 className="m-0 font-fx text-[clamp(1.75rem,2.4vw,36px)] font-semibold tracking-[-0.03em]">Interested in this <span className="font-fxserif font-normal italic tracking-normal text-[#0097FC]">Position?</span></h2>
-            <p className="m-0 mt-2 font-fxbody text-[13px] text-white/85">Review the details above, then share your application.</p>
+          <Appear as="section" className="mt-10 flex flex-col items-start justify-between gap-6 rounded-[28px] bg-[linear-gradient(135deg,#0D2B85_0%,#08195A_100%)] p-8 text-white sm:flex-row sm:items-center sm:px-12" aria-label="Apply for this role">
+            <div>
+              <h2 className="m-0 font-fx text-[clamp(1.75rem,2.4vw,36px)] font-semibold tracking-[-0.03em]">Interested in this <span className="font-fxserif font-normal italic tracking-normal text-[#0097FC]">Position?</span></h2>
+              <p className="m-0 mt-2 font-fxbody text-[13px] text-white/85">Review the details above, then share your application.</p>
+            </div>
+            <div className="hidden w-full max-w-[330px] md:block"><ApplyPanel job={job} candidate={candidate} loading={loading} /></div>
+          </Appear>
+
+          {job.why_join_us ? <WhyJoin text={job.why_join_us} /> : null}
+          {job.interview_steps?.length ? <ScrollSteps steps={job.interview_steps} /> : null}
+        </div>
+
+        <aside className="w-full shrink-0 lg:w-[381px]">
+          <div className="flex flex-col gap-4 lg:sticky lg:top-[110px]">
+            <Appear className="rounded-[20px] border border-[#E3E8F4] bg-white p-[22px] shadow-[0_24px_50px_-36px_rgba(13,43,133,0.5)]">
+              <h2 className="m-0 font-fx text-[17px] font-semibold text-[#0B1A44]">Job overview</h2>
+              <dl className="m-0 mt-[18px] grid grid-cols-2 gap-x-3 gap-y-[18px]">
+                {overview.map(({ label, value, icon: Icon }) => (
+                  <div key={label} className="flex min-w-0 items-start gap-2.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F4F7FD] text-[#0D2B85]"><Icon className="h-4 w-4" aria-hidden="true" /></span>
+                    <div className="min-w-0">
+                      <dt className="font-fxbody text-[11px] font-medium uppercase tracking-[0.06em] text-[#5B6787]">{label}</dt>
+                      <dd className="m-0 mt-0.5 break-words font-fx text-sm font-semibold text-[#0B1A44]">{value}</dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+              {closing ? <p className={`m-0 mt-[18px] text-center font-fxbody text-[13px] ${urgent ? 'font-semibold text-[#C0392B]' : 'text-[#5B6787]'}`}>{closing}</p> : null}
+              <button type="button" onClick={share} className="mt-3.5 w-full rounded-xl border border-[#E3E8F4] bg-white px-4 py-3 font-fx text-sm font-semibold text-[#0D2B85] transition duration-300 hover:border-[#0D2B85] hover:bg-[#0D2B85] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0097FC]">Share this job</button>
+            </Appear>
+            <Link to="/jobs" viewTransition className="text-center font-fxbody text-sm font-medium text-[#0D2B85] transition hover:text-[#0097FC]">← Back to all openings</Link>
+            <AboutEntity entity={job.entity} />
           </div>
-          <div className="hidden w-full max-w-[330px] md:block"><ApplyPanel job={job} candidate={candidate} loading={loading} /></div>
-        </section>
-
-        {job.why_join_us ? <WhyJoin text={job.why_join_us} /> : null}
-
-        {job.interview_steps?.length ? (
-          <section className="mt-12 border-t border-[rgb(227,232,244)] pt-10" aria-label="Interview process">
-            <h2 className="m-0 font-fx text-[28px] font-semibold tracking-[-0.03em] text-[rgb(13,43,133)]">How Our Selection Process Works</h2>
-            <ol className="m-0 mt-6 grid list-none grid-cols-1 gap-3.5 p-0 sm:grid-cols-2 lg:grid-cols-5">
-              {job.interview_steps.map((step, index) => {
-                const last = index === job.interview_steps.length - 1
-                return (
-                  <li key={step.name} className={`flex min-h-[240px] flex-col rounded-[20px] border p-5 ${last ? 'border-transparent bg-[linear-gradient(135deg,#0D2B85,#08195A)] text-white' : 'border-[rgb(227,232,244)] bg-white text-[rgb(13,43,133)]'}`}>
-                    <span className="font-fxserif text-[34px] italic leading-none text-[#0097FC]">{String(index + 1).padStart(2, '0')}</span>
-                    <h3 className="m-0 mt-3 font-fx text-lg font-semibold leading-tight">{step.name}</h3>
-                    {step.description ? <p className={`m-0 mt-2 font-fxbody text-[13.5px] leading-[1.55] ${last ? 'text-white/85' : 'text-[rgb(100,112,140)]'}`}>{step.description}</p> : null}
-                  </li>
-                )
-              })}
-            </ol>
-          </section>
-        ) : null}
-
-        <div className="mt-12"><AboutEntity entity={job.entity} /></div>
+        </aside>
       </div>
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-white/60 bg-white/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-glass backdrop-blur-xl md:hidden">
         <ApplyPanel job={job} candidate={candidate} loading={loading} compact />
@@ -203,23 +228,53 @@ export function JobDetailPage() {
   )
 }
 
-/** One section of the role: a navy heading and either a paragraph or (with `list`) bullet points from the text lines. */
-function DetailBlock({ title, list = false, children }) {
+/** The hero's main button: apply (or sign in first), or view the application already made. */
+function HeroApply({ job, candidate, loading }) {
+  const eligibility = candidate ? job.eligibility : null
+  const applied = eligibility?.code === 'already_applied'
+  const blocked = eligibility && eligibility.eligible === false && !applied
+  if (loading || blocked) return null
+  const cls = 'group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-[#0097FC] px-[30px] py-3.5 font-fx text-[15px] font-semibold text-white shadow-[0_10px_26px_-10px_rgba(0,151,252,0.8)] transition duration-300 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2B85]'
+  const shine = <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-full w-1/2 skew-x-[-20deg] bg-white/30 transition-transform duration-700 group-hover:translate-x-[400%]" />
+  if (applied) {
+    return <Link to={eligibility.application?.public_id ? `/my-applications/${eligibility.application.public_id}` : '/my-applications'} className={cls}>{shine}View your application →</Link>
+  }
+  if (candidate) return <Link to={`/jobs/${job.public_id}/apply`} className={cls}>{shine}Apply Now →</Link>
+  return <button type="button" onClick={() => startGoogleSignIn(`/jobs/${job.public_id}/apply`)} className={cls}>{shine}Apply Now →</button>
+}
+
+HeroApply.propTypes = { job: PropTypes.object.isRequired, candidate: PropTypes.object, loading: PropTypes.bool }
+
+/** One section of the role: 24px heading with a small sky-blue bar, divided from the next by a thin line. */
+function Section({ title, children }) {
   if (!children) return null
-  const lines = typeof children === 'string' ? children.split('\n').map((line) => line.trim()).filter(Boolean) : []
   return (
-    <section className="border-b border-[rgb(227,232,244)] py-8 first:pt-0">
-      <h2 className="m-0 font-fx text-[28px] font-semibold tracking-[-0.03em] text-[rgb(13,43,133)]">{title}</h2>
-      {typeof children !== 'string' ? <div className="mt-4">{children}</div> : list && lines.length > 1 ? (
-        <ul className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
-          {lines.map((line) => <li key={line} className="relative pl-[19px] font-fxbody text-base leading-[1.5] text-[#0f172a] before:absolute before:left-0 before:top-[9px] before:h-[5px] before:w-[5px] before:rounded-full before:bg-[#0097FC]">{line.replace(/^[-•]\s*/, '')}</li>)}
-        </ul>
-      ) : <p className="m-0 mt-4 whitespace-pre-line font-fxbody text-[17px] leading-[1.7] text-[#0f172a]">{children}</p>}
+    <section className="border-b border-[#E3E8F4] py-[30px] first:pt-[30px]">
+      <h2 className="m-0 mb-4 flex items-center gap-2.5 font-fx text-2xl font-semibold tracking-[-0.02em] text-[#0B1A44]"><span className="h-[22px] w-1 rounded-sm bg-[#0097FC]" aria-hidden="true" />{title}</h2>
+      {children}
     </section>
   )
 }
 
-DetailBlock.propTypes = { title: PropTypes.string.isRequired, list: PropTypes.bool, children: PropTypes.node }
+Section.propTypes = { title: PropTypes.string.isRequired, children: PropTypes.node }
+
+/** Lines of text as a tick list; a single line stays a paragraph. Renders nothing for empty text (so the section hides). */
+function Bullets({ text }) {
+  const lines = typeof text === 'string' ? text.split('\n').map((line) => line.replace(/^[-•]\s*/, '').trim()).filter(Boolean) : []
+  if (!lines.length) return null
+  return (
+    <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+      {lines.map((line) => (
+        <li key={line} className="flex items-start gap-3 font-fxbody text-base leading-[1.6] text-[#0B1A44]">
+          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E6F4FF] text-[#0097FC]"><CheckIcon className="h-3 w-3" strokeWidth={3} aria-hidden="true" /></span>
+          {line}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+Bullets.propTypes = { text: PropTypes.string }
 
 const WHY_TITLES = ['Role-Specific Opportunities', 'Entity-Specific Work Environment', 'Relevant Benefits and Opportunities']
 
@@ -227,14 +282,15 @@ function WhyJoin({ text }) {
   const parts = String(text).split(/\n+/).map((line) => line.trim()).filter(Boolean)
   const cards = parts.length >= 3 ? parts.slice(0, 3).map((body, index) => ({ title: WHY_TITLES[index], body })) : [{ title: 'Why Join Us', body: parts.join('\n') }]
   return (
-    <section className="mt-12 border-t border-[rgb(227,232,244)] pt-10" aria-label="Why join us">
-      <h2 className="m-0 font-fx text-[28px] font-semibold tracking-[-0.03em] text-[rgb(13,43,133)]">Why Join Us?</h2>
-      <ul className={`m-0 mt-5 grid list-none gap-4 p-0 ${cards.length === 3 ? 'md:grid-cols-3' : ''}`}>
-        {cards.map((card) => (
-          <li key={card.title} className="rounded-[18px] border border-[rgb(227,232,244)] bg-[rgb(244,248,255)] p-6">
-            <h3 className="m-0 font-fx text-lg font-semibold leading-snug text-[rgb(13,43,133)]">{card.title}</h3>
-            <p className="m-0 mt-3 whitespace-pre-line font-fxbody text-base leading-[1.6] text-[rgb(100,112,140)]">{card.body}</p>
-          </li>
+    <section className="border-b border-[#E3E8F4] py-[30px]" aria-label="Why join us">
+      <h2 className="m-0 mb-5 flex items-center gap-2.5 font-fx text-2xl font-semibold tracking-[-0.02em] text-[#0B1A44]"><span className="h-[22px] w-1 rounded-sm bg-[#0097FC]" aria-hidden="true" />Why Join Us?</h2>
+      <ul className={`m-0 grid list-none gap-4 p-0 ${cards.length === 3 ? 'md:grid-cols-3' : ''}`}>
+        {cards.map((card, index) => (
+          <Appear as="li" key={card.title} delay={index * 0.1} y={40} whileHover={{ y: -8 }} className="group rounded-[20px] border border-[#E3E8F4] bg-white p-6 shadow-[0_14px_34px_-28px_rgba(13,43,133,0.45)] transition-[border-color,box-shadow] duration-300 hover:border-[#0097FC] hover:shadow-[0_24px_44px_-26px_rgba(13,43,133,0.5)]">
+            <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-[#F4F7FD] font-fx text-sm font-semibold text-[#0D2B85] transition duration-300 group-hover:-rotate-6 group-hover:bg-[#0097FC] group-hover:text-white">{String(index + 1).padStart(2, '0')}</span>
+            <h3 className="m-0 mt-4 font-fx text-lg font-semibold leading-snug text-[#0D2B85]">{card.title}</h3>
+            <p className="m-0 mt-2.5 whitespace-pre-line font-fxbody text-[15px] leading-[1.6] text-[#5B6787]">{card.body}</p>
+          </Appear>
         ))}
       </ul>
     </section>
@@ -242,6 +298,65 @@ function WhyJoin({ text }) {
 }
 
 WhyJoin.propTypes = { text: PropTypes.string }
+
+/** "How Our Selection Process Works": a vertical timeline whose blue line fills as you scroll and whose current step lights up. */
+function ScrollSteps({ steps }) {
+  const ref = useRef(null)
+  const [active, setActive] = useState(0)
+  const [fill, setFill] = useState(0)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const rect = el.getBoundingClientRect()
+      const line = window.innerHeight * 0.55
+      const progress = Math.min(1, Math.max(0, (line - rect.top) / rect.height))
+      setFill(progress)
+      const items = el.querySelectorAll('[data-step]')
+      let current = 0
+      items.forEach((node, index) => { if (node.getBoundingClientRect().top + 22 <= line) current = index })
+      setActive(current)
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [steps.length])
+
+  return (
+    <section className="py-[30px]" aria-label="Interview process">
+      <p className="m-0 font-fxbody text-xs font-semibold uppercase tracking-[0.16em] text-[#0097FC]">Hiring process</p>
+      <h2 className="m-0 mt-2 font-fx text-[30px] font-semibold tracking-[-0.02em] text-[#0B1A44]">How Our Selection Process Works</h2>
+      <ol ref={ref} className="relative m-0 mt-8 flex list-none flex-col gap-10 p-0">
+        <span aria-hidden="true" className="absolute bottom-5 left-[21px] top-5 w-[2px] bg-[#DCE3F0]" />
+        <span aria-hidden="true" className="absolute left-[21px] top-5 w-[2px] bg-[linear-gradient(#0097FC,#0D2B85)]" style={{ height: `calc((100% - 40px) * ${fill})` }} />
+        {steps.map((step, index) => {
+          const on = index <= active
+          const current = index === active
+          return (
+            <li key={step.name} data-step className="relative flex items-start gap-5">
+              <span className={`relative z-10 flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border-2 font-fx text-base font-semibold transition duration-300 ${on ? 'border-[#0097FC] bg-[#0097FC] text-white' : 'border-[#DCE3F0] bg-white text-[#5B6787]'} ${current ? 'shadow-[0_0_0_8px_rgba(0,151,252,0.16)]' : ''}`}>{index + 1}</span>
+              <div className="min-w-0 pt-1.5">
+                <h3 className={`m-0 font-fx tracking-[-0.01em] transition-all duration-300 ${current ? 'text-2xl font-medium text-[#0B1A44]' : 'text-xl font-medium text-[#5B6787]'}`}>{step.name}</h3>
+                {step.description ? <p className={`m-0 mt-1.5 font-fxbody text-base leading-[1.6] transition-colors duration-300 ${current ? 'text-[#334155]' : 'text-[#8A94AD]'}`}>{step.description}</p> : null}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
+ScrollSteps.propTypes = { steps: PropTypes.array.isRequired }
 
 /** The company in a small card: logo, name, a line about it, its other roles and its website. */
 function AboutEntity({ entity, className = '' }) {

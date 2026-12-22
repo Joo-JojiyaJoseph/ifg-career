@@ -17,10 +17,10 @@ export function FxFooter({ social }) {
   return (
     <footer id="footer" className="relative isolate overflow-hidden text-white" style={{ background: 'linear-gradient(133deg, rgb(1,141,241) 0%, rgb(13,43,133) 0%, rgb(18,58,106) 40.95%, rgb(4,128,220) 100%)' }}>
       <div className="bg-white/10 px-5 pt-[43px] backdrop-blur-[24px] sm:px-8">
-        <div className="mx-auto grid max-w-[1136px] gap-12 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] lg:gap-[clamp(32px,4.5vw,64px)]">
-          <Appear className="flex max-w-[820px] flex-col items-start gap-7">
+        <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-12 lg:flex-row lg:justify-center">
+          <Appear className="flex min-w-0 max-w-[820px] flex-col items-start gap-7 lg:flex-1">
             <Link to="/" viewTransition className="inline-flex py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Infolks Group home">
-              <img src={img('wordmark')} alt="Infolks Group, a company with a heart" className="h-[53px] w-[270px] object-contain object-left" width="270" height="53" loading="lazy" />
+              <img src={img('wordmark')} alt="Infolks Group, a company with a heart" className="-ml-3 h-[53px] w-[270px] object-contain object-left" width="270" height="53" loading="lazy" />
             </Link>
             <RevealHeading parts={[{ s: 'Good Things start', c: 'font-medium' }, '\n', { s: 'with a ', c: 'font-medium' }, { a: 'Conversation.', c: 'text-fx-blue' }]} accentClassName="tracking-[-0.015em]" className="font-fx text-[clamp(2.25rem,3.74vw,56px)] leading-[1.15] tracking-[-0.045em]" />
             <WordsRise className="max-w-[376px] font-fxdisplay text-lg leading-[1.6] tracking-[-0.01em] text-white/70">
@@ -29,7 +29,8 @@ export function FxFooter({ social }) {
             <PillButton to="/contact-us" tone="navy">Explore Infolks Group</PillButton>
           </Appear>
 
-          <Appear y={24} delay={0.3} duration={1} className="flex flex-col gap-[22px]">
+          <div className="flex flex-col gap-10 sm:flex-row sm:gap-0 lg:shrink-0">
+          <Appear y={24} delay={0.3} duration={1} className="flex flex-col gap-[22px] sm:w-[312px]">
             <div className="flex flex-col gap-[22px]">
               <address className="font-fxmanrope text-base not-italic leading-[1.6] tracking-[-0.02em] text-white/55">
                 <span className="block">Head Office</span>
@@ -57,21 +58,22 @@ export function FxFooter({ social }) {
               </ul>
             </div>
           </Appear>
-          <Appear delay={0.15}>
+          <Appear delay={0.15} className="sm:w-[184px]">
             <nav aria-label="Explore" className="flex flex-col gap-2">
               <p className={colHead}>Explore</p>
               {NAV_LINKS.map((item) => <Link key={item.to} className={colLink} to={item.to} viewTransition>{item.label === 'About' ? 'About Us' : item.label}</Link>)}
             </nav>
           </Appear>
-          <Appear delay={0.2}>
+          <Appear delay={0.2} className="sm:w-[136px]">
             <nav aria-label="Entities" className="flex flex-col gap-2">
               <p className={colHead}>Entities</p>
               {ENTITY_LINKS.map((item) => <Link key={item.to} className={colLink} to={item.to} viewTransition>{item.label}</Link>)}
             </nav>
           </Appear>
+          </div>
         </div>
 
-        <div className="mx-auto mt-[48px] flex max-w-[1136px] flex-col items-start justify-between gap-2 border-t border-white/20 py-[25px] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center">
+        <div className="mx-auto mt-[48px] flex w-full max-w-[1500px] flex-col items-start justify-between gap-2 border-t border-white/20 py-[25px] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center">
           <p className="font-fxbody text-base leading-[1.6] tracking-[-0.02em] text-fx-ice">All rights reserved by Infolks Group. Copyright © {year}</p>
           <Link to="/privacy" viewTransition className="inline-flex min-h-11 items-center font-fxbody text-sm text-fx-ice/80 hover:text-white sm:min-h-0">Privacy</Link>
         </div>

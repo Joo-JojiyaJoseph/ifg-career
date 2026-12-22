@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useToast } from '@shared/ui/Toast'
-import { CareerHero, FxFaq, InterviewProcedure, OpportunitiesHeading, StoryForm, WorkplaceSection } from '../features/framer/career/CareerSections'
+import { CareerHero, FxFaq, InterviewProcedure, OpportunitiesHeading, StoryForm, WorkplaceTrack } from '../features/framer/career/CareerSections'
 import { EntitiesGrid } from '../features/framer/home/HomeSections'
 import { contentQuery } from '../features/landing/api'
 
@@ -39,8 +39,8 @@ export function CareerPage() {
     <>
       <CareerHero />
       <OpportunitiesHeading />
-      <EntitiesGrid title={false} />
-      <WorkplaceSection />
+      <EntitiesGrid title={false} wide />
+      <WorkplaceTrack />
       <InterviewProcedure />
       <StoryForm confirmation={data.quick_apply_confirmation} />
       <FxFaq faqs={data.faqs} />

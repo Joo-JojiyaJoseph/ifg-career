@@ -1,9 +1,12 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
 const itemClass = ({ isActive }) =>
   `inline-flex min-h-11 items-center rounded-full px-4 text-sm ${isActive ? 'bg-brand-700 text-white' : 'bg-white text-brand-700'}`
 
 export function AccountLayout() {
+  const { pathname } = useLocation()
+  // The profile is a full-width page of its own (hero, details, preferences and applications in one).
+  if (pathname === '/profile') return <Outlet />
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       <nav className="mb-6 flex flex-wrap gap-2" aria-label="Account">
