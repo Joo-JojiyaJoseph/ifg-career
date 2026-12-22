@@ -2,7 +2,7 @@ import PropTypes from 'prop-types'
 import { useRef } from 'react'
 import { m, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { Appear, RevealHeading, PillButton, StreakBand, WordsRise } from '../fx'
-import { HERO_VIDEO, img } from '../images'
+import { ABOUT_VIDEO, img } from '../images'
 import { DiagonalReveal } from '../culture/DiagonalReveal'
 import { ScrollJourney } from './ScrollJourney'
 import { ImageCompare } from './ImageCompare'
@@ -16,7 +16,7 @@ export function AboutHero() {
   return (
     <section className="relative isolate flex min-h-[max(100svh,640px)] items-center justify-center overflow-hidden bg-[#001e40] px-6 py-[120px] text-center text-white sm:px-14">
       <img src={img('aboutHero')} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" fetchPriority="high" decoding="async" />
-      {reduced ? null : <video className="absolute inset-0 -z-20 h-full w-full object-cover" src={HERO_VIDEO} poster={img('aboutHero')} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />}
+      {reduced ? null : <video className="absolute inset-0 -z-20 h-full w-full object-cover" src={ABOUT_VIDEO} poster={img('aboutHero')} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />}
       <div className="absolute inset-0 -z-10 bg-[rgba(0,30,64,0.7)]" aria-hidden="true" />
       <div className="flex w-full justify-center">
         <div className="flex max-w-full flex-col items-center gap-3.5">

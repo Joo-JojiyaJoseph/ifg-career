@@ -138,8 +138,11 @@ export function img(name) {
   return file ? `${BASE}${FOLDERS[name] ?? 'shared'}/${file}` : ''
 }
 
-/** The hero's looping skyline video (muted, autoplay). */
-export const HERO_VIDEO = '/videos/about/hero.mp4'
+/** The Home hero's looping skyline video (muted, autoplay). */
+export const HOME_VIDEO = '/videos/home/hero.mp4'
+
+/** The About hero's looping background video (muted, autoplay). */
+export const ABOUT_VIDEO = '/videos/about/hero.mp4'
 
 /** The Career page hero's looping "typing on a laptop" video (muted, autoplay). */
 export const CAREER_VIDEO = '/videos/career/hero.mp4'

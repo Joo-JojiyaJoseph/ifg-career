@@ -20,7 +20,8 @@ const videosDir = new URL('public/videos/', root)
 const manifestFile = new URL('.downloaded.json', imagesDir)
 // Where the hero videos are downloaded from (saved as public/videos/<page>/<file>). Change with `--set video:<name>=<url>`.
 const VIDEO_SOURCES = {
-  'about/hero.mp4': 'https://framerusercontent.com/assets/PYFiFkHFWeGiF7hSwqmB29HQE.mp4',
+  'home/hero.mp4': 'https://framerusercontent.com/assets/PYFiFkHFWeGiF7hSwqmB29HQE.mp4',
+  'about/hero.mp4': 'https://framerusercontent.com/assets/zp2sjmQGwEmDm8ZPfPbDouRkNUM.mp4',
   'career/hero.mp4': 'https://framerusercontent.com/assets/bPYsKEmaZi27Ws6CeHufIJo6OEk.mp4',
 }
 const scriptFile = new URL(import.meta.url)

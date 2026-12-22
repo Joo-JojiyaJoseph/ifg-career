@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { m, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Appear, CountUp, RevealHeading, WipeText } from '../fx'
-import { HERO_VIDEO, img } from '../images'
+import { HOME_VIDEO, img } from '../images'
 import { AwardImage } from './AwardImage'
 import { PillarBlocks } from './PillarBlocks'
 import { SlideImageCard } from './SlideImageCard'
@@ -23,7 +23,7 @@ export function HomeHero() {
         style={{ background: 'linear-gradient(180deg, rgb(4,12,35) 0%, rgb(9,29,71) 34%, rgb(20,53,124) 62%, rgb(42,96,205) 84%, rgb(113,171,248) 100%)' }}
       >
         <img src={img('heroPoster')} alt="" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" decoding="async" />
-        {reduced ? null : <video className="absolute inset-0 h-full w-full object-cover" src={HERO_VIDEO} poster={img('heroPoster')} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />}
+        {reduced ? null : <video className="absolute inset-0 h-full w-full object-cover" src={HOME_VIDEO} poster={img('heroPoster')} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />}
         <div className="absolute inset-0" aria-hidden="true" style={{ background: 'linear-gradient(0deg, rgba(13,43,133,0.78) -15%, rgba(13,43,133,0.48) 29.74%, rgba(255,255,255,0.3) 75%, rgba(255,255,255,0.1) 100%)' }} />
         <div className="relative z-10 px-6 py-[120px] sm:px-14 lg:pl-[clamp(64px,12vw,200px)] lg:pr-[60px]">
           <div className="flex max-w-[1058px] flex-col gap-[30px] pt-[30px]">

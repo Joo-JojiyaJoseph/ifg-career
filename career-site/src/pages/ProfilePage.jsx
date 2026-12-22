@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
-import { ArrowRightIcon, ArrowRightStartOnRectangleIcon, AcademicCapIcon, BriefcaseIcon, DocumentTextIcon, EnvelopeIcon, LockClosedIcon, MapPinIcon, PencilSquareIcon, PhoneIcon } from '@heroicons/react/24/outline'
+import { ArrowRightIcon, AcademicCapIcon, BriefcaseIcon, DocumentTextIcon, EnvelopeIcon, LockClosedIcon, MapPinIcon, PencilSquareIcon, PhoneIcon } from '@heroicons/react/24/outline'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -104,7 +104,7 @@ const LINK_BTN = 'inline-flex items-center gap-1.5 font-fx text-sm font-semibold
 
 
 export function ProfilePage() {
-  const { candidate, loading, logout } = useCandidateAuth()
+  const { candidate, loading } = useCandidateAuth()
   const toast = useToast()
   const queryClient = useQueryClient()
   const meta = useQuery({ queryKey: ['public-meta'], queryFn: fetchPublicMeta, staleTime: 600_000, enabled: Boolean(candidate) })
@@ -242,11 +242,7 @@ export function ProfilePage() {
   return (
     <div className="bg-[#F4F7FD]">
       <section>
-        <ProfileHero>
-          <button type="button" onClick={() => logout?.()} className="absolute right-[max(24px,calc((100%-1120px)/2))] top-[112px] z-[3] inline-flex items-center gap-2 rounded-full border border-white/[0.28] bg-white/[0.12] px-[18px] py-2.5 font-fx text-sm font-semibold text-white backdrop-blur transition duration-300 hover:bg-white hover:text-[#0D2B85] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7FD0FF] max-[860px]:top-24">
-            <ArrowRightStartOnRectangleIcon className="h-4 w-4" aria-hidden="true" /> Sign Out
-          </button>
-        </ProfileHero>
+        <ProfileHero />
 
         <div className="relative z-[2] px-6">
           <Appear className={`${CARD} mx-auto -mt-[150px] max-w-[1120px] !rounded-[28px] max-[860px]:-mt-[110px]`} y={30}>
