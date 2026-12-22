@@ -79,7 +79,7 @@ const SECOND_HOME_TEXT = 'We treat our workplace like a second home, where trust
 export function SecondHome() {
   const frame = useRef(null)
   const reduced = useReducedMotion()
-  // The photo grows while it travels up, then stays pinned full width and full height for a moment.
+  // The photo grows while it travels up, then stays pinned full width and full height for a short moment (25vh of scroll).
   const { scrollYProgress } = useScroll({ target: frame, offset: ['start 0.95', 'start start'] })
   const width = useTransform(scrollYProgress, [0, 1], ['68%', '100%'])
   const height = useTransform(scrollYProgress, [0, 1], ['64vh', '100vh'])
@@ -92,7 +92,7 @@ export function SecondHome() {
           <DiagonalReveal text="Second Home, a Second Family." className="font-fxserif text-[clamp(2rem,3.73vw,56px)] font-normal italic leading-none tracking-[0.01em] text-[#0097FC]" />
         </h2>
         <ScrollChars text={SECOND_HOME_TEXT} className="m-0 max-w-[760px] px-5 text-center font-fxdisplay text-[clamp(1rem,1.33vw,20px)] leading-[1.6]" />
-        <div ref={frame} className="w-full" style={reduced ? undefined : { height: '190vh' }}>
+        <div ref={frame} className="w-full" style={reduced ? undefined : { height: '125vh' }}>
           <div className="sticky top-0 flex h-screen w-full items-center justify-center" style={reduced ? { height: 'auto' } : undefined}>
             <m.div className="overflow-hidden" style={reduced ? { width: '100%', aspectRatio: '2.41', background: NAVY } : { width, height, borderRadius: radius, background: NAVY }}>
               <img src={img('teamSteps')} alt="The Infolks Group team on the steps outside the office" className="block h-full w-full object-cover" loading="lazy" decoding="async" />
