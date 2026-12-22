@@ -5,6 +5,7 @@ import { Appear, RevealHeading, PillButton, StreakBand, WordsRise } from '../fx'
 import { HERO_VIDEO, img } from '../images'
 import { DiagonalReveal } from '../culture/DiagonalReveal'
 import { ScrollJourney } from './ScrollJourney'
+import { ImageCompare } from './ImageCompare'
 
 const WRAP = 'mx-auto w-full max-w-[1120px]'
 const h2 = 'font-fx text-[clamp(2.25rem,3.74vw,56px)] leading-[1.15] tracking-[-0.03em]'
@@ -48,7 +49,13 @@ export function LocalRoots() {
         <RevealHeading slide parts={[{ s: 'Local Roots,', c: 'font-semibold text-[rgb(13,43,133)]' }, ' ', { a: 'Global Footprint.' }]} accentClassName="tracking-normal text-[#0097FC]" className="font-fx text-[clamp(2.25rem,4.27vw,64px)] leading-[1.15] tracking-[-0.03em]" />
         <div className="flex flex-col items-center gap-10 lg:flex-row lg:gap-16">
           <Appear scale={0.4} y={0} spring duration={1.2} className="w-full lg:w-[560px] lg:shrink-0">
-            <img src={img('reception')} alt="The Infolks Group reception lounge" className="aspect-[560/420] w-full rounded-3xl object-cover" loading="lazy" decoding="async" />
+            <ImageCompare
+              before={img('compareBefore')}
+              after={img('compareAfter')}
+              beforeAlt="Where it began: the ancestral home in Mannarkkad"
+              afterAlt="Where we are today: the Infolks Group campus"
+              className="aspect-[560/420] w-full"
+            />
           </Appear>
           <Appear x={197} y={0} spring duration={1.2} className="flex max-w-[520px] flex-col gap-6">
             <p className="max-w-[440px] font-fx text-[clamp(1.25rem,1.6vw,24px)] font-medium leading-[1.45] tracking-[-0.02em] text-[rgb(13,43,133)]">
@@ -68,12 +75,12 @@ const JOURNEY = [
   { year: '2016', title: 'Humble Beginnings', description: 'A team of six laid the foundation of Infolks Group from an ancestral home in Kerala.', image: 'journey2016' },
   { year: '2017', title: 'A New Identity', description: 'We introduced a new logo and visual identity as our operations took shape.', image: 'journey2017' },
   { year: '2018', title: 'Scaling Our Team', description: 'We transitioned into our first modern workspace as our team expanded to 110 members.', image: 'journey2018' },
-  { year: '2019', title: 'A Larger Head Office', description: 'Relocated to a larger head office designed for collaboration and scale.' },
-  { year: '2021', title: 'International Milestones', description: 'Launched a dedicated Offshore Development Center for Continental AG, supported by a team of over 250 professionals.' },
-  { year: '2022', title: 'Expanding Horizons', description: 'Diversified our capabilities by launching Medrays, Webfolks, and Dataways, branching into specialized new domains.' },
+  { year: '2019', title: 'A Larger Head Office', description: 'Relocated to a larger head office designed for collaboration and scale.', image: 'journey2019' },
+  { year: '2021', title: 'International Milestones', description: 'Launched a dedicated Offshore Development Center for Continental AG, supported by a team of over 250 professionals.', image: 'journey2021' },
+  { year: '2022', title: 'Expanding Horizons', description: 'Diversified our capabilities by launching Medrays, Webfolks, and Dataways, branching into specialized new domains.', image: 'journey2022' },
   { year: '2023', title: 'Defining Our Purpose', description: 'Embraced “A Company with a Heart” as our core philosophy, placing people and workplace culture at the center of everything we do.', image: 'journey2023' },
-  { year: '2024', title: 'Culture in Action', description: 'We brought our values to life through the launch of Ignite, the Corporate Wellbeing Department (CWD), and our foundational Mother Policy.' },
-  { year: '2025', title: 'Strengthening Capabilities', description: 'Focused on deepening our operational excellence, scaling our verticals, and advancing key organizational initiatives.' },
+  { year: '2024', title: 'Culture in Action', description: 'We brought our values to life through the launch of Ignite, the Corporate Wellbeing Department (CWD), and our foundational Mother Policy.', image: 'journey2024' },
+  { year: '2025', title: 'Strengthening Capabilities', description: 'Focused on deepening our operational excellence, scaling our verticals, and advancing key organizational initiatives.', image: 'journey2025' },
   { year: '2026', title: 'Transforming Our Workspaces', description: 'Reimagined our corporate campus, creating dedicated, purpose-built spaces for Infolks, Medrays, and Webfolks.', image: 'journey2026' },
   { year: '', title: 'Looking Ahead — An International Vision', description: 'We aim to grow our international reach, elevate our expertise, and stand out worldwide for our values and commitment to people.' },
 ]
