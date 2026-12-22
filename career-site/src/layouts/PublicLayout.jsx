@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
-import { AcademicCapIcon, ArrowRightStartOnRectangleIcon, BellIcon, BriefcaseIcon, BuildingOffice2Icon, DocumentTextIcon, EnvelopeIcon, HeartIcon, HomeIcon, SparklesIcon, PaperAirplaneIcon, UserCircleIcon } from '@heroicons/react/24/outline'
+import { AcademicCapIcon, ArrowRightStartOnRectangleIcon, BellIcon, BriefcaseIcon, BuildingOffice2Icon, DocumentTextIcon, EnvelopeIcon, HeartIcon, HomeIcon, SparklesIcon, PaperAirplaneIcon, UserCircleIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { BackToTop } from '@shared/ui/BackToTop'
 import { Banner } from '@shared/ui/Banner'
 import { Button } from '@shared/ui/Button'
@@ -47,7 +47,20 @@ export function PublicLayout() {
         <ScrollProgress />
         <FloatingActions home={home} />
         <FxNav candidate={candidate} logout={logout} onOpenMenu={() => setOpen(true)} />
-        {showBanner ? (
+        {showBanner && hasHero(pathname) ? (
+          // On pages that start with a hero the notice floats over the top of the hero (it scrolls away with the page) so the hero never moves.
+          <div className="pointer-events-none absolute inset-x-0 top-[88px] z-30 flex justify-center px-3 sm:top-[96px] sm:px-6" role="status">
+            <div className="pointer-events-auto flex max-w-full items-center gap-3 rounded-full border border-white/20 bg-[rgba(13,43,133,0.88)] py-1.5 pl-5 pr-1.5 font-fxui text-sm text-white shadow-[0_10px_30px_-12px_rgba(3,10,31,0.6)] backdrop-blur-md">
+              <p>
+                Finish your profile so hiring teams can review it. <Link className="font-semibold underline underline-offset-2" to="/profile">Complete your profile</Link>
+              </p>
+              <button type="button" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Dismiss" onClick={dismissBanner}>
+                <XMarkIcon className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        ) : null}
+        {showBanner && !hasHero(pathname) ? (
           <div className="relative z-30 pt-20">
             <Banner onDismiss={dismissBanner}>
               Finish your profile so hiring teams can review it. <Link className="underline" to="/profile">Complete your profile</Link>
