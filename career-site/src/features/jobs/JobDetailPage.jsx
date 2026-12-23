@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { HERO_BG, HeroArt } from '../framer/HeroArt'
 import PropTypes from 'prop-types'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -138,9 +139,8 @@ export function JobDetailPage() {
 
   return (
     <article className="pb-28 md:pb-0" style={{ '--entity-accent': accent, '--entity-primary': primary }}>
-      <header className="relative flex min-h-[max(72svh,560px)] flex-col justify-center overflow-hidden bg-[linear-gradient(150deg,#0D2B85_0%,#0A2270_45%,#071A55_100%)] px-5 pb-[100px] pt-[120px] text-white sm:px-10 md:pb-[130px] md:pt-[120px]">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-[140px] -top-[160px] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(0,151,252,0.35),transparent_65%)]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-[260px] left-[30%] h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,rgba(127,208,255,0.18),transparent_65%)]" />
+      <header className={`relative flex min-h-[max(72svh,560px)] flex-col justify-center overflow-hidden ${HERO_BG} px-5 pb-[100px] pt-[120px] text-white sm:px-10 md:pb-[130px] md:pt-[120px]`}>
+        <HeroArt />
         <div className="relative mx-auto w-full max-w-[1180px]">
           <Appear>
             <Link to="/jobs" viewTransition className="group inline-flex items-center gap-2 font-fxbody text-sm text-[#B9CBFF] transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">

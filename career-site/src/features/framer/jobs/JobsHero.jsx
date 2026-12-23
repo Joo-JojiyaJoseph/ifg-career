@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types'
 import { Appear } from '../fx'
+import { HERO_BG, HeroArt } from '../HeroArt'
 
 /** The big dot that slides down inside the little "mouse" outline of the scroll hint. */
 export function ScrollHint({ label, targetId }) {
@@ -26,10 +27,9 @@ ScrollHint.propTypes = { label: PropTypes.string.isRequired, targetId: PropTypes
 /** "Find Your Place at Infolks Group": a full-height navy hero with two soft glows and a scroll hint. */
 export function JobsHero({ targetId }) {
   return (
-    <section className="relative flex min-h-[max(62svh,520px)] flex-col items-center justify-center overflow-hidden bg-[linear-gradient(160deg,#0D2B85_0%,#08195A_100%)] px-5 pb-[130px] pt-[110px] text-center text-white sm:px-10">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-[180px] -top-[160px] h-[560px] w-[560px] rounded-full bg-[radial-gradient(circle,rgba(0,151,252,0.32),transparent_65%)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-[220px] -left-[200px] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(127,208,255,0.16),transparent_65%)]" />
-      <Appear as="h1" y={30} duration={1} className="relative m-0 mx-auto max-w-[820px] font-fx text-[clamp(2.5rem,4.27vw,64px)] font-semibold leading-[1.05] tracking-[-0.03em]">
+    <section className={`relative flex min-h-[max(62svh,520px)] flex-col items-center justify-center overflow-hidden ${HERO_BG} px-5 pb-[130px] pt-[110px] text-center text-white sm:px-10`}>
+      <HeroArt />
+      <Appear as="h1" y={30} duration={1} className="relative m-0 mx-auto max-w-[1040px] font-fx text-[clamp(2.5rem,4.27vw,64px)] font-semibold leading-[1.05] tracking-[-0.03em]">
         Find Your Place at <span className="font-fxserif font-normal italic tracking-normal text-[#7FD0FF]">Infolks Group</span>
       </Appear>
       <Appear delay={0.2} className="relative">

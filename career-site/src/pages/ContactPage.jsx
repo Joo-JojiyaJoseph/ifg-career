@@ -8,6 +8,8 @@ import { EASE } from '../features/framer/ease'
 import { Appear, PillButton, RevealHeading, WordsRise } from '../features/framer/fx'
 import { CONTACT } from '../features/framer/siteLinks'
 import { img } from '../features/framer/images'
+import { HERO_BG, HeroArt } from '../features/framer/HeroArt'
+import { ScrollHint } from '../features/framer/jobs/JobsHero'
 import { useContentPage } from '../features/pages/useContentPage'
 
 const fieldClass = 'h-[52px] w-full rounded-xl border border-[rgba(13,43,133,0.16)] bg-[rgb(244,248,255)] px-4 font-fxbody text-base text-[rgb(13,43,133)] placeholder:text-[rgb(13,43,133)]/40 transition focus:border-[#0097FC] focus:outline-none focus:ring-2 focus:ring-[#0097FC]/30'
@@ -60,16 +62,17 @@ export function ContactPage() {
 
   return (
     <>
-      <section className="relative isolate flex min-h-[max(100svh,640px)] flex-col items-center justify-center overflow-hidden bg-[#001e40] px-5 pb-[88px] pt-[150px] sm:px-10">
-        <m.img src={img('contactHero')} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" initial={{ scale: 1.08 }} animate={{ scale: 1 }} transition={{ duration: 1.6, ease: EASE }} fetchPriority="high" decoding="async" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,30,64,0.78)_0%,rgba(13,43,133,0.72)_100%)]" aria-hidden="true" />
-        <div className="flex w-full max-w-[1120px] flex-col items-center gap-5 text-center">
+      <section className={`relative flex min-h-[max(100svh,640px)] flex-col items-center justify-center overflow-hidden ${HERO_BG} px-5 pb-[150px] pt-[140px] sm:px-10`}>
+        <HeroArt />
+        <div className="relative flex w-full max-w-[1120px] flex-col items-center gap-5 text-center">
+          <Appear delay={0}><div className="inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[#7FD0FF]"><span className="h-2 w-2 rounded-full bg-[#0097FC]" />Get in touch · Infolks Group</div></Appear>
           <RevealHeading as="h1" onMount parts={[{ s: 'Connect ', c: 'tracking-[-0.03em]' }, { a: 'With Us.' }]} accentClassName="text-[#0097FC]" className="font-fx text-[clamp(3rem,5.2vw,78px)] font-semibold leading-[1.15] text-white" />
           <Appear delay={0.3} className="max-w-[720px]"><p className="m-0 font-fxbody text-[clamp(1.125rem,1.47vw,22px)] leading-[1.6] text-white/85">Whether you’re exploring our services, considering a partnership, looking for career opportunities, or simply have a question, we’re here to help you connect with the right team.</p></Appear>
         </div>
+        <ScrollHint label="Scroll to explore" targetId="contact-intro" />
       </section>
 
-      <section className="flex flex-col items-center bg-[rgb(244,248,255)] px-5 py-24 sm:px-10">
+      <section id="contact-intro" className="flex flex-col items-center bg-[rgb(244,248,255)] px-5 py-24 sm:px-10">
         <div className="flex w-full max-w-[1120px] flex-col gap-10">
           <div className="flex flex-col gap-8 md:flex-row md:items-end md:gap-16">
             <div className="flex-1">
@@ -81,7 +84,7 @@ export function ContactPage() {
             </div>
           </div>
           <Appear y={48} duration={0.9} amount={0.2} className="h-[clamp(280px,37.3vw,560px)] w-full overflow-hidden rounded-[28px]">
-            <m.img src={img('inclusive')} alt="The Infolks Group team" className="h-full w-full object-cover" loading="lazy" decoding="async" initial={{ scale: 1.18 }} whileInView={{ scale: 1 }} whileHover={{ scale: 1.05 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 1.6, ease: EASE }} />
+            <m.img src={img('contactTeam')} alt="The Infolks Group team" className="h-full w-full object-cover" loading="lazy" decoding="async" initial={{ scale: 1.18 }} whileInView={{ scale: 1 }} whileHover={{ scale: 1.05 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 1.6, ease: EASE }} />
           </Appear>
         </div>
       </section>

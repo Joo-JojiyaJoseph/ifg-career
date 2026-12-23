@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { HERO_BG, HeroArt } from '../features/framer/HeroArt'
 import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 import { ArrowRightIcon, AcademicCapIcon, BriefcaseIcon, DocumentTextIcon, EnvelopeIcon, LockClosedIcon, MapPinIcon, PencilSquareIcon, PhoneIcon } from '@heroicons/react/24/outline'
@@ -46,19 +47,8 @@ function GoogleG() {
 /** The full-bleed blue cover with thin wave lines, two glows and the "Candidate Profile" title. `children` sit top-right (Sign Out). */
 function ProfileHero({ children }) {
   return (
-    <div className="relative flex min-h-[max(62svh,520px)] items-center justify-center overflow-hidden bg-[radial-gradient(120%_140%_at_85%_0%,#1E56D0_0%,#0D2B85_42%,#071A55_100%)] px-6 pb-[170px] pt-[110px] max-[860px]:pb-[170px] max-[860px]:pt-[150px]">
-      <svg aria-hidden="true" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
-        <g fill="none" stroke="rgba(127,208,255,0.2)" strokeWidth="1.2">
-          <path d="M-60 640 C 280 420, 560 760, 920 500 S 1350 220, 1520 360" />
-          <path d="M-60 700 C 320 480, 600 820, 960 560 S 1390 280, 1520 430" />
-          <path d="M700 -40 C 800 120, 1040 170, 1150 60 S 1380 -10, 1500 90" />
-          <circle cx="1240" cy="560" r="190" />
-          <circle cx="1240" cy="560" r="115" />
-          <circle cx="170" cy="150" r="90" />
-        </g>
-      </svg>
-      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rounded-full bg-[radial-gradient(circle,rgba(0,151,252,0.35),transparent_65%)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-[260px] -left-[220px] h-[560px] w-[560px] rounded-full bg-[radial-gradient(circle,rgba(127,208,255,0.16),transparent_65%)]" />
+    <div className={`relative flex min-h-[max(62svh,520px)] items-center justify-center overflow-hidden ${HERO_BG} px-6 pb-[170px] pt-[110px] max-[860px]:pb-[170px] max-[860px]:pt-[150px]`}>
+      <HeroArt />
       {children}
       <div className="relative max-w-[860px] text-center">
         <Appear delay={0}><div className="mb-4 inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[#7FD0FF]"><span className="h-2 w-2 rounded-full bg-[#0097FC]" />Careers at Infolks Group</div></Appear>

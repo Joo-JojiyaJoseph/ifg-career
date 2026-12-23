@@ -29,7 +29,7 @@ const FILES = {
   tileDataways: 'KuIg5gbfwek9eoPf4KAwgnsqsI.svg',
   aboutHero: 'c7nZiC8ygJxjLCdjW1mDOS2jg.png',
   reception: 'x0lG908tMK8KA215KNy2PIh7UQ.png',
-  contactHero: 'x0lG908tMK8KA215KNy2PIh7UQ.png',
+  contactTeam: 'Y2cjImU00lbW9cSpWCBkCmIUIg.webp',
   compareBefore: 'PfpUkx73mLVau8pQx2hPgKjI.jpeg',
   compareAfter: 'zkcZGazqFUJeSzUYUPeyigKDXv0.png',
   journey2016: 'BO9A7VTn3NakJTwFrKZ7bTYuv0.jpg',
@@ -123,7 +123,7 @@ const FOLDERS = {
   interview: 'career',
   interviewIntro: 'career',
   // contact
-  contactHero: 'contact',
+  contactTeam: 'contact',
 }
 
 export const FRAMER_FOLDERS = FOLDERS
