@@ -120,10 +120,10 @@ function NavLinks({ candidate, logout, stacked = false, dark = false, onNavigate
       {stacked ? <a className={linkClass} href="/career#quick-apply" onClick={(event) => { onNavigate?.(); openQuickApply(event) }}><MenuIcon icon={PaperAirplaneIcon} />Quick apply</a> : null}
       {/* Candidate profile: the candidate's applications and their status. Guests are asked to sign in there. */}
       {stacked ? (
-        <Link className={linkClass} to="/my-applications" onClick={onNavigate}><MenuIcon icon={DocumentTextIcon} />Candidate Profile</Link>
+        <Link className={linkClass} to="/profile" onClick={onNavigate}><MenuIcon icon={DocumentTextIcon} />Candidate Profile</Link>
       ) : (
         <Link
-          to="/my-applications"
+          to="/profile"
           viewTransition
           className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 ${dark ? 'glass-dark text-white' : 'border border-brand-200 bg-white/80 text-brand-700 hover:bg-brand-50'}`}
         >

@@ -1,15 +1,18 @@
 import PropTypes from 'prop-types'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { m } from 'framer-motion'
-import { ArrowRightStartOnRectangleIcon, Bars3Icon } from '@heroicons/react/24/outline'
+import { ArrowRightStartOnRectangleIcon, Bars3Icon, BellIcon } from '@heroicons/react/24/outline'
 import { img } from './images'
 import { PillButton } from './fx'
 import { NAV_LINKS } from './siteLinks'
+import { unreadQuery } from '../notifications/api'
 
 /** The floating navy navigation pill from the design, with the signed-in candidate's menu on the right. */
 export function FxNav({ candidate, logout, onOpenMenu }) {
   const { pathname, search } = useLocation()
+  const unread = useQuery({ ...unreadQuery, enabled: Boolean(candidate) }).data ?? 0
   // On the job pages the bar becomes the design's "Careers header": the site links, a Job Search / Internship switch and a Candidate Profile button.
   const careers = pathname === '/career' || pathname === '/jobs' || pathname.startsWith('/jobs/') || ['/profile', '/my-applications', '/settings/notifications'].some((p) => pathname === p || pathname.startsWith(`${p}/`))
   const internshipView = pathname === '/jobs' && new URLSearchParams(search).get('type') === 'internship'
@@ -77,6 +80,12 @@ export function FxNav({ candidate, logout, onOpenMenu }) {
           ) : (
             <PillButton to="/contact-us" tone="white" size="compact" className="hidden md:inline-flex">Contact Us</PillButton>
           )}
+          {candidate ? (
+            <Link to="/settings/notifications" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} title="Notifications" aria-current={pathname === '/settings/notifications' ? 'page' : undefined} className={`relative hidden h-[44px] w-[44px] md:flex items-center justify-center rounded-full border border-white/[0.28] transition duration-300 hover:bg-white hover:text-[rgb(13,43,133)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7FD0FF] ${pathname === '/settings/notifications' ? 'bg-white text-[rgb(13,43,133)]' : 'bg-white/[0.12] text-white'}`}>
+              <BellIcon className="h-5 w-5" aria-hidden="true" />
+              {unread ? <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF4D6A] px-1 font-fxui text-[11px] font-bold leading-none text-white ring-2 ring-[#3F5AA6]">{unread > 9 ? '9+' : unread}</span> : null}
+            </Link>
+          ) : null}
           {candidate ? (
             <button type="button" onClick={() => logout?.()} className="hidden items-center gap-2 rounded-full border border-white/[0.28] bg-white/[0.12] px-[18px] py-[11px] font-fxui text-[15px] font-semibold text-white transition duration-300 hover:bg-white hover:text-[rgb(13,43,133)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7FD0FF] md:inline-flex">
               <ArrowRightStartOnRectangleIcon className="h-4 w-4" aria-hidden="true" /> Sign Out

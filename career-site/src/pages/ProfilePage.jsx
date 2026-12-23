@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { HERO_BG, HeroArt } from '../features/framer/HeroArt'
 import PropTypes from 'prop-types'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ArrowRightIcon, AcademicCapIcon, BriefcaseIcon, DocumentTextIcon, EnvelopeIcon, LockClosedIcon, MapPinIcon, PencilSquareIcon, PhoneIcon } from '@heroicons/react/24/outline'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { apiUrl, client, ensureCsrf } from '@shared/api/createClient'
+import { client, ensureCsrf } from '@shared/api/createClient'
 import { applyApiErrors, focusFirstError, toFormData } from '@shared/lib/formErrors'
 import { profileSchema, GENDER_OPTIONS } from '@shared/validation/candidate'
 import { Button } from '@shared/ui/Button'
@@ -150,6 +150,36 @@ export function ProfilePage() {
       toast.push({ tone: 'error', message: error.message })
     },
   })
+
+  const location = useLocation()
+  const applied = location.state?.applied
+  const hash = location.hash
+  useEffect(() => {
+    if (applied) {
+      toast.push({ tone: 'success', message: `Your application for ${applied} was submitted.` })
+      window.history.replaceState({}, '')
+    }
+    if (!applied && hash !== '#profile-apps') return undefined
+    const timer = window.setTimeout(() => document.querySelector('[aria-labelledby="profile-apps"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 500)
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [applied, hash])
+
+  /** Opens the resume through the signed-in API session (a plain link to the API host loses the session cookie there). */
+  async function viewResume() {
+    const tab = window.open('', '_blank')
+    try {
+      const response = await client.get('/api/v1/candidate/profile/resume', { responseType: 'blob' })
+      const url = URL.createObjectURL(new Blob([response.data], { type: response.data.type || 'application/pdf' }))
+      if (tab) tab.location.href = url
+      else window.location.href = url
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    } catch (error) {
+      tab?.close()
+      toast.push({ tone: 'error', message: error?.status === 404 ? 'We could not find your resume file. Please upload it again.' : 'The resume could not be opened. Please try again.' })
+      queryClient.invalidateQueries({ queryKey: ['candidate', 'me'] })
+    }
+  }
 
   const upload = useMutation({
     mutationFn: async (file) => {
@@ -388,7 +418,7 @@ export function ProfilePage() {
                     <span className="block font-fxbody text-[13px] text-[#64748B]">{candidate.has_resume ? 'Your current resume' : 'PDF or DOCX, up to 5 MB'}</span>
                   </span>
                 </div>
-                {candidate.has_resume ? <a className={LINK_BTN} href={`${apiUrl}/api/v1/candidate/profile/resume`} target="_blank" rel="noreferrer noopener">View Resume</a> : null}
+                {candidate.has_resume ? <button type="button" className={LINK_BTN} onClick={viewResume}>View Resume</button> : null}
               </div>
               <div className="mt-4">
                 <FileUpload id="profile-resume" file={resumeFile} existingName={candidate.resume_original_name} onChange={(file) => resumeForm.setValue('resume', file)} />

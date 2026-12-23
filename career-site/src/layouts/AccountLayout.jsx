@@ -5,8 +5,8 @@ const itemClass = ({ isActive }) =>
 
 export function AccountLayout() {
   const { pathname } = useLocation()
-  // The profile is a full-width page of its own (hero, details, preferences and applications in one).
-  if (pathname === '/profile') return <Outlet />
+  // The profile and a single application are full-width pages of their own (cover, then cards).
+  if (pathname === '/profile' || pathname === '/settings/notifications' || /^\/my-applications\/[^/]+/.test(pathname)) return <Outlet />
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       <nav className="mb-6 flex flex-wrap gap-2" aria-label="Account">
