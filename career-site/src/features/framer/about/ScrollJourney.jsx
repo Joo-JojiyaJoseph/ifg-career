@@ -39,7 +39,7 @@ export function ScrollJourney({ items, label = 'Our Journey.', stageHeight = 560
   const pos = Math.min(scrolled, count - 1)
   const active = Math.round(pos)
   const phone = view.w < 700
-  const looping = count >= 7
+  const looping = false // Framer: loop is off, so 2026 is the last year (no wrap to 2016/2017)
   const h = Math.min(phone ? Math.max(stageHeight, 460) : stageHeight, view.h - 120)
   const stick = Math.max(100, Math.round((view.h - h) / 2))
 
@@ -147,7 +147,7 @@ export function ScrollJourney({ items, label = 'Our Journey.', stageHeight = 560
                   onClick={() => go(i)}
                   tabIndex={-1}
                   aria-current={i === active ? 'step' : undefined}
-                  style={{ ...sans, background: 'none', border: 0, padding: 0, textAlign: 'left', fontWeight: 500, lineHeight: '1em', letterSpacing: '-0.05em', fontVariantNumeric: 'tabular-nums', fontSize: size, color: TEXT, opacity: mix(ALPHA, far), position: 'absolute', left: 0, top: '50%', whiteSpace: 'nowrap', transformOrigin: 'left center', cursor: i === active ? 'default' : 'pointer', transform: `translate(0px, calc(-50% + ${y}px)) scale(${scale})` }}
+                  style={{ ...sans, background: 'none', border: 0, padding: 0, textAlign: 'left', fontWeight: 600, lineHeight: '1.6em', letterSpacing: '0em', fontVariantNumeric: 'tabular-nums', fontSize: size, color: TEXT, opacity: mix(ALPHA, far), position: 'absolute', left: 0, top: '50%', whiteSpace: 'nowrap', transformOrigin: 'left center', cursor: i === active ? 'default' : 'pointer', transform: `translate(0px, calc(-50% + ${y}px)) scale(${scale})` }}
                 >
                   {s.year}
                 </button>
@@ -164,11 +164,11 @@ export function ScrollJourney({ items, label = 'Our Journey.', stageHeight = 560
                   style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: phone ? 'column' : 'row', alignItems: 'stretch', gap: phone ? 12 : 32, boxSizing: 'border-box', padding: phone ? 14 : 28 }}
                 >
                   <div style={{ flex: '1 1 0', minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: phone ? 8 : 18, padding: phone ? '0 4px' : '0 8px 0 20px', order: phone ? 2 : 1 }}>
-                    <m.h3 {...rise(0)} style={{ ...sans, fontSize: phone ? 22 : 36, fontWeight: 600, lineHeight: '1.15em', letterSpacing: '-0.02em', color: TEXT }}>
+                    <m.h3 {...rise(0)} style={{ ...sans, fontSize: phone ? 22 : 32, fontWeight: 600, lineHeight: '1.2em', letterSpacing: '-0.02em', color: TEXT }}>
                       {titleHead}
                       {titleTail ? <span style={{ fontFamily: '"Instrument Serif", serif', fontStyle: 'italic', fontWeight: 400, letterSpacing: 0, color: ACCENT }}>{' '}{titleTail}</span> : null}
                     </m.h3>
-                    <m.p {...rise(0.08)} style={{ fontFamily: '"DM Sans", sans-serif', fontSize: phone ? 14 : 18, lineHeight: '1.6em', margin: 0, maxWidth: 540, color: 'rgb(55, 71, 74)' }}>{item.description}</m.p>
+                    <m.p {...rise(0.08)} style={{ fontFamily: '"DM Sans", sans-serif', fontSize: phone ? 14 : 17, lineHeight: '1.6em', margin: 0, maxWidth: 540, color: 'rgb(55, 71, 74)' }}>{item.description}</m.p>
                   </div>
                   {item.image ? (
                     <m.div

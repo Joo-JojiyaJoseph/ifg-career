@@ -163,9 +163,9 @@ export function WorkplaceTrack() {
         <div className="flex flex-col items-start justify-between gap-3 px-5 lg:flex-row lg:items-end lg:gap-12 lg:px-14">
           <div>
             <div className="mb-2 flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-black lg:mb-3.5"><span className="h-2 w-2 rounded-full bg-[#0097FC]" />Life at Infolks</div>
-            <h2 className="m-0 font-fx text-[clamp(2.125rem,3.9vw,58px)] font-semibold leading-[1.04] tracking-[-0.035em] text-[#0D2B85]">A Workplace Build Around <span className="font-fxserif font-normal italic tracking-normal text-[#0097FC]">People.</span></h2>
+            <h2 className="m-0 font-fx text-[clamp(2.125rem,4.27vw,64px)] font-medium leading-[1.04] tracking-[-0.035em] text-[#0D2B85]">A Workplace Build Around <span className="font-fxserif font-normal italic tracking-normal text-[#0097FC]">People.</span></h2>
           </div>
-          <p className="m-0 hidden max-w-[440px] font-fxbody text-base leading-[1.6] text-black lg:block">We are committed to helping individuals realise their professional potential. By encouraging skill development, recognising talent, and creating opportunities for advancement, we support career growth at every stage.</p>
+          <p className="m-0 hidden max-w-[440px] font-fx text-xl leading-[1.6] text-black lg:block">We are committed to helping individuals realise their professional potential. By encouraging skill development, recognising talent, and creating opportunities for advancement, we support career growth at every stage.</p>
         </div>
         <div ref={view} className="relative mt-[18px] min-h-0 flex-1 overflow-hidden lg:mt-7">
           <div ref={track} className="flex h-full w-max min-w-full gap-3.5 px-5 will-change-transform lg:gap-7 lg:px-14">
@@ -262,7 +262,7 @@ export function InterviewProcedure() {
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-[30%] -left-[10%] h-[700px] w-[700px] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.1),rgba(255,255,255,0)_66%)]" />
         <div className="relative z-[2] flex-none lg:basis-[38%]">
           <div className="mb-3 flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-white/70 lg:mb-[22px]"><span className="h-2 w-2 rounded-full bg-[#0097FC]" />How we hire</div>
-          <h2 className="m-0 font-fx text-[clamp(2.75rem,5.6vw,84px)] font-semibold leading-[1.02] tracking-[-0.035em]">Our <span className="font-fxserif font-normal italic tracking-normal text-[#7FD0FF]">Interview</span><br />Procedure.</h2>
+          <h2 className="m-0 font-fx text-[clamp(2.75rem,4.27vw,64px)] font-bold leading-[1.02] tracking-[-0.035em]">Our <span className="font-fxserif font-normal italic tracking-normal text-[#7FD0FF]">Interview</span><br />Procedure.</h2>
           <ol className="m-0 mt-11 hidden max-w-[380px] list-none flex-col p-0 lg:flex">
             {STEPS.map((step, i) => (
               <li key={step.name} className={`flex items-baseline gap-4 border-t border-white/[0.18] py-[13px] transition-all duration-[400ms] ${i === active ? 'font-semibold text-white opacity-100' : 'font-medium text-white/70 opacity-[0.62]'}`} style={{ fontSize: 19 }}>
@@ -278,8 +278,8 @@ export function InterviewProcedure() {
               <div key={step.name} ref={(node) => { cards.current[i] = node }} className={`absolute inset-x-0 top-0 flex h-[270px] origin-bottom flex-col justify-between overflow-hidden rounded-[28px] border border-white/30 bg-[linear-gradient(145deg,rgba(255,255,255,0.2),rgba(255,255,255,0.07))] p-[22px] shadow-[0_-18px_44px_-26px_rgba(4,16,70,0.55),0_30px_60px_-30px_rgba(4,16,70,0.6)] backdrop-blur-[22px] will-change-transform lg:top-1/2 lg:-mt-[150px] lg:h-[300px] lg:px-10 lg:py-8 ${i === 0 ? '' : 'opacity-0'}`} style={{ zIndex: i + 1 }}>
                 <div><span className="inline-block rounded-full border border-white/25 bg-white/[0.14] px-3.5 py-2 font-mono text-xs uppercase tracking-[0.12em]">Step {pad2(i + 1)}</span></div>
                 <div>
-                  <div className="mb-4 font-fx text-[clamp(1.875rem,3.2vw,48px)] font-semibold leading-[1.05] tracking-[-0.03em]">{step.name}</div>
-                  <p className="m-0 max-w-[560px] font-fxbody text-[15px] leading-[1.55] text-white/[0.86] lg:text-[19px]">{step.text}</p>
+                  <div className="mb-4 font-fx text-[clamp(1.875rem,3.07vw,46px)] font-medium leading-[1.05] tracking-[-0.03em]">{step.name}</div>
+                  <p className="m-0 max-w-[560px] font-fxbody text-[15px] leading-[1.55] text-white/[0.86] lg:text-xl">{step.text}</p>
                 </div>
                 <div ref={(node) => { shades.current[i] = node }} className="pointer-events-none absolute inset-0 rounded-[28px] bg-[rgba(6,22,90,0.9)] opacity-0" aria-hidden="true" />
               </div>
