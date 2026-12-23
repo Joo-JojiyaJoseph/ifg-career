@@ -20,7 +20,7 @@ function edgeFadeMask(top, right, bottom, left) {
  */
 export function AwardImage({
   src, alt = '', radius = 8, imageFit = 'cover', imageScale = 100, imageX = 50, imageY = 50,
-  circle = false, circleSize = 70, circleY = 40, circleOpacity = 3, parallax = 3,
+  circle = false, circleSize = 70, circleY = 40, circleOpacity = 3, parallax = 0,
   fade = true, fadeTop = 14, fadeRight = 14, fadeBottom = 14, fadeLeft = 14,
   framed = false, panelFrom = '#0D2A84', panelTo = '#0A6BD8', outline = 'rgba(13,42,132,0.55)', outlineOffset = 16,
   accent = 'rgb(16, 51, 98)', className = '', style,
@@ -57,7 +57,7 @@ export function AwardImage({
     >
       {framed ? <div aria-hidden="true" style={{ position: 'absolute', left: -outlineOffset, top: -outlineOffset, right: outlineOffset, bottom: outlineOffset, border: `1px solid ${outline}`, borderRadius: Math.min(radius, 14), pointerEvents: 'none' }} /> : null}
       <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: framed ? Math.min(radius, 14) : radius, background: framed ? `linear-gradient(180deg, ${panelFrom} 0%, ${panelTo} 100%)` : undefined, boxShadow: framed ? `inset 0 0 0 1.5px ${panelTo}` : undefined, isolation: 'isolate', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}>
-        <m.div style={{ position: 'absolute', inset: 0, y: live ? driftY : 0 }}>
+        <m.div style={{ position: 'absolute', inset: 0, y: live ? driftY : 0, willChange: live && p ? 'transform' : undefined, backfaceVisibility: 'hidden' }}>
           {circle ? (
             <div aria-hidden="true" style={{ position: 'absolute', left: '50%', top: `${circleY}%`, width: `${circleSize}%`, aspectRatio: '1 / 1', transform: 'translate(-50%, -50%)', zIndex: -1, pointerEvents: 'none' }}>
               <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: '#fff', opacity: circleOpacity / 100 }} />

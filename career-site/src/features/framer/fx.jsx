@@ -6,7 +6,7 @@ import { EASE } from './ease'
 
 
 /** Fades and moves its content in every time it scrolls into view. */
-export function Appear({ children, className = '', delay = 0, x = 0, y = 24, scale = 1, duration = 0.9, once = false, amount = 0.15, as = 'div', spring = false, bounce = 0.15, ...rest }) {
+export function Appear({ children, className = '', delay = 0, x = 0, y = 24, scale = 1, duration = 0.9, once = true, amount = 0.15, as = 'div', spring = false, bounce = 0.15, ...rest }) {
   const reduced = useReducedMotion()
   const Tag = m[as] ?? m.div
   return (
@@ -54,7 +54,7 @@ export function RevealHeading({ as = 'h2', parts, className = '', accentClassNam
   // The design slides in headings that appear on scroll (word by word from the right) and rises-with-blur those on page load.
   const slide = slideProp ?? !onMount
   const ref = useRef(null)
-  const seen = useInView(ref, { once: false, amount: 0.4 })
+  const seen = useInView(ref, { once: true, amount: 0.4 })
   const show = onMount || seen
   const Tag = as
   let index = 0

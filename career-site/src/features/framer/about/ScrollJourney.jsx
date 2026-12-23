@@ -39,6 +39,7 @@ export function ScrollJourney({ items, label = 'Our Journey.', stageHeight = 560
   const pos = Math.min(scrolled, count - 1)
   const active = Math.round(pos)
   const phone = view.w < 700
+  const looping = count >= 7
   const h = Math.min(phone ? Math.max(stageHeight, 460) : stageHeight, view.h - 120)
   const stick = Math.max(100, Math.round((view.h - h) / 2))
 
@@ -133,7 +134,8 @@ export function ScrollJourney({ items, label = 'Our Journey.', stageHeight = 560
         <div style={{ position: 'relative', zIndex: 1, flex: 1, minHeight: 0, display: 'flex', flexDirection: phone ? 'column' : 'row', alignItems: 'stretch', gap: phone ? 16 : 72, borderTop: '1px solid rgba(13, 43, 133, 0.14)' }}>
           <div style={{ position: 'relative', flex: phone ? '1 1 0' : `0 0 ${Math.round(size * 2.7)}px`, minWidth: 0, minHeight: 0, overflow: 'hidden' }} aria-hidden="true">
             {items.map((s, i) => {
-              const d = i - pos
+              let d = i - pos
+              if (looping) d = ((((d + count / 2) % count) + count) % count) - count / 2
               const far = Math.abs(d)
               if (far >= 3 || !String(s.year || '').trim()) return null
               const scale = mix(SCALE, far)
@@ -145,7 +147,7 @@ export function ScrollJourney({ items, label = 'Our Journey.', stageHeight = 560
                   onClick={() => go(i)}
                   tabIndex={-1}
                   aria-current={i === active ? 'step' : undefined}
-                  style={{ ...sans, background: 'none', border: 0, padding: 0, textAlign: 'left', fontWeight: 600, lineHeight: '1.6em', letterSpacing: '0em', fontVariantNumeric: 'tabular-nums', fontSize: size, color: TEXT, opacity: mix(ALPHA, far), position: 'absolute', left: 0, top: '50%', whiteSpace: 'nowrap', transformOrigin: 'left center', cursor: i === active ? 'default' : 'pointer', transform: `translate(0px, calc(-50% + ${y}px)) scale(${scale})` }}
+                  style={{ ...sans, background: 'none', border: 0, padding: 0, textAlign: 'left', fontWeight: 500, lineHeight: '1em', letterSpacing: '-0.05em', fontVariantNumeric: 'tabular-nums', fontSize: size, color: TEXT, opacity: mix(ALPHA, far), position: 'absolute', left: 0, top: '50%', whiteSpace: 'nowrap', transformOrigin: 'left center', cursor: i === active ? 'default' : 'pointer', transform: `translate(0px, calc(-50% + ${y}px)) scale(${scale})` }}
                 >
                   {s.year}
                 </button>
@@ -162,20 +164,20 @@ export function ScrollJourney({ items, label = 'Our Journey.', stageHeight = 560
                   style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: phone ? 'column' : 'row', alignItems: 'stretch', gap: phone ? 12 : 32, boxSizing: 'border-box', padding: phone ? 14 : 28 }}
                 >
                   <div style={{ flex: '1 1 0', minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: phone ? 8 : 18, padding: phone ? '0 4px' : '0 8px 0 20px', order: phone ? 2 : 1 }}>
-                    <m.h3 {...rise(0)} style={{ ...sans, fontSize: phone ? 22 : 32, fontWeight: 600, lineHeight: '1.2em', letterSpacing: '-0.02em', color: TEXT }}>
+                    <m.h3 {...rise(0)} style={{ ...sans, fontSize: phone ? 22 : 36, fontWeight: 600, lineHeight: '1.15em', letterSpacing: '-0.02em', color: TEXT }}>
                       {titleHead}
                       {titleTail ? <span style={{ fontFamily: '"Instrument Serif", serif', fontStyle: 'italic', fontWeight: 400, letterSpacing: 0, color: ACCENT }}>{' '}{titleTail}</span> : null}
                     </m.h3>
-                    <m.p {...rise(0.08)} style={{ fontFamily: '"DM Sans", sans-serif', fontSize: phone ? 14 : 17, lineHeight: '1.6em', margin: 0, maxWidth: 540, color: 'rgb(55, 71, 74)' }}>{item.description}</m.p>
+                    <m.p {...rise(0.08)} style={{ fontFamily: '"DM Sans", sans-serif', fontSize: phone ? 14 : 18, lineHeight: '1.6em', margin: 0, maxWidth: 540, color: 'rgb(55, 71, 74)' }}>{item.description}</m.p>
                   </div>
                   {item.image ? (
                     <m.div
                       initial={reduce ? false : { opacity: 0, scale: 1.06, clipPath: 'inset(0 0 100% 0)' }}
                       animate={{ opacity: 1, scale: 1, clipPath: 'inset(0 0 0% 0)', transition: { duration: 0.7, delay: 0.1, ease: EASE } }}
-                      style={{ order: phone ? 1 : 2, flex: phone ? '0 0 38%' : '0 0 44%', minWidth: 0, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                    >
-                      <img src={item.image} alt={item.title} style={{ display: 'block', maxWidth: '100%', maxHeight: '100%', width: 'auto', height: 'auto', objectFit: 'contain', borderRadius: 28, boxShadow: '0 18px 40px rgba(13, 43, 133, 0.16)' }} />
-                    </m.div>
+                      style={{ order: phone ? 1 : 2, flex: phone ? '0 0 auto' : '0 0 58%', alignSelf: 'center', width: phone ? '100%' : undefined, aspectRatio: '16 / 9', maxHeight: '100%', minWidth: 0, minHeight: 0, borderRadius: 14, overflow: 'hidden', backgroundImage: `url(${item.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+                      role="img"
+                      aria-label={item.title}
+                    />
                   ) : null}
                 </m.div>
               </AnimatePresence>

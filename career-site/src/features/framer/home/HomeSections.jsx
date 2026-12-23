@@ -269,8 +269,8 @@ function DirectorCard({ person, delay }) {
       <div
         className="group relative aspect-[446.5/574]"
       >
-        <AwardImage src={img(person.image)} alt={person.name} framed radius={14} imageFit="contain" imageScale={person.scale} imageY={100} panelFrom="rgba(13,42,132,0)" panelTo="#0A6BD8" />
-        <div className="absolute inset-x-[7%] bottom-[7%] rounded-[28px] border border-white/25 bg-[rgba(13,43,133,0.55)] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.2)] backdrop-blur-xl transition-all duration-[400ms] ease-fx sm:p-7">
+        <AwardImage src={img(person.image)} alt={person.name} framed radius={14} imageFit="contain" imageScale={person.scale} imageY={100} parallax={0} panelFrom="rgba(13,42,132,0)" panelTo="#0A6BD8" />
+        <div className="absolute inset-x-[7%] bottom-[7%] rounded-[28px] border border-white/25 bg-[rgba(13,43,133,0.55)] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.2)] backdrop-blur-xl transition-all duration-[400ms] ease-fx [transform:translateZ(0)] sm:p-7">
           <h3 className="font-fx text-[clamp(1.4rem,1.87vw,28px)] font-bold leading-[1.3] tracking-[-0.02em] text-white">{person.name}</h3>
           <p className="mt-0.5 font-fxbody text-[clamp(0.95rem,1.2vw,18px)] leading-normal text-[rgb(191,221,255)]">{person.role}</p>
           <div className={`grid grid-rows-[0fr] transition-[grid-template-rows] duration-[400ms] ease-fx group-hover:grid-rows-[1fr]`}>
@@ -301,7 +301,7 @@ export function DirectorsSection() {
 }
 
 const ENTITIES = [
-  { name: 'Infolks', slug: 'infolks', rest: 'restInfolks', fill: 'rgb(15,39,116)', hover: 'linear-gradient(180deg, rgb(15,39,116) 0%, rgb(3,5,9) 100%)', tagline: 'Data Solutions for AI and Machine Learning', text: 'Infolks provides data annotation, labelling and specialised data services to help global organisations develop and improve AI and machine learning systems.', icon: 'tileInfolks' },
+  { name: 'Infolks', slug: 'infolks', rest: 'restInfolks', restTint: 'rgb(15,39,116)', fill: 'rgb(15,39,116)', hover: 'linear-gradient(180deg, rgb(15,39,116) 0%, rgb(3,5,9) 100%)', tagline: 'Data Solutions for AI and Machine Learning', text: 'Infolks provides data annotation, labelling and specialised data services to help global organisations develop and improve AI and machine learning systems.', icon: 'tileInfolks' },
   { name: 'MEDRAYS', slug: 'medrays', rest: 'restMedrays', fill: 'rgb(17,55,141)', hover: 'linear-gradient(180deg, rgb(11,152,216) 0%, rgb(17,55,141) 100%)', tagline: 'Medical Data for Healthcare AI', text: 'Medrays specialises in medical data services, supporting healthcare AI development through accurate labelling, quality checks and responsible handling of sensitive medical data.', icon: 'tileMedrays' },
   { name: 'WEBFOLKS', slug: 'webfolks', rest: 'restWebfolks', fill: 'rgb(133,4,4)', hover: 'linear-gradient(180deg, rgb(133,4,4) 0%, rgb(0,0,0) 100%)', tagline: 'IT, Creative and Digital Solutions', text: 'Webfolks brings together IT solutions, AI/ML, branding, and digital marketing to help businesses meet their needs through technology, creativity, and strategy.', icon: 'tileWebfolks' },
   { name: 'DATAWAYS', slug: 'dataways', rest: 'restDataways', fill: 'rgb(38,75,164)', hover: 'linear-gradient(180deg, rgb(38,75,164) 0%, rgb(157,197,250) 100%)', tagline: 'Data Solutions and Global Opportunities', text: 'Dataways provides large-scale data solutions for AI and machine learning projects while connecting skilled talent with opportunities in the global digital economy.', icon: 'tileDataways' },
@@ -362,7 +362,12 @@ function EntityTile({ entity, wide = false }) {
         aria-hidden="true"
       />
       <span className="relative block h-[58px] w-[62px]">
-        <img src={img(entity.rest)} alt="" className="absolute inset-0 h-full w-full object-contain transition-opacity duration-500 group-hover:opacity-0 group-focus-within:opacity-0" loading="lazy" decoding="async" />
+        {entity.restTint ? (
+          // The design has no resting logo for this company (only the white hover one), so the white logo is tinted in the brand colour.
+          <span className="absolute inset-0 transition-opacity duration-500 group-hover:opacity-0 group-focus-within:opacity-0" style={{ backgroundColor: entity.restTint, WebkitMaskImage: `url(${img(entity.rest)})`, maskImage: `url(${img(entity.rest)})`, WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center' }} role="img" aria-label={entity.name} />
+        ) : (
+          <img src={img(entity.rest)} alt="" className="absolute inset-0 h-full w-full object-contain transition-opacity duration-500 group-hover:opacity-0 group-focus-within:opacity-0" loading="lazy" decoding="async" />
+        )}
         <img src={img(entity.icon)} alt="" className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-within:opacity-100" loading="lazy" decoding="async" />
       </span>
       <h3 className="mt-[19px] font-fxdisplay text-[22px] font-semibold leading-[1.3] tracking-[-0.03em] text-[rgb(13,43,133)] transition-colors duration-500 group-hover:text-[rgb(250,250,250)] group-focus-within:text-[rgb(250,250,250)]">{entity.name}</h3>
@@ -370,7 +375,7 @@ function EntityTile({ entity, wide = false }) {
       <p className="mt-6 font-fx text-[13.5px] font-medium leading-[1.45] tracking-[-0.015em] text-[rgb(22,27,35)] transition-colors duration-500 group-hover:text-[rgb(238,238,240)] group-focus-within:text-[rgb(238,238,240)]">{entity.tagline}</p>
       <p className="mt-3 font-fx text-[13.5px] leading-[1.45] tracking-[-0.015em] text-[#1a1a1a] transition-colors duration-500 group-hover:text-[rgb(207,232,255)] group-focus-within:text-[rgb(207,232,255)]">{entity.text}</p>
       <Link to={`/jobs?entity=${entity.slug}`} viewTransition className="group/btn mt-auto inline-flex min-h-[43px] items-center gap-2.5 rounded-full bg-[rgb(13,43,133)] px-5 font-fx text-base font-semibold text-white transition-[background-color,color,transform] duration-500 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:scale-105 group-hover:bg-white group-hover:text-[rgb(13,43,133)] group-focus-within:bg-white group-focus-within:text-[rgb(13,43,133)]">
-        Explore <span className="h-2 w-2 rounded-full bg-white transition-all duration-500 group-hover:bg-[rgb(13,43,133)] group-hover/btn:scale-125" aria-hidden="true" />
+        Explore <span className="fx-dot h-2 w-2 rounded-full bg-white transition-all duration-500 group-hover:bg-[rgb(13,43,133)] group-hover/btn:scale-125" aria-hidden="true" />
       </Link>
     </div>
   )

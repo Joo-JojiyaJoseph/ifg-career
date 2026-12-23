@@ -13,6 +13,9 @@
 // public/images/.downloaded.json) are ever deleted; your own images are never touched.
 import { mkdir, readFile, readdir, writeFile, rm, rename } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const root = new URL('../', import.meta.url)
 const imagesJs = new URL('src/features/framer/images.js', root)
@@ -66,11 +69,93 @@ if (sets.length) {
 // 2) Read the (possibly updated) lists. A query string forces a fresh copy of the module.
 const { FRAMER_FILES, FRAMER_FOLDERS } = await import(`${imagesJs.href}?t=${Date.now()}`)
 
+
+// Anything bigger than this is shrunk while downloading (images with sharp, videos with ffmpeg; both are dev dependencies).
+const MAX_BYTES = 1024 * 1024
+const extOf = (name) => name.split('?')[0].split('.').pop().toLowerCase()
+let sharpLib
+let ffmpegBin
+try { sharpLib = (await import('sharp')).default } catch { /* installed with `npm install` */ }
+try { ffmpegBin = process.env.FFMPEG_PATH || (await import('ffmpeg-static')).default } catch { ffmpegBin = process.env.FFMPEG_PATH }
+const kb = (bytes) => `${Math.round(bytes / 1024)} KB`
+
+async function shrinkImage(data, ext, name) {
+  if (!sharpLib) { console.warn(`  ${name} is ${kb(data.length)} - run "npm install" so sharp can compress it`); return data }
+  const meta = await sharpLib(data).metadata()
+  let best = data
+  for (const scale of [1, 0.85, 0.7, 0.55, 0.42, 0.32]) {
+    for (const quality of ext === 'png' ? [80] : [82, 72, 62]) {
+      let pipeline = sharpLib(data).rotate()
+      if (scale < 1 && meta.width) pipeline = pipeline.resize({ width: Math.round(meta.width * scale), withoutEnlargement: true })
+      if (ext === 'png') pipeline = pipeline.png({ palette: true, quality, compressionLevel: 9, effort: 8 })
+      else if (ext === 'webp') pipeline = pipeline.webp({ quality, effort: 5 })
+      else pipeline = pipeline.jpeg({ quality, mozjpeg: true })
+      const out = await pipeline.toBuffer()
+      if (out.length < best.length) best = out
+      if (best.length <= MAX_BYTES) { console.log(`  compressed ${name}: ${kb(data.length)} -> ${kb(best.length)}`); return best }
+    }
+  }
+  console.log(`  compressed ${name}: ${kb(data.length)} -> ${kb(best.length)} (smallest possible)`)
+  return best
+}
+
+async function shrinkVideo(data, name) {
+  if (!ffmpegBin) { console.warn(`  ${name} is ${kb(data.length)} - run "npm install" so ffmpeg can compress it`); return data }
+  const dir = join(tmpdir(), `ifg-video-${process.pid}`)
+  await mkdir(dir, { recursive: true })
+  const input = join(dir, 'in.mp4')
+  const output = join(dir, 'out.mp4')
+  await writeFile(input, data)
+  let best = data
+  // Silent looping background videos: no audio, capped size/frame rate, then a higher CRF / smaller frame until it fits.
+  for (const [width, crf] of [[1920, 27], [1600, 30], [1280, 30], [1280, 34], [960, 34], [960, 38], [720, 40], [640, 44]]) {
+    const run = spawnSync(ffmpegBin, ['-y', '-i', input, '-an', '-vf', `scale='min(${width},iw)':-2,fps=24`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(crf), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', output], { stdio: 'ignore' })
+    if (run.status !== 0 || !existsSync(output)) { console.warn(`  ffmpeg could not compress ${name}`); break }
+    const out = await readFile(output)
+    if (out.length < best.length) best = out
+    if (best.length <= MAX_BYTES) break
+  }
+  await rm(dir, { recursive: true, force: true })
+  console.log(`  compressed ${name}: ${kb(data.length)} -> ${kb(best.length)}${best.length > MAX_BYTES ? ' (still over 1 MB: the clip is long - shorten it in Framer)' : ''}`)
+  return best
+}
+
+async function shrink(data, url) {
+  const name = baseName(url)
+  const ext = extOf(name)
+  if (data.length <= MAX_BYTES) return data
+  try {
+    if (['png', 'jpg', 'jpeg', 'webp'].includes(ext)) return await shrinkImage(data, ext, name)
+    if (['mp4', 'webm', 'mov'].includes(ext)) return await shrinkVideo(data, name)
+  } catch (error) { console.warn(`  could not compress ${name}: ${error.message}`) }
+  return data
+}
+
+async function fetchWithRetry(url) {
+  // Network hiccups (ECONNRESET, timeouts) are retried a few times instead of crashing the whole run.
+  let lastError
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(120000) })
+      if (!response.ok) return { response }
+      return { response, buffer: Buffer.from(await response.arrayBuffer()) }
+    } catch (error) {
+      lastError = error
+      await new Promise((r) => setTimeout(r, 800 * attempt))
+    }
+  }
+  return { error: lastError }
+}
+
 async function download(url, target) {
-  const response = await fetch(url)
+  const { response, buffer, error } = await fetchWithRetry(url)
+  if (error) {
+    console.warn(`skip ${baseName(url)}: ${error.cause?.code ?? error.message} (network problem - run the script again)`)
+    return existsSync(target)
+  }
   if (!response.ok) { console.warn(`skip ${baseName(url)}: HTTP ${response.status}`); return false }
   await mkdir(new URL('.', target), { recursive: true })
-  const data = Buffer.from(await response.arrayBuffer())
+  const data = await shrink(buffer, url)
   // Windows can refuse a write (file open in the dev server / antivirus / OneDrive): retry, then replace via a temp file, never abort the run.
   for (let attempt = 1; attempt <= 4; attempt++) {
     try {
