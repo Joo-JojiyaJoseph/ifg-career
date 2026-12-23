@@ -17,8 +17,8 @@ const FILES = {
   vision: 'T7Azyx6g6uP2XI8EVSJfwJwd2AY.png',
   mujeeb: 'QvYiZoU8IyiNUCp0P6paXYvjKbE.png',
   riswana: 'e9xwBKhPLh2x1cdNzS2WnwYNjsU.png',
-  muneer: 'fz93qN52IOJCgkvsHmbMFNsu0.png',
-  navas: 'QifaV2f3kzlKFi5B4sfOIKP8KfA.png',
+  muneer: 'CFESQv76AzRxYFvDC0K26WX4yCg.png',
+  navas: '9tuUs4XeTiMaEhUiwwYgsTCA.png',
   restInfolks: 'kGPgYXMaFRxTirt0v39CMXbJcew.svg',
   restMedrays: 'xeuFCdGYc1i8FXAMTZADEztIBI.svg',
   restWebfolks: 'zcITtG6ts1VlRTYr5TWrvViZ4.svg',
@@ -29,7 +29,7 @@ const FILES = {
   tileDataways: 'KuIg5gbfwek9eoPf4KAwgnsqsI.svg',
   aboutHero: 'c7nZiC8ygJxjLCdjW1mDOS2jg.png',
   reception: 'x0lG908tMK8KA215KNy2PIh7UQ.png',
-  contactTeam: 'Y2cjImU00lbW9cSpWCBkCmIUIg.webp',
+  contactTeam: 'DsoRLFbmAXzVoTEJPsfhYXL9RSk.png',
   compareBefore: 'PfpUkx73mLVau8pQx2hPgKjI.jpeg',
   compareAfter: 'zkcZGazqFUJeSzUYUPeyigKDXv0.png',
   journey2016: 'BO9A7VTn3NakJTwFrKZ7bTYuv0.jpg',
@@ -38,15 +38,33 @@ const FILES = {
   journey2019: 'SiFpIGwkM7AfdPbSym5M5T3zuuA.png',
   journey2021: 'zkBaLFqhA6ltTv6aYNdXFQWX8M.jpeg',
   journey2022: '4wUDgUBDFKdaBUgmM6bAFjlrYQ.png',
-  journey2023: 'zuvkpxUVebcz4DuYqUVedb6p3E.jpeg',
-  journey2024: 'EBxF1aonOmOJwt8Zq2NJDz6dfU.jpeg',
+  journey2023: 'HdJkSSoah4IIYblxDoKIQH19tI.jpeg',
+  journey2024: 'mstkEf3iktAn6JtpBHBfPa48Qk.jpeg',
   journey2025: 'qxDkIVv5Mg2jGCOOs0K5cCz0wA4.jpeg',
-  journey2026: 'ubmF4X2T8zA3NrKbbRcuLIe65Q4.png',
+  journey2026: 'sV1D3igwTAwfwG0b01g2rRToVk.png',
+  journeyFuture: '00tsi1IuOO66mhYxeYSjgB3sNds.png',
   matters: 'GrdUy5UVuzFuY0dJsFbwilARdQ.webp',
-  community: 'hcjGAfTBqtEmPlIERNSB73OErg.png',
+  community: 'L2noxVtE6CHeAO30OCdryCx0Eo.jpeg',
   inclusive: '4JbA5oZVFhI4AgCokXO96lAKk.jpg',
   engagement: '5VoSTQ0mqiiMAMvNWlQQ5u8lerk.jpeg',
   welfare: 'm1079aUFFEN57Rqby9D4KX26E0.jpg',
+  community2: 'w51ab82FLeRMUyXLXXCoKZSzBo.jpeg',
+  community3: 'DWMlBzEEP4TAhAtVnRqOIS3KRi8.jpeg',
+  community4: 'ft89FQQ5zQsJOB14CDg5l5bdmk.jpeg',
+  community5: 'QOjzztgsIgDZ6BKBe1RmkB5uc.jpeg',
+  inclusive2: 'EutPxLd6QbCVeRyTkObTZ8QUk.png',
+  inclusive3: 'T7Azyx6g6uP2XI8EVSJfwJwd2AY.png',
+  engagement2: 'GmvLsoY0hcMHBfa3zuLrgIZdMUM.jpg',
+  engagement3: 'Aj25tHK7ZnYrmDRCCLSD98nE0s.jpg',
+  engagement4: 'qQODEdTZbFJiuNBHcwNATgR76JA.jpg',
+  engagement5: 'MhCgoW0MqVH8wnzQmnK29x2sJVo.jpg',
+  welfare2: 'gq58z6jZYaWrPmqh163UaDISTas.jpg',
+  welfare3: 'aRJAwCeftHmzbrzNgJaGvoOC9ng.png',
+  welfare4: '71IkriPEbXllWRmQw5oGtYg5ZCw.jpg',
+  welfare5: 'o3PTCthFklLkKR5ZlKtYhNmyyhc.jpg',
+  trackWork: '98AYtPLom4uCW9jHAObIitspQGk.jpeg',
+  trackProvide: 'MYm20WgRnLXGNl0IicEmGvWi7Q.png',
+  trackCulture: '94FMM8pSr7OeuN3t6ctEoc7rNMg.webp',
   streaks: '6VYy7SY14E87tM6QaQ7POAOU.jpg',
   cultureHero: '69UT9yY50A4QiyX69ymFIuvHpA.png',
   teamSteps: '4lQSycl8isJqkni8nlO23o8oQM.png',
@@ -79,7 +97,7 @@ const FOLDERS = {
   tileWebfolks: 'shared',
   tileDataways: 'shared',
   reception: 'shared',
-  community: 'shared',
+  community: 'about',
   inclusive: 'shared',
   welfare: 'shared',
   streaks: 'shared',
@@ -107,6 +125,24 @@ const FOLDERS = {
   journey2024: 'about',
   journey2025: 'about',
   journey2026: 'about',
+  journeyFuture: 'about',
+  community2: 'about',
+  community3: 'about',
+  community4: 'about',
+  community5: 'about',
+  inclusive2: 'about',
+  inclusive3: 'about',
+  engagement2: 'about',
+  engagement3: 'about',
+  engagement4: 'about',
+  engagement5: 'about',
+  welfare2: 'about',
+  welfare3: 'about',
+  welfare4: 'about',
+  welfare5: 'about',
+  trackWork: 'career',
+  trackProvide: 'career',
+  trackCulture: 'career',
   matters: 'about',
   engagement: 'about',
   // culture
@@ -141,8 +177,14 @@ export function img(name) {
 /** The Home hero's looping skyline video (muted, autoplay). */
 export const HOME_VIDEO = '/videos/home/hero.mp4'
 
+/** The short looping clip in Home's "About" block (muted, autoplay). */
+export const HOME_GLANCE_VIDEO = '/videos/home/glance.mp4'
+
 /** The About hero's looping background video (muted, autoplay). */
 export const ABOUT_VIDEO = '/videos/about/hero.mp4'
+
+/** The Our Culture hero's looping background video (muted, autoplay). */
+export const CULTURE_VIDEO = '/videos/culture/hero.mp4'
 
 /** The Career page hero's looping "typing on a laptop" video (muted, autoplay). */
 export const CAREER_VIDEO = '/videos/career/hero.mp4'

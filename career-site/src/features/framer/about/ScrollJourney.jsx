@@ -172,10 +172,10 @@ export function ScrollJourney({ items, label = 'Our Journey.', stageHeight = 560
                     <m.div
                       initial={reduce ? false : { opacity: 0, scale: 1.06, clipPath: 'inset(0 0 100% 0)' }}
                       animate={{ opacity: 1, scale: 1, clipPath: 'inset(0 0 0% 0)', transition: { duration: 0.7, delay: 0.1, ease: EASE } }}
-                      style={{ order: phone ? 1 : 2, flex: phone ? '0 0 38%' : '0 0 44%', minWidth: 0, minHeight: 0, borderRadius: 14, overflow: 'hidden', backgroundImage: `url(${item.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
-                      role="img"
-                      aria-label={item.title}
-                    />
+                      style={{ order: phone ? 1 : 2, flex: phone ? '0 0 38%' : '0 0 44%', minWidth: 0, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    >
+                      <img src={item.image} alt={item.title} style={{ display: 'block', maxWidth: '100%', maxHeight: '100%', width: 'auto', height: 'auto', objectFit: 'contain', borderRadius: 28, boxShadow: '0 18px 40px rgba(13, 43, 133, 0.16)' }} />
+                    </m.div>
                   ) : null}
                 </m.div>
               </AnimatePresence>

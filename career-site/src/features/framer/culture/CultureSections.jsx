@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import PropTypes from 'prop-types'
 import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { Appear, PillButton, RevealHeading, StreakBand, WordsRise } from '../fx'
-import { img } from '../images'
+import { CULTURE_VIDEO, img } from '../images'
 import { DiagonalReveal } from './DiagonalReveal'
 import { MomentsGallery } from './MomentsGallery'
 
@@ -11,19 +11,12 @@ const NAVY = 'rgb(13, 43, 133)'
 export function CultureHero() {
   const reduced = useReducedMotion()
   return (
-    <section className="relative isolate flex h-[100svh] min-h-[640px] items-end justify-center overflow-hidden bg-[rgb(6,6,6)] px-[30px] pb-[14px]">
+    <section className="relative isolate flex h-[100svh] min-h-[640px] items-center justify-center overflow-hidden bg-[rgb(6,6,6)] px-[30px]">
       <img src={img('cultureHero')} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-      <div className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(180deg, rgba(5, 16, 56, 0.55) 50%, rgba(5, 16, 56, 0.96) 100%)' }} aria-hidden="true" />
+      {reduced ? null : <video className="absolute inset-0 -z-10 h-full w-full object-cover" src={CULTURE_VIDEO} poster={img('cultureHero')} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />}
+      <div className="absolute inset-0 -z-10 opacity-60" style={{ background: 'linear-gradient(180deg, rgba(5, 16, 56, 0.55) 50%, rgba(5, 16, 56, 0.96) 100%)' }} aria-hidden="true" />
       <div className="relative z-10 flex w-full max-w-[1120px] flex-col items-center pb-[69px]">
         <div className="flex w-full max-w-[650px] flex-col items-center gap-[18px]">
-          <RevealHeading
-            as="h1"
-            onMount
-            parts={[{ s: 'Our ', c: 'tracking-[-0.03em]' }, { a: 'Culture.' }]}
-            accentClassName="text-[rgb(125,184,255)]"
-            className="font-fx text-[clamp(3rem,5.2vw,78px)] font-medium leading-[1.05] text-white"
-          />
-          <Appear y={24} delay={0.5} amount={0.15}><p className="m-0 text-center font-fxbody text-[clamp(1.125rem,1.47vw,22px)] leading-[1.6] text-white">We bring our values to life by creating a workplace where people feel valued, supported, and inspired to grow together.</p></Appear>
           <Appear y={16} delay={0.1}><div className="flex items-center gap-2 rounded-full border-[0.8px] border-white/20 bg-white/10 py-[6.4px] pl-[9.6px] pr-[12.8px] backdrop-blur-md">
             <span className="relative flex h-[6.4px] w-[6.4px]">
               {reduced ? null : <span className="absolute inset-0 animate-ping rounded-full bg-[#0097FC] opacity-60" />}
@@ -31,6 +24,14 @@ export function CultureHero() {
             </span>
             <span className="font-fxbody text-base tracking-[-0.005em] text-white/[0.86]">Infolks Group | A Company With A Heart</span>
           </div></Appear>
+          <RevealHeading
+            as="h1"
+            onMount
+            parts={[{ s: 'Our ', c: 'tracking-[-0.03em]' }, { a: 'Culture.' }]}
+            accentClassName="text-[rgb(125,184,255)]"
+            className="font-fx text-[clamp(3rem,5.2vw,78px)] font-medium leading-[1.05] text-white"
+          />
+          <Appear y={24} delay={0.5} amount={0.15}><p className="m-0 max-w-[560px] text-center font-fxbody text-[clamp(1.125rem,1.47vw,22px)] leading-[1.6] text-white">We bring our values to life by creating a workplace where people feel valued, supported, and inspired to grow together.</p></Appear>
         </div>
       </div>
       <div className="absolute bottom-[34px] right-[clamp(16px,8vw,96px)] z-10 hidden flex-col items-center gap-3 px-2.5 py-1 sm:flex" aria-hidden="true">
@@ -132,12 +133,12 @@ export function MomentsCarousel() {
 export function NextChapter() {
   return (
     <StreakBand image={img('streaks')} className="min-h-[552px]">
-      <div className="flex flex-col items-start gap-6 px-8 pb-20 pt-[100px]">
+      <div className="mx-auto flex w-full flex-col items-center justify-center gap-6 px-8 pb-20 pt-[100px] text-center">
         <h2 className="m-0 font-fx text-[clamp(2.25rem,3.73vw,56px)] font-semibold leading-[1.15] text-white">
           <span className="block tracking-[-0.03em]">Your Next Chapter</span>
           <span className="block font-fxserif font-normal italic">Starts Here.</span>
         </h2>
-        <WordsRise className="m-0 max-w-[620px] font-fxbody text-lg leading-[1.6] text-white">Looking for a workplace where you can learn, contribute, and explore new possibilities? Discover opportunities to grow with the Infolks family.</WordsRise>
+        <WordsRise className="m-0 max-w-[620px] text-center font-fxbody text-lg leading-[1.6] text-white">Looking for a workplace where you can learn, contribute, and explore new possibilities? Discover opportunities to grow with the Infolks family.</WordsRise>
         <Appear y={24} scale={0.96} delay={0.5} spring amount={0.5}><PillButton to="/jobs" tone="glass" grow>Explore Careers</PillButton></Appear>
       </div>
     </StreakBand>

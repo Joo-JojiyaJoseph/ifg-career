@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { m, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Appear, CountUp, RevealHeading, WipeText } from '../fx'
-import { HOME_VIDEO, img } from '../images'
+import { HOME_GLANCE_VIDEO, HOME_VIDEO, img } from '../images'
 import { AwardImage } from './AwardImage'
 import { PillarBlocks } from './PillarBlocks'
 import { SlideImageCard } from './SlideImageCard'
@@ -340,8 +340,9 @@ function GlanceImage() {
   const scale = useTransform(smooth, [0, 1], reduced ? [1, 1] : [0.6, 1.1])
   const y = useTransform(smooth, [0, 1], reduced ? [0, 0] : [58, 0])
   return (
-    <m.div ref={ref} className="h-full w-full transform-gpu overflow-hidden rounded-2xl will-change-transform" style={{ scale, y }}>
-      <img src={img('glance')} alt="Infolks Group colleagues collaborating around a table" className="aspect-[476/352] h-full w-full object-cover" width="952" height="704" loading="lazy" decoding="async" draggable="false" />
+    <m.div ref={ref} className="relative h-full w-full transform-gpu overflow-hidden rounded-2xl will-change-transform" style={{ scale, y }}>
+      <img src={img('glance')} alt="Infolks Group colleagues collaborating around a table" className="absolute inset-0 aspect-[476/352] h-full w-full object-cover" width="952" height="704" loading="lazy" decoding="async" draggable="false" />
+      {reduced ? null : <video className="absolute inset-0 h-full w-full object-cover" src={HOME_GLANCE_VIDEO} poster={img('glance')} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />}
     </m.div>
   )
 }

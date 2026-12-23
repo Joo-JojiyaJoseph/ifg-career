@@ -93,7 +93,7 @@ const WORKPLACE = [
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v))
 const pad2 = (v) => String(v).padStart(2, '0')
-const TRACK_IMAGES = ['workplace', 'reception', 'interviewIntro']
+const TRACK_IMAGES = ['trackWork', 'trackProvide', 'trackCulture']
 
 /**
  * "Life at Infolks": a white section that pins to the screen while vertical scrolling slides three big photo cards sideways
@@ -297,12 +297,12 @@ const FORM_SCOPE = '[&_label]:font-fxbody [&_label]:text-base [&_label]:font-nor
 export function StoryForm({ confirmation }) {
   return (
     <section id="quick-apply" className="relative scroll-mt-20 bg-white px-5 py-[clamp(72px,7.4vw,110px)] lg:px-20">
-      <div className="mx-auto grid w-full max-w-[1500px] items-start gap-10 lg:grid-cols-[1fr_620px] lg:gap-[72px]">
-        <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:pr-[60px]">
+      <div className="mx-auto grid w-full max-w-[1252px] items-start gap-10 lg:grid-cols-[1fr_620px] lg:gap-[72px]">
+        <div className="flex flex-col gap-[22px] lg:sticky lg:top-28 lg:pr-[80px]">
           <RevealHeading parts={[{ s: 'Your Story ', c: 'block tracking-[-0.03em]' }, { s: 'Could ', c: 'tracking-[-0.03em]' }, { a: 'Begin Here.' }]} accentClassName="text-[#0097FC]" className={`font-fx ${H64} font-bold leading-[1.15] text-[rgb(13,43,133)]`} />
-          <Appear delay={0.1} className="flex max-w-[600px] flex-col gap-3">
-            <p className="m-0 font-fxbody text-[22px] font-medium leading-[1.38] text-[rgb(13,43,133)]">Not sure which role is right for you? That’s okay.</p>
-            <p className="m-0 font-fxbody text-xl leading-[1.5] text-[rgb(51,65,85)]">Share your profile, interests, and qualifications. We’ll consider you for suitable opportunities across Infolks Group.</p>
+          <Appear delay={0.1} className="flex max-w-[470px] flex-col gap-[22px]">
+            <p className="m-0 font-fxbody text-[22px] font-medium leading-[1.38] text-[rgb(13,43,133)] opacity-80 [text-wrap:balance]">Not sure which role is right for you? That’s okay.</p>
+            <p className="m-0 font-fxbody text-xl leading-[1.5] text-[rgb(51,65,85)] [text-wrap:pretty]">Share your profile, interests, and qualifications. We’ll consider you for suitable opportunities across Infolks Group.</p>
           </Appear>
         </div>
         <Appear className={`rounded-[28px] border border-[rgba(13,43,133,0.1)] bg-white p-6 text-[rgb(13,43,133)] shadow-[0_40px_80px_-44px_rgba(13,43,133,0.45)] sm:p-10 ${FORM_SCOPE}`}>

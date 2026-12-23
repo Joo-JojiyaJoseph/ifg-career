@@ -11,7 +11,8 @@
 //
 // Run it on a computer with internet access. Only files this script saved (listed in
 // public/images/.downloaded.json) are ever deleted; your own images are never touched.
-import { mkdir, readFile, readdir, writeFile, rm } from 'node:fs/promises'
+import { mkdir, readFile, readdir, writeFile, rm, rename } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 
 const root = new URL('../', import.meta.url)
 const imagesJs = new URL('src/features/framer/images.js', root)
@@ -21,7 +22,9 @@ const manifestFile = new URL('.downloaded.json', imagesDir)
 // Where the hero videos are downloaded from (saved as public/videos/<page>/<file>). Change with `--set video:<name>=<url>`.
 const VIDEO_SOURCES = {
   'home/hero.mp4': 'https://framerusercontent.com/assets/PYFiFkHFWeGiF7hSwqmB29HQE.mp4',
-  'about/hero.mp4': 'https://framerusercontent.com/assets/zp2sjmQGwEmDm8ZPfPbDouRkNUM.mp4',
+  'home/glance.mp4': 'https://framerusercontent.com/assets/M0WOEWjYm7E86vvCORbNtPnD0DQ.mp4',
+  'about/hero.mp4': 'https://framerusercontent.com/assets/qjP09sUoiMdkkr3sGGH8Tundc4.mp4',
+  'culture/hero.mp4': 'https://framerusercontent.com/assets/6yMsPeldGv4kOFVMu3RDDXYQOzM.mp4',
   'career/hero.mp4': 'https://framerusercontent.com/assets/bPYsKEmaZi27Ws6CeHufIJo6OEk.mp4',
 }
 const scriptFile = new URL(import.meta.url)
@@ -67,9 +70,24 @@ async function download(url, target) {
   const response = await fetch(url)
   if (!response.ok) { console.warn(`skip ${baseName(url)}: HTTP ${response.status}`); return false }
   await mkdir(new URL('.', target), { recursive: true })
-  await writeFile(target, Buffer.from(await response.arrayBuffer()))
-  console.log(`saved ${target.pathname.split('/public/')[1]}`)
-  return true
+  const data = Buffer.from(await response.arrayBuffer())
+  // Windows can refuse a write (file open in the dev server / antivirus / OneDrive): retry, then replace via a temp file, never abort the run.
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      try { await writeFile(target, data) } catch {
+        const tmp = new URL(`${baseName(url)}.tmp`, new URL('.', target))
+        await writeFile(tmp, data)
+        await rm(target, { force: true })
+        await rename(tmp, target)
+      }
+      console.log(`saved ${target.pathname.split('/public/')[1]}`)
+      return true
+    } catch (error) {
+      if (attempt === 4) { console.warn(`could not save ${baseName(url)} (${error.code ?? error.message}) - close the dev server / pause antivirus or OneDrive and run again`); return existsSync(target) }
+      await new Promise((r) => setTimeout(r, 400 * attempt))
+    }
+  }
+  return false
 }
 
 // 3) Download images into public/images/<page>/ and videos into public/videos/<page>/.

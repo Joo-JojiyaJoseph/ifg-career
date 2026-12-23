@@ -6,6 +6,7 @@ import { ABOUT_VIDEO, img } from '../images'
 import { DiagonalReveal } from '../culture/DiagonalReveal'
 import { ScrollJourney } from './ScrollJourney'
 import { ImageCompare } from './ImageCompare'
+import { PhotoFade } from './PhotoFade'
 
 const WRAP = 'mx-auto w-full max-w-[1120px]'
 const h2 = 'font-fx text-[clamp(2.25rem,3.74vw,56px)] leading-[1.15] tracking-[-0.03em]'
@@ -20,7 +21,7 @@ export function AboutHero() {
       <div className="absolute inset-0 -z-10 bg-[rgba(0,30,64,0.7)]" aria-hidden="true" />
       <div className="flex w-full justify-center">
         <div className="flex max-w-full flex-col items-center gap-3.5">
-          <div className="flex flex-col items-center gap-3">
+          <div className="flex w-full max-w-[502px] flex-col items-center gap-3">
             <Appear y={30}>
               <h1 className="font-fx text-[clamp(2.75rem,5.2vw,78px)] font-bold uppercase leading-[0.98] tracking-[-0.045em] whitespace-nowrap">About Us</h1>
             </Appear>
@@ -82,7 +83,7 @@ const JOURNEY = [
   { year: '2024', title: 'Culture in Action', description: 'We brought our values to life through the launch of Ignite, the Corporate Wellbeing Department (CWD), and our foundational Mother Policy.', image: 'journey2024' },
   { year: '2025', title: 'Strengthening Capabilities', description: 'Focused on deepening our operational excellence, scaling our verticals, and advancing key organizational initiatives.', image: 'journey2025' },
   { year: '2026', title: 'Transforming Our Workspaces', description: 'Reimagined our corporate campus, creating dedicated, purpose-built spaces for Infolks, Medrays, and Webfolks.', image: 'journey2026' },
-  { year: '', title: 'Looking Ahead — An International Vision', description: 'We aim to grow our international reach, elevate our expertise, and stand out worldwide for our values and commitment to people.' },
+  { year: '', title: 'Looking Ahead — An International Vision', description: 'We aim to grow our international reach, elevate our expertise, and stand out worldwide for our values and commitment to people.', image: 'journeyFuture' },
 ]
 
 export function JourneySection() {
@@ -133,8 +134,11 @@ BeliefItem.propTypes = { text: PropTypes.string.isRequired, index: PropTypes.num
 /** "What Matters To Us.": the team photo under the blue gradient with five beliefs in a row. */
 export function BeliefsSection() {
   return (
-    <section className="relative isolate overflow-clip px-5 py-16 text-white sm:px-10 lg:py-24" style={{ background: 'linear-gradient(133deg, rgb(1,141,241) 0%, rgb(13,43,133) 0%, rgb(18,58,106) 40.95%, rgb(4,128,220) 100%)' }}>
-      <img src={img('matters')} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-[0.18]" loading="lazy" decoding="async" />
+    <section className="relative isolate overflow-clip px-5 py-16 text-white sm:px-10 lg:py-24" style={{ background: 'linear-gradient(133deg, rgb(13,43,133) 0%, rgb(18,58,106) 40.95%, rgb(4,128,220) 100%)' }}>
+      {/* The team photo at full strength, with the design's two navy layers over it so the text stays readable. */}
+      <img src={img('matters')} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" loading="lazy" decoding="async" />
+      <div className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(180deg, rgba(7,26,85,0.86) 0%, rgba(7,26,85,0.70) 28%, rgba(9,34,110,0.66) 48%, rgba(7,26,85,0.80) 70%, rgba(7,26,85,0.94) 100%)' }} aria-hidden="true" />
+      <div className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(90deg, rgba(7,26,85,0.55) 0%, rgba(7,26,85,0.15) 40%, rgba(7,26,85,0.15) 65%, rgba(7,26,85,0.45) 100%)' }} aria-hidden="true" />
       <div className="relative mx-auto max-w-[1200px] px-0 py-10 lg:px-[60px]">
         {/* The heading is pinned 100px from the top of the screen while the beliefs scroll past, as in the design. */}
         <div className="pointer-events-none absolute inset-y-0 left-0 hidden py-10 lg:left-[60px] lg:block lg:w-[1080px]">
@@ -157,24 +161,23 @@ export function BeliefsSection() {
 }
 
 const PILLARS = [
-  { title: 'Community Support', image: 'community', text: 'Our responsibility extends to the wider community. Through initiatives that support individuals and families facing difficult circumstances, we aim to make a meaningful difference beyond our workplace.' },
-  { title: 'Inclusive Employment', image: 'inclusive', text: 'We believe everyone deserves a fair chance to contribute. Infolks Group welcomes individuals with different abilities, recognising their unique skills and empowering them to thrive in our workforce.' },
-  { title: 'Workplace Engagement', image: 'engagement', text: 'From celebrations and team activities to group-wide programmes, we create opportunities for employees to connect, participate and build relationships beyond their everyday responsibilities.' },
-  { title: 'Employee Welfare', image: 'welfare', text: 'Care that extends past the campus. Our welfare initiatives stand by our team members and their loved ones, offering timely assistance during challenging times.' },
+  { title: 'Community Support', images: ['community', 'community2', 'community3', 'community4', 'community5'], text: 'Our responsibility extends to the wider community. Through initiatives that support individuals and families facing difficult circumstances, we aim to make a meaningful difference beyond our workplace.' },
+  { title: 'Inclusive Employment', images: ['inclusive', 'inclusive2', 'inclusive3'], text: 'We believe everyone deserves a fair chance to contribute. Infolks Group welcomes individuals with different abilities, recognising their unique skills and empowering them to thrive in our workforce.' },
+  { title: 'Workplace Engagement', images: ['engagement', 'engagement2', 'engagement3', 'engagement4', 'engagement5'], text: 'From celebrations and team activities to group-wide programmes, we create opportunities for employees to connect, participate and build relationships beyond their everyday responsibilities.' },
+  { title: 'Employee Welfare', images: ['welfare', 'welfare2', 'welfare3', 'welfare4', 'welfare5'], text: 'Care that extends past the campus. Our welfare initiatives stand by our team members and their loved ones, offering timely assistance during challenging times.' },
 ]
 
 function CaseCard({ pillar, delay }) {
   return (
     <Appear as="li" delay={delay} y={56} scale={0.95} amount={0.2} whileHover={{ y: -8, scale: 1.02, transition: { type: 'spring', duration: 0.6, bounce: 0.1 } }} className="group relative isolate h-[400px] overflow-hidden rounded-2xl bg-[#0A1F4D] focus-within:ring-2 focus-within:ring-fx-blue">
-      <img src={img(pillar.image)} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-[900ms] ease-fx group-hover:scale-105" loading="lazy" decoding="async" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(0,0,0,0.5)_100%)] transition duration-500 group-hover:bg-[linear-gradient(180deg,rgba(0,0,0,0.25)_0%,rgba(0,0,0,0.78)_100%)]" aria-hidden="true" />
-      <div className="absolute inset-x-0 bottom-0 p-8 text-white">
+      <PhotoFade images={pillar.images.map((name) => img(name))} alt={pillar.title} />
+      <div className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(0,0,0,0.5)_100%)] transition duration-500 group-hover:bg-[linear-gradient(180deg,rgba(0,0,0,0.25)_0%,rgba(0,0,0,0.78)_100%)]" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-8 text-white">
         <h3 className="font-fxclash text-2xl font-semibold uppercase leading-none">{pillar.title}</h3>
         <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-fx group-hover:grid-rows-[1fr]">
           <p className="max-w-[80%] overflow-hidden pt-0 font-fxdisplay text-base font-medium leading-[1.5] text-white/90 group-hover:pt-4">{pillar.text}</p>
         </div>
       </div>
-      <button type="button" className="absolute inset-0" aria-label={`${pillar.title}: ${pillar.text}`} tabIndex={-1} />
     </Appear>
   )
 }
