@@ -69,19 +69,6 @@ it('adds a new company with images sent as data URLs', function () {
     ])->assertCreated();
 });
 
-it('saves images for every kind of website content', function () {
-    $this->seed(WebsiteContentSeeder::class);
-    actingAsHr('Admin');
-
-    $this->postJson('/api/v1/hr/content/media-items', ['type' => 'activity', 'title' => 'Onam', 'image' => pngDataUrl()])->assertCreated();
-    $this->postJson('/api/v1/hr/content/recruitment-drives', ['name' => 'Inline upload drive', 'drive_date' => now()->toDateString(), 'image' => pngDataUrl()])->assertCreated();
-    $this->postJson('/api/v1/hr/content/recognitions', ['name' => 'ISO 9001', 'image' => pngDataUrl('badge.png')])->assertCreated();
-    $this->postJson('/api/v1/hr/content/employee-stories', ['name' => 'Asha', 'role' => 'Annotator', 'quote' => 'Great team.', 'image' => pngDataUrl('asha.png')])->assertCreated();
-    $this->postJson('/api/v1/hr/content/settings/interview_section', ['title' => 'How we hire', 'image' => pngDataUrl('banner.png')])->assertOk();
-
-    expect(RecruitmentDrive::query()->where('name', 'Inline upload drive')->value('photo_path'))->toStartWith('content/');
-});
-
 it('accepts a resume sent as a data URL on Quick Apply', function () {
     $this->postJson('/api/v1/public/quick-apply', [
         'name' => 'Asha Menon', 'date_of_birth' => now()->subYears(24)->toDateString(), 'email' => 'asha.inline@example.com',
@@ -129,13 +116,6 @@ it('still finishes an older upload that was left waiting for the worker', functi
     (new ProcessUploadedImage(Entity::class, $entity->id, 'photo_path', $pending))->handle(app(ImageService::class));
 
     expect($entity->fresh()->photo_path)->toStartWith('content/');
-});
-
-it('refuses a file that is not a readable image with a clear message', function () {
-    actingAsHr('Admin');
-
-    $fake = 'data:image/png;name=fake.png;base64,'.base64_encode('this is not an image');
-    $this->postJson('/api/v1/hr/content/media-items', ['type' => 'activity', 'title' => 'Broken', 'image' => $fake])->assertUnprocessable();
 });
 
 it('reports in System health whether the image folder link is in place', function () {

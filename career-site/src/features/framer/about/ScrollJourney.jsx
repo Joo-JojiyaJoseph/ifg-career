@@ -156,7 +156,7 @@ export function ScrollJourney({ items, label = 'Our Journey.', stageHeight = 560
           </div>
 
           <div style={{ position: 'relative', flex: phone ? '1.6 1 0' : '1 1 0', minWidth: 0 }} aria-live="polite">
-            <div style={{ position: 'absolute', left: 0, right: 0, top: phone ? 0 : '10%', bottom: phone ? 0 : '10%', boxSizing: 'border-box', background: 'rgb(244, 247, 253)', border: '1px solid rgba(13, 43, 133, 0.1)', borderLeft: `4px solid ${ACCENT}`, borderRadius: 20, boxShadow: '0 24px 60px rgba(13, 43, 133, 0.1)', overflow: 'hidden' }}>
+            <div style={{ position: 'absolute', left: 0, right: 0, top: phone ? 0 : '3%', bottom: phone ? 0 : '3%', boxSizing: 'border-box', background: 'rgb(244, 247, 253)', border: '1px solid rgba(13, 43, 133, 0.1)', borderLeft: `4px solid ${ACCENT}`, borderRadius: 20, boxShadow: '0 24px 60px rgba(13, 43, 133, 0.1)', overflow: 'hidden' }}>
               <AnimatePresence mode="wait" initial={false}>
                 <m.div
                   key={active}
@@ -174,10 +174,11 @@ export function ScrollJourney({ items, label = 'Our Journey.', stageHeight = 560
                     <m.div
                       initial={reduce ? false : { opacity: 0, scale: 1.06, clipPath: 'inset(0 0 100% 0)' }}
                       animate={{ opacity: 1, scale: 1, clipPath: 'inset(0 0 0% 0)', transition: { duration: 0.7, delay: 0.1, ease: EASE } }}
-                      style={{ order: phone ? 1 : 2, flex: phone ? '0 0 auto' : '0 0 58%', alignSelf: 'center', width: phone ? '100%' : undefined, aspectRatio: '16 / 9', maxHeight: '100%', minWidth: 0, minHeight: 0, borderRadius: 14, overflow: 'hidden', backgroundImage: `url(${item.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
-                      role="img"
-                      aria-label={item.title}
-                    />
+                      style={{ order: phone ? 1 : 2, flex: phone ? '0 0 auto' : '0 0 54%', alignSelf: phone ? 'auto' : 'stretch', display: 'flex', alignItems: 'center', justifyContent: 'center', width: phone ? '100%' : undefined, maxHeight: phone ? 220 : undefined, minWidth: 0, minHeight: 0 }}
+                    >
+                      {/* The whole picture, never cropped: it scales down to the card and keeps its own proportions. */}
+                      <img src={item.image} alt={item.title} loading="lazy" decoding="async" style={{ display: 'block', maxWidth: '100%', maxHeight: '100%', width: 'auto', height: 'auto', borderRadius: 14 }} />
+                    </m.div>
                   ) : null}
                 </m.div>
               </AnimatePresence>

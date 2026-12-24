@@ -123,6 +123,9 @@ class InterviewService
             ]);
         });
 
+        $round->loadMissing('application.candidate');
+        app(CandidateNotifier::class)->interviewScheduled($round);
+
         return ['round' => $this->present($round), 'warnings' => $this->conflicts($round)];
     }
 
@@ -147,8 +150,14 @@ class InterviewService
         ])));
 
         if ($round->isDirty()) {
+            $timeChanged = $round->isDirty(['scheduled_at', 'mode', 'location_or_link']);
             $round->calendar_sync_status = CalendarSyncStatus::Pending;
             $round->save();
+
+            if ($timeChanged) {
+                $round->loadMissing('application.candidate');
+                app(CandidateNotifier::class)->interviewUpdated($round);
+            }
         }
 
         return ['round' => $this->present($round), 'warnings' => $this->conflicts($round)];
@@ -160,6 +169,8 @@ class InterviewService
             throw ValidationException::withMessages(['round' => 'Only a scheduled round can be cancelled.']);
         }
 
+        $round->loadMissing('application.candidate');
+        app(CandidateNotifier::class)->interviewCancelled($round);
         $round->delete();
     }
 

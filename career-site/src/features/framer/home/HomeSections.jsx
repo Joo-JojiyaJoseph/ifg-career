@@ -269,10 +269,9 @@ function DirectorCard({ person, delay }) {
     <Appear delay={delay} y={40} className="relative mx-auto w-full max-w-[446px] pl-4 pt-4 lg:mx-0">
       <div className="relative aspect-[446.5/574]">
         <AwardImage src={img(person.image)} alt={person.name} framed radius={14} imageFit="contain" imageScale={person.scale} imageY={person.y} parallax={0} panelFrom="rgba(13,42,132,0)" panelTo="#0A6BD8" />
-        <div className="absolute bottom-[6.67%] left-[7.4%] w-[85.7%] rounded-[22px] border-[0.8px] border-white/25 bg-[rgba(8,28,80,0.85)] px-[7%] pb-[5.5%] pt-[6.5%] shadow-[0_19px_60px_rgba(0,0,0,0.2),inset_0.8px_0.8px_1px_rgba(255,255,255,0.28),inset_-0.8px_-0.8px_1px_rgba(255,255,255,0.1)] backdrop-blur-xl">
+        <div className="absolute bottom-[6.67%] left-[7.4%] w-[85.7%] rounded-[22px] border-[0.8px] border-white/25 bg-[rgba(8,28,80,0.85)] px-[7%] py-[6.5%] shadow-[0_19px_60px_rgba(0,0,0,0.2),inset_0.8px_0.8px_1px_rgba(255,255,255,0.28),inset_-0.8px_-0.8px_1px_rgba(255,255,255,0.1)] backdrop-blur-xl">
           <h3 className="m-0 font-fx text-[clamp(1.4rem,1.87vw,28px)] font-bold leading-[1.3] tracking-[-0.02em] text-white">{person.name}</h3>
           <p className="m-0 mt-0.5 font-fxbody text-[clamp(0.95rem,1.2vw,18px)] leading-normal text-[rgb(191,221,255)]">{person.role}</p>
-          <span className="mt-4 block h-px w-full bg-white/[0.28]" aria-hidden="true" />
         </div>
       </div>
     </Appear>

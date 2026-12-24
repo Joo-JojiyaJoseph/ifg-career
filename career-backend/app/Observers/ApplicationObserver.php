@@ -10,6 +10,7 @@ use App\Models\Application;
 use App\Models\ApplicationStatusHistory;
 use App\Models\JobPosting;
 use App\Models\RoleBlock;
+use App\Services\CandidateNotifier;
 use App\Services\HrNotifier;
 use Illuminate\Support\Str;
 
@@ -36,6 +37,7 @@ class ApplicationObserver
     public function created(Application $application): void
     {
         app(HrNotifier::class)->newApplication($application);
+        app(CandidateNotifier::class)->applied($application);
     }
 
     public function updated(Application $application): void
@@ -77,6 +79,12 @@ class ApplicationObserver
         $application->saveQuietly();
 
         event(new ApplicationStatusChanged($application, $fromStatus, $toStatus));
+
+        if ($resultChanged && $application->result !== null) {
+            app(CandidateNotifier::class)->resultSet($application, $application->result);
+        } elseif ($statusChanged) {
+            app(CandidateNotifier::class)->statusChanged($application, $fromStatus, $toStatus);
+        }
 
         $rejectedAfterShortlist = $statusChanged
             && $fromStatus === ApplicationStatus::Shortlisted

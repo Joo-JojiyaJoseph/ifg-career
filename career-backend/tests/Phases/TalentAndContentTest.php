@@ -110,49 +110,6 @@ it('lets a member unsubscribe and re-subscribe with the token, including one-cli
     $this->getJson('/api/v1/public/unsubscribe/not-a-real-token-1234567890')->assertNotFound();
 });
 
-it('lets HR create, reorder and delete FAQs and sanitises answers', function () {
-    actingAsHr();
-
-    $first = $this->postJson('/api/v1/hr/content/faqs', ['question' => 'Do you hire freshers?', 'answer' => '<p>Yes<script>x</script></p>'])
-        ->assertCreated()->json('data');
-    $second = $this->postJson('/api/v1/hr/content/faqs', ['question' => 'Is there a bond?', 'answer' => 'No.'])->assertCreated()->json('data');
-
-    expect($first['answer'])->toBe('<p>Yes</p>');
-
-    $this->postJson('/api/v1/hr/content/faqs/reorder', ['ids' => [$second['id'], $first['id']]])->assertNoContent();
-    expect(Faq::query()->ordered()->first()->id)->toBe($second['id']);
-
-    $this->deleteJson("/api/v1/hr/content/faqs/{$first['id']}")->assertNoContent();
-    expect(Faq::query()->count())->toBe(1);
-});
-
-it('refuses to publish an employee story without permission', function () {
-    actingAsHr();
-
-    $this->postJson('/api/v1/hr/content/employee-stories', [
-        'name' => 'Anu', 'role' => 'Designer', 'quote' => 'Great team.', 'publish_permission_confirmed' => false, 'is_published' => true,
-    ])->assertUnprocessable()->assertJsonValidationErrors('is_published');
-});
-
-it('processes uploaded drive photos before they appear publicly', function () {
-    Storage::fake('public');
-    Storage::fake('private');
-    actingAsHr();
-
-    $data = $this->post('/api/v1/hr/content/recruitment-drives', [
-        'name' => 'Kochi campus drive',
-        'drive_date' => now()->subWeek()->toDateString(),
-        'caption' => 'Freshers day',
-        'image' => UploadedFile::fake()->image('drive.jpg', 2400, 1200),
-    ], ['Accept' => 'application/json'])->assertCreated()->json('data');
-
-    $drive = RecruitmentDrive::query()->find($data['id']);
-    expect($drive->photo_path)->toStartWith('content/');
-    Storage::disk('public')->assertExists($drive->photo_path);
-    [$width] = getimagesizefromstring(Storage::disk('public')->get($drive->photo_path));
-    expect($width)->toBe(1600);
-});
-
 it('serves the public content payload with an ETag and hides unpublished items', function () {
     $this->seed(EntitySeeder::class);
     $this->seed(WebsiteContentSeeder::class);
@@ -169,12 +126,6 @@ it('serves the public content payload with an ETag and hides unpublished items',
 it('updates site settings and entity cards', function () {
     $this->seed(EntitySeeder::class);
     actingAsHr();
-
-    $this->postJson('/api/v1/hr/content/settings/hero', ['motto' => 'Build what matters', 'company_line' => 'Four companies, one group.'])
-        ->assertOk()->assertJsonPath('data.motto', 'Build what matters');
-
-    $this->postJson('/api/v1/hr/content/settings/social_links', ['links' => [['name' => 'LinkedIn', 'url' => 'https://linkedin.com/company/x']]])
-        ->assertOk();
 
     $this->postJson('/api/v1/hr/content/entities/webfolks', ['motto' => 'Websites that work', 'primary_color' => '#123ABC'])
         ->assertOk()->assertJsonPath('data.theme.primary', '#123ABC');

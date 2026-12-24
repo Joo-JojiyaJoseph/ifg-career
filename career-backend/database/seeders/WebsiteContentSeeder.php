@@ -94,9 +94,9 @@ class WebsiteContentSeeder extends Seeder
         $this->publishOnly(InterviewStep::class, 'name', [
             ['Apply', ['description' => 'Found a role that interests you? Send us your application and tell us about your experience, skills, and what makes you a good fit.']],
             ['Screening', ['description' => 'Our HR team reviews your application, qualifications, and experience to understand how well your profile matches the role.']],
-            ['Round 1 – Skill Test', ['description' => 'Your first interview is an opportunity for us to get to know you better, understand your experience, and hear about your interests and career goals.']],
-            ['Round 2 – HR Round', ['description' => 'The next round gives us a closer look at your skills, perspective, and approach to work through further discussions or role-specific assessments.']],
-            ['Final Result', ['description' => 'Once the interview process is complete, our HR team will share the outcome. For selected candidates, this is where the journey towards becoming part of Infolks Group begins.']],
+            ['Skill Test', ['description' => 'Weekly sessions where we rebuild your resume and LinkedIn, rehearse interviews, and sharpen the story you tell.']],
+            ['HR Round', ['description' => 'A conversation with our HR team to know you better, understand your background, career goals, and expectations, and explore how you align with our workplace culture.']],
+            ['Final Result and Orientation', ['description' => 'The final result will be shared with you by email. Selected candidates will then attend an orientation covering their role, the company, and its culture.']],
         ]);
 
         $entities = Entity::query()->pluck('id', 'slug');

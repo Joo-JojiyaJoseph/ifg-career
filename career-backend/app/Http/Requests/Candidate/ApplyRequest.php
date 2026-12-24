@@ -6,6 +6,7 @@ use App\Enums\Gender;
 use App\Rules\PhoneNumber;
 use App\Support\ResumeRules;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ApplyRequest extends FormRequest
@@ -31,7 +32,8 @@ class ApplyRequest extends FormRequest
      */
     public function rules(): array
     {
-        $resumeRequired = blank($this->user('candidate')?->resume_path);
+        $path = $this->user('candidate')?->resume_path;
+        $resumeRequired = blank($path) || ! Storage::disk('private')->exists($path);
 
         return [
             'name' => ['required', 'string', 'min:2', 'max:100'],

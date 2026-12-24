@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CandidateResource extends JsonResource
@@ -27,7 +28,7 @@ class CandidateResource extends JsonResource
             'linkedin_url' => $this->linkedin_url,
             'portfolio_url' => $this->portfolio_url,
             'resume_original_name' => $this->resume_original_name,
-            'has_resume' => filled($this->resume_path),
+            'has_resume' => filled($this->resume_path) && Storage::disk('private')->exists($this->resume_path),
             'profile_completion_percent' => $this->profile_completion_percent,
             'profile_completed_at' => $this->profile_completed_at,
             'signup_source' => $this->signup_source?->value,

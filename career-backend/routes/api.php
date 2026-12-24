@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Candidate\ApplicationController as CandidateApplicationController;
+use App\Http\Controllers\Candidate\NotificationController as CandidateNotificationController;
 use App\Http\Controllers\Candidate\ProfileController;
 use App\Http\Controllers\Candidate\SessionController;
 use App\Http\Controllers\Candidate\SubscriptionController;
@@ -30,9 +31,7 @@ use App\Http\Controllers\Public\MetaController;
 use App\Http\Controllers\Public\QuickApplyController;
 use App\Http\Controllers\Public\TalentCommunityController;
 use App\Http\Controllers\Public\UnsubscribeController;
-use App\Services\ContentService;
 use App\Services\ReportService;
-use App\Support\ContentTypes;
 use App\Support\ListTypes;
 use Illuminate\Support\Facades\Route;
 
@@ -130,17 +129,10 @@ Route::prefix('hr')->group(function () {
         Route::post('campaigns/{campaign}/send', [TalentController::class, 'send'])->middleware(['permission:campaigns.send', 'throttle:export']);
 
         Route::middleware('permission:content.manage')->prefix('content')->group(function () {
-            Route::get('settings', [ContentController::class, 'settings']);
-            Route::post('settings/{key}', [ContentController::class, 'updateSetting'])->whereIn('key', array_keys(ContentService::SETTINGS));
             Route::get('entities', [ContentController::class, 'entities']);
             Route::post('entities', [ContentController::class, 'storeEntity'])->middleware('permission:entities.manage');
             Route::post('entities/{slug}', [ContentController::class, 'updateEntity'])->where('slug', '[a-z0-9-]+');
             Route::delete('entities/{slug}', [ContentController::class, 'destroyEntity'])->where('slug', '[a-z0-9-]+')->middleware('permission:entities.manage');
-            Route::get('{type}', [ContentController::class, 'index'])->where('type', ContentTypes::PATTERN);
-            Route::post('{type}', [ContentController::class, 'store'])->where('type', ContentTypes::PATTERN);
-            Route::post('{type}/reorder', [ContentController::class, 'reorder'])->where('type', ContentTypes::PATTERN);
-            Route::post('{type}/{id}', [ContentController::class, 'update'])->where(['type' => ContentTypes::PATTERN, 'id' => '[0-9]+']);
-            Route::delete('{type}/{id}', [ContentController::class, 'destroy'])->where(['type' => ContentTypes::PATTERN, 'id' => '[0-9]+']);
         });
 
         Route::prefix('dashboard')->middleware('permission:applications.view|jobs.view')->group(function () {
@@ -201,5 +193,9 @@ Route::prefix('candidate')->middleware('auth:candidate')->group(function () {
     Route::get('applications/{application}', [CandidateApplicationController::class, 'show'])->where('application', '[0-9A-HJKMNP-TV-Z]{26}');
     Route::get('jobs/{jobPosting}/eligibility', [CandidateApplicationController::class, 'eligibility']);
     Route::post('jobs/{jobPosting}/apply', [CandidateApplicationController::class, 'apply'])->middleware('throttle:apply');
+    Route::get('notifications', [CandidateNotificationController::class, 'index']);
+    Route::get('notifications/unread-count', [CandidateNotificationController::class, 'unreadCount']);
+    Route::post('notifications/read-all', [CandidateNotificationController::class, 'readAll']);
+    Route::post('notifications/{id}/read', [CandidateNotificationController::class, 'read'])->whereUuid('id');
     Route::put('subscription', [SubscriptionController::class, 'update']);
 });

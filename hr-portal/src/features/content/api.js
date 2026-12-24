@@ -23,38 +23,6 @@ async function toBody(values) {
   return body
 }
 
-export async function fetchItems(type) {
-  const { data } = await client.get(`/api/v1/hr/content/${type}`)
-  return data.data
-}
-
-export async function saveItem(type, values, id) {
-  await ensureCsrf()
-  const { data } = await client.post(id ? `/api/v1/hr/content/${type}/${id}` : `/api/v1/hr/content/${type}`, await toBody(values))
-  return data.data
-}
-
-export async function deleteItem(type, id) {
-  await ensureCsrf()
-  await client.delete(`/api/v1/hr/content/${type}/${id}`)
-}
-
-export async function reorderItems(type, ids) {
-  await ensureCsrf()
-  await client.post(`/api/v1/hr/content/${type}/reorder`, { ids })
-}
-
-export async function fetchSettings() {
-  const { data } = await client.get('/api/v1/hr/content/settings')
-  return data.data
-}
-
-export async function saveSetting(key, values) {
-  await ensureCsrf()
-  const { data } = await client.post(`/api/v1/hr/content/settings/${key}`, await toBody(values))
-  return data.data
-}
-
 export async function fetchEntityContent() {
   const { data } = await client.get('/api/v1/hr/content/entities')
   return data.data

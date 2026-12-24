@@ -396,15 +396,9 @@ it('Step 4: applying adds the candidate to the talent community, but never re-su
     expect(mailCount(JobApplicationReceived::class))->toBe(1);                                    // TC-05: confirmation still sent
 });
 
-it('LP-06, LP-08: serves the company numbers that are set, and the videos HR adds', function () {
+it('LP-06: serves the company numbers that are set', function () {
     $this->seed(WebsiteContentSeeder::class);
-    actingAsHr();
-
-    $this->postJson('/api/v1/hr/content/media-items', ['type' => 'video', 'title' => 'A day at Infolks Group', 'youtube_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'])->assertCreated();
-    $this->postJson('/api/v1/hr/content/media-items', ['type' => 'video', 'title' => 'Bad link', 'youtube_url' => 'https://vimeo.com/123'])->assertUnprocessable()->assertJsonValidationErrors('youtube_url');
-
     $content = $this->getJson('/api/v1/public/content')->json('data');
     expect($content['company_numbers'])->toMatchArray(['employees' => 1000, 'years' => 10])
-        ->and($content['company_numbers'])->not->toHaveKey('clients')
-        ->and(collect($content['media'])->firstWhere('title', 'A day at Infolks Group')['youtube_id'])->toBe('dQw4w9WgXcQ');
+        ->and($content['company_numbers'])->not->toHaveKey('clients');
 });

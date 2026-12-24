@@ -28,7 +28,7 @@ it('serves the career page copy in section order', function () {
         ->and($content['about']['title'])->toBe('A workplace built around people')
         ->and(array_column($content['about']['blocks'], 'title'))->toBe(['How We Work', 'What We Provide', 'Our Culture'])
         ->and($content['sections']['interview'])->toMatchArray(['eyebrow' => 'How we hire', 'title' => 'Our interview procedure'])
-        ->and(array_column($content['interview_steps'], 'name'))->toBe(['Apply', 'Screening', 'Round 1 – Skill Test', 'Round 2 – HR Round', 'Final Result'])
+        ->and(array_column($content['interview_steps'], 'name'))->toBe(['Apply', 'Screening', 'Skill Test', 'HR Round', 'Final Result and Orientation'])
         ->and($content['sections']['quick_apply']['title'])->toBe('Your story could begin here')
         ->and($content['sections']['faq']['title'])->toBe('A few things you might want to know')
         ->and($content['faqs'])->toHaveCount(7)
@@ -72,20 +72,6 @@ it('shows culture photos and hides the old placeholder items when the seeder run
         ->and(array_column($content['media'], 'title'))->toBe(['Infiesta, our annual day', 'Infolks Football League', 'Annual team outings', 'Celebration corner', 'Our football team'])
         ->and($content['media'][0]['photo_url'])->toStartWith('https://infolksgroup.com/images/about/work_life/')
         ->and($content['hero']['banner_image'])->toBe('https://infolksgroup.com/images/about/work_life/infiesta.jpg');
-});
-
-it('lets HR edit section headings, and the change shows on the careers page', function () {
-    actingAsHr();
-
-    $this->postJson('/api/v1/hr/content/settings/interview_section', ['eyebrow' => 'Join us', 'title' => 'How we hire'])
-        ->assertOk()
-        ->assertJsonPath('data.title', 'How we hire');
-    $this->postJson('/api/v1/hr/content/settings/footer', ['copyright' => 'Infolks Group.', 'closing_title' => 'See you soon'])->assertOk();
-    $this->postJson('/api/v1/hr/content/settings/faq_section', ['title' => ''])->assertUnprocessable();
-
-    $content = $this->getJson('/api/v1/public/content')->json('data');
-    expect($content['sections']['interview']['title'])->toBe('How we hire')
-        ->and($content['footer']['closing_title'])->toBe('See you soon');
 });
 
 it('replaces a company photo with an upload', function () {
